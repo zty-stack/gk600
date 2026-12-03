@@ -1,0 +1,977 @@
+{
+  "schemaVersion": "4.0",
+  "depthLevels": 4,
+  "tierNames": ["0层·学科枢纽", "1层·专题讲次", "2层·二级原子知识点", "3层·三级应用公式点"],
+  "subjectKey": "bio",
+  "subjectName": "生物",
+  "textbookEdition": "人教版（必修1–2 + 选必1–3）",
+  "expandedAtomCount": 55,
+  "lessons": [
+    {
+      "lessonId": "bi18",
+      "lessonNo": "38",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi18:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "原核真核细胞结构边界与高倍镜放大定量",
+          "subLabel": "拟核无膜 · 病毒非细胞 · 目物镜倍数",
+          "branchKind": "criterion",
+          "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第一章 走近细胞", "pages": "P2–P14", "anchor": "1.1–1.2 细胞学说与显微镜" },
+          "visualPlaceholder": { "diagramKind": "microscope", "slotTag": "原核真核与显微镜光路", "equationGlyph": "总放大倍数 = 目镜 × 物镜 (指长度)", "placeholderCaption": "人教版必修1 P2–P14 走近细胞" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi18:0",
+              "nodeTier": "三级应用公式点",
+              "label": "原核生物与真核生物“统一性+差异性”精准判定",
+              "formula": "共性：细胞膜 + 细胞质 + 核糖体 + DNA ； 原核无核膜包被细胞核及复杂细胞器",
+              "applicationRule": "蓝细菌（无叶绿体但含藻蓝素和叶绿素可光合）与硝化细菌（化能合成自养）均为原核生物；酵母菌/霉菌/衣藻/草履虫均为真核生物；支原体无细胞壁",
+              "pitfall": "病毒无细胞结构，既不属于原核也不属于真核，必须寄生在活细胞内增殖，不能用普通牛肉膏蛋白胨培养基直接培养！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第一章 1.2 原核细胞和真核细胞", "pages": "P9–P12", "anchor": "图1-4 蓝细菌与大肠杆菌" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["四川生物T1", "原核真核分类辨析", "蓝细菌光合色素"], "questionTypes": ["单选题"], "sichuanFocus": "带“菌”字辨析：带杆/球/螺旋/弧的细菌为原核，酵母菌/青霉菌/大型真菌为真核；支原体无细胞壁故青霉素无效", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "microscope", "slotTag": "原核vs真核vs病毒对照", "equationGlyph": "蓝细菌(藻蓝素+叶绿素) ≠ 叶绿体", "placeholderCaption": "原核唯一细胞器是核糖体" }
+            },
+            {
+              "id": "json:bio:bi18:1",
+              "nodeTier": "三级应用公式点",
+              "label": "高倍显微镜换镜操作与细胞数量换算公式",
+              "formula": "一行细胞数 ∝ 1/M ； 充满视野细胞数 ∝ 1/M² （M 为放大倍数）",
+              "applicationRule": "低倍换高倍四步：“移至中央（同向移动：偏哪往哪移）→ 转动转换器换高倍 → 调光圈/反光镜变亮 → 只调细准焦螺旋”；物镜越长放大倍数越大，镜头离玻片越近",
+              "pitfall": "换高倍物镜后严禁转动粗准焦螺旋（易压碎装片损坏物镜）；若视野中污点在转动目镜和移动装片时均不动，则污点在物镜上",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第一章 1.2 探究·实践 显微镜", "pages": "P9–P10", "anchor": "高倍显微镜操作步骤" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["显微镜放大倍数换算", "质壁分离低倍观察"], "questionTypes": ["实验选择题"], "sichuanFocus": "10×10 视野一行排 16 个细胞，换成 10×40 后放大 4 倍只剩 16/4 = 4 个；充满视野 64 个则剩 64/16 = 4 个", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "microscope", "slotTag": "长度反比vs面积平方反比", "equationGlyph": "一行÷k ｜ 充满视野÷k²", "placeholderCaption": "低倍移中→转高倍→细准焦流" }
+            },
+            {
+              "id": "json:bio:bi18:2",
+              "nodeTier": "三级应用公式点",
+              "label": "细胞学说要点（施莱登/施旺/魏尔肖）与生命系统层次",
+              "formula": "细胞学说揭示“动物和植物的统一性”，未揭示差异性",
+              "applicationRule": "植物没有“系统”这一生命系统层次；单细胞生物（如草履虫）既是细胞层次又是个体层次；培养基上的所有大肠杆菌属于“种群”",
+              "pitfall": "病毒、一个分子或原子不属于生命系统的结构层次（细胞是最基本生命系统）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第一章 1.1 细胞学说及其建立", "pages": "P2–P8", "anchor": "细胞学说三大内容" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["细胞学说科学史", "生命系统层次边界"], "questionTypes": ["单选题"], "sichuanFocus": "细胞学说只提出动植物由细胞发育而来，由魏尔肖修正补充“细胞通过分裂产生新细胞”", "linkedYears": ["2025四川", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "microscope", "slotTag": "生命系统9级阶梯图", "equationGlyph": "细胞(最基本) → 个体 → 种群 → 生物圈", "placeholderCaption": "植物缺系统、病毒非系统层次" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi1",
+      "lessonNo": "39",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi1:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "元素化合物含量、水盐功能与有机物鉴定条件",
+          "subLabel": "斐林vs双缩脲 · 自由水比值 · 多肽计算",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第二章 组成细胞的分子", "pages": "P16–P38", "anchor": "2.1–2.5 水盐、糖脂、蛋核酸" },
+          "visualPlaceholder": { "diagramKind": "biomol", "slotTag": "元素与大分子鉴定试剂谱", "equationGlyph": "肽键 = 氨基酸数 − 肽链数", "placeholderCaption": "人教版必修1 P16–P38 细胞分子" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi1:0",
+              "nodeTier": "三级应用公式点",
+              "label": "自由水/结合水比值调控与特征无机盐离子",
+              "formula": "自由水 / 结合水 ↑ ⇒ 代谢旺盛、抗逆性下降（反之抗寒抗旱增强）",
+              "applicationRule": "晒干种子散失的是自由水（仍具萌发活力），烘烤干种子散失结合水（失去活性）；Fe²⁺ 构成血红蛋白、Mg²⁺ 构成叶绿素、I⁻ 构成甲状腺激素、Ca²⁺ 抽搐",
+              "pitfall": "水不能提供能量！结合水与亲水物质结合形成氢键，降低细胞冰点提高抗寒性",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第二章 2.2 细胞中的无机物", "pages": "P20–P22", "anchor": "自由水结合水转化与无机盐" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["自由水结合水比值曲线", "元素缺乏症"], "questionTypes": ["单选题"], "sichuanFocus": "秋季小麦越冬时主动降低自由水/结合水比值、增加可溶性糖浓度提高细胞液渗透压", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "biomol", "slotTag": "自由水/结合水代谢天平", "equationGlyph": "自由水/结合水↑ ⇒ 代谢↑抗逆↓", "placeholderCaption": "无机盐离子功能与水分转化图" }
+            },
+            {
+              "id": "json:bio:bi1:1",
+              "nodeTier": "三级应用公式点",
+              "label": "多肽脱水缩合、环状肽与二硫键相对分子质量计算",
+              "formula": "脱去水分子数 = 肽键数 = n − m （环状肽：n） ； 游离氨基至少 = m + R基中-NH₂",
+              "applicationRule": "由 n 个氨基酸形成 m 条肽链（含 k 个二硫键 -S-S-）时，减少的质量 = 18(n − m) + 2k（每个二硫键脱去 2 个 H）；核糖体脱水缩合产生的水中 O 仅来自羧基 -COOH",
+              "pitfall": "环状多肽的肽键数等于氨基酸总数 n，且主链无游离氨基和羧基（游离氨基全在 R 基）！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第二章 2.4 蛋白质是生命活动主要承担者", "pages": "P28–P32", "anchor": "图2-10 脱水缩合过程" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["多肽氨基酸数与O/N守恒", "变性后双缩脲显色"], "questionTypes": ["单选题"], "sichuanFocus": "高温变性仅破坏蛋白质空间结构，肽键未断裂，故仍能与双缩脲试剂产生紫色反应", "linkedYears": ["2024四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "biomol", "slotTag": "链状肽vs环状肽计数", "equationGlyph": "ΔM = 18(n−m) + 2k(-S-S-)", "placeholderCaption": "氨基酸脱水缩合与空间结构图" }
+            },
+            {
+              "id": "json:bio:bi1:2",
+              "nodeTier": "三级应用公式点",
+              "label": "糖脂蛋白三大鉴定试剂使用顺序与颜色陷阱",
+              "formula": "斐林(混用+50~65℃水浴→砖红) ； 双缩脲(先A后B常温→紫) ； 苏丹Ⅲ(50%酒精洗浮色→橘黄)",
+              "applicationRule": "还原糖包括葡萄糖、果糖、麦芽糖、半乳糖、乳糖；蔗糖和淀粉是非还原糖；DNA 与二苯胺沸水浴呈蓝色；脂肪与糖类元素均为 C、H、O，等质量脂肪含 H 多耗 O₂ 多放能多",
+              "pitfall": "切忌用甘蔗、西瓜（本身红色干扰）或马铃薯做还原糖鉴定；斐林乙液(0.05g/mL CuSO₄)与双缩脲 B 液(0.01g/mL CuSO₄)浓度不同不可直接互换",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第二章 2.1–2.3 有机物检测", "pages": "P18–P26", "anchor": "探究·实践 有机物检测" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验选材与试剂", "糖类脂肪相互转化"], "questionTypes": ["单选题", "实验题"], "sichuanFocus": "油料种子萌发时脂肪大量转化为糖类，干重先增加（O 元素增加）后减少，而谷物种子萌发干重持续下降", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "biomol", "slotTag": "斐林vs双缩脲对比表", "equationGlyph": "斐林(等混+水浴) ∥ 双缩脲(先A后B)", "placeholderCaption": "三大物质检测试剂条件图" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "b1",
+      "lessonNo": "40",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:b1:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "细胞器双膜/无膜结构、分泌蛋白路径与核孔运输",
+          "subLabel": "差速离心 · 同位素追踪 · 生物膜流",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第三章 细胞的基本结构", "pages": "P40–P58", "anchor": "3.1–3.3 膜系统与细胞核" },
+          "visualPlaceholder": { "diagramKind": "organelle", "slotTag": "分泌蛋白囊泡膜面积曲线", "equationGlyph": "内质网↓ → 高尔基体↔ → 细胞膜↑", "placeholderCaption": "人教版必修1 P40–P58 细胞器分工" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:b1:0",
+              "nodeTier": "三级应用公式点",
+              "label": "分泌蛋白合成路径中三类生物膜面积动态变化",
+              "formula": "内质网膜面积减小 → 高尔基体膜面积先增后减(基本不变) → 细胞膜面积增大",
+              "applicationRule": "用 ³H 亮氨酸脉冲追踪：放射性依次出现于核糖体(无膜)→内质网→囊泡→高尔基体→囊泡→细胞膜(胞吐分泌)；全程由线粒体供能，体现生物膜流动性",
+              "pitfall": "若用 ³H 标记“胸腺嘧啶脱氧核苷酸(T)”不会出现在核糖体或分泌蛋白中；胞内蛋白（如呼吸酶、血红蛋白）不经过内质网和高尔基体加工分泌！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第三章 3.2 细胞器之间的分工合作", "pages": "P51–P53", "anchor": "图3-8 分泌蛋白合成图" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川细胞结构选择题", "成都一诊膜面积柱状图"], "questionTypes": ["单选题"], "sichuanFocus": "识别“柱状图/折线图”中 A/B/C 三条膜面积变化，区分核糖体无膜结构与高尔基体在植物细胞参与细胞壁形成", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "organelle", "slotTag": "三膜面积折线动态图", "equationGlyph": "ER↓ · Golgi≈ · PM↑", "placeholderCaption": "分泌蛋白囊泡融合拓扑流程" }
+            },
+            {
+              "id": "json:bio:b1:1",
+              "nodeTier": "三级应用公式点",
+              "label": "八大细胞器结构、成分与特殊植物细胞归属",
+              "formula": "双膜：线粒体/叶绿体/核膜 ； 无膜：核糖体/中心体 ； 含RNA：线/叶/核糖体",
+              "applicationRule": "低等植物细胞（如衣藻）既有叶绿体、液泡、细胞壁又有中心体；高等植物根尖分生区细胞既无叶绿体也无大液泡；溶酶体来自高尔基体，内部含多种水解酶但不合成水解酶",
+              "pitfall": "切忌认为“有细胞壁就是植物细胞”（细菌、真菌、蓝细菌都有细胞壁但成分分别为肽聚糖、几丁质）；细胞核是遗传与代谢的【控制中心】，而非代谢中心（代谢主要在细胞质基质）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第三章 3.2–3.3 细胞器与细胞核", "pages": "P48–P56", "anchor": "细胞器功能归类表" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["细胞器分类陷阱", "核孔选择透过性"], "questionTypes": ["单选题"], "sichuanFocus": "核孔对大分子进出具有严格选择性（DNA 绝不能出核孔，mRNA 出核、解旋酶/DNA 聚合酶/RNA 聚合酶入核均需耗能）", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "organelle", "slotTag": "膜层数与核酸细胞器分类", "equationGlyph": "DNA不出核 ｜ RNA/酶穿核孔耗能", "placeholderCaption": "差速离心转速大小与细胞器沉降序" }
+            },
+            {
+              "id": "json:bio:b1:2",
+              "nodeTier": "三级应用公式点",
+              "label": "生物膜流动镶嵌模型（糖被与流动性实验）",
+              "formula": "磷脂双分子层(基本支架) + 蛋白质(镶嵌/贯穿) + 糖蛋白(仅膜外侧,识别润滑)",
+              "applicationRule": "判断细胞膜内外侧看“糖蛋白/糖被”（有糖链一侧必为膜外侧）；人鼠细胞融合荧光标记实验证明膜具有【流动性】；台盼蓝染色鉴别细胞死活利用【选择透过性】",
+              "pitfall": "区分结构特点（流动性，与温度有关）与功能特性（选择透过性，活细胞基础）；细胞骨架是蛋白质纤维网架结构",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第三章 3.1 细胞膜的结构和功能", "pages": "P40–P46", "anchor": "图3-3 流动镶嵌模型" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["膜蛋白功能判断", "核仁与核糖体关系"], "questionTypes": ["单选题"], "sichuanFocus": "核仁与某种 RNA 合成及核糖体形成有关，蛋白质合成旺盛细胞核仁较大、核孔较多", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "organelle", "slotTag": "糖被定膜内外侧图", "equationGlyph": "糖蛋白位置 ⇒ 细胞膜外侧", "placeholderCaption": "流动性(结构)vs选择透过性(功能)" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi3",
+      "lessonNo": "41",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi3:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "跨膜运输五模式判断与质壁分离动态曲线",
+          "subLabel": "载体vs通道 · 胞吞胞吐 · KNO₃自动复原",
+          "branchKind": "criterion",
+          "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第四章 细胞的物质输入和输出", "pages": "P62–P73", "anchor": "4.1–4.2 渗透与跨膜方式" },
+          "visualPlaceholder": { "diagramKind": "membrane", "slotTag": "跨膜速率曲线与质壁分离", "equationGlyph": "载体构象变 ｜ 通道不结合", "placeholderCaption": "人教版必修1 P62–P73 跨膜运输" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi3:0",
+              "nodeTier": "三级应用公式点",
+              "label": "自由扩散、协助扩散（载体/通道）与主动运输速率曲线",
+              "formula": "顺浓度+不耗能(被动) ； 逆浓度/耗能(主动) ； 水通道蛋白介导快速水运输",
+              "applicationRule": "转运蛋白分两类：载体蛋白（与被转运物特异性结合，构象改变，介导协助扩散或主动运输）和通道蛋白（不与溶质结合，只介导顺浓度梯度协助扩散，如水通道、K⁺/Na⁺ 通道）",
+              "pitfall": "神经细胞内 Na⁺ 运出或细胞吸收小分子营养不一定耗 ATP 全部靠自己水解——协同转运利用 Na⁺ 浓度梯度势能间接耗能也属于主动运输！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第四章 4.2 主动运输与胞吞胞吐", "pages": "P69–P72", "anchor": "表4-1 跨膜运输方式对比" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川跨膜运输T2/T3", "通道vs载体蛋白辨析"], "questionTypes": ["单选题", "简答题"], "sichuanFocus": "胞吞与胞吐虽是大分子方式，但【需要】膜上特定蛋白质（受体）识别且【消耗】ATP，同样能运输小分子（如神经递质胞吐释放）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "membrane", "slotTag": "浓度/O₂影响速率双曲线", "equationGlyph": "有饱和平台⇒需蛋白 ｜ O₂影响⇒主动", "placeholderCaption": "载体结合构象变vs通道蛋白对比" }
+            },
+            {
+              "id": "json:bio:bi3:1",
+              "nodeTier": "三级应用公式点",
+              "label": "质壁分离自动复原与渗透平衡时浓度差判定",
+              "formula": "原生质层（细胞膜+液泡膜+两层膜间细胞质）相当于半透膜",
+              "applicationRule": "在 KNO₃/尿素/乙二醇溶液中植物细胞先质壁分离后自动复原，原因是细胞吸收了溶质离子/分子使细胞液浓度反超外界；蔗糖分子不能入细胞故不能自动复原",
+              "pitfall": "当渗透平衡时，U形管两侧液面仍有高度差 Δh，说明较高液面一侧溶液的渗透压依然高于另一侧（静水压抵消浓度差）；植物细胞停止吸水时细胞液浓度可能仍大于外界溶液（因细胞壁产生膨压阻挡继续吸水）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第四章 4.1 被动运输与质壁分离", "pages": "P62–P66", "anchor": "探究·实践 质壁分离" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["质壁分离复原细胞液浓度", "U形管渗透平衡高度差"], "questionTypes": ["单选题"], "sichuanFocus": "同一细胞先后浸入不同浓度蔗糖液测最小分离浓度，或比较原生质体长度/细胞长度比值恢复曲线", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "membrane", "slotTag": "KNO₃先分后复原折线图", "equationGlyph": "分离中吸水力↑ ｜ KNO₃主动吸收后复原", "placeholderCaption": "渗透平衡液面差≠等浓度图示" }
+            },
+            {
+              "id": "json:bio:bi3:2",
+              "nodeTier": "三级应用公式点",
+              "label": "影响跨膜运输速率的呼吸抑制剂与温度实验推理",
+              "formula": "加入呼吸抑制剂/无氧条件：主动运输与胞吞胞吐明显受抑，被动运输基本不受影响",
+              "applicationRule": "探究某物质跨膜方式实验思路：实验组加细胞呼吸抑制剂（或置于无氧环境），对照组正常供氧，测定两组对该物质的吸收速率；若吸收速率下降为主动运输，不变为被动运输",
+              "pitfall": "低温不仅降低呼吸酶活性减少 ATP，还降低膜磷脂流动性，因此低温会同时降低自由扩散、协助扩散与主动运输速率！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第四章 4.2 跨膜实验设计", "pages": "P70–P73", "anchor": "探究影响吸收的因素" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["物质跨膜实验验证思路", "哺乳动物成熟红细胞无氧呼吸供能"], "questionTypes": ["实验填空", "单选题"], "sichuanFocus": "哺乳动物成熟红细胞无线粒体，通过无氧呼吸产生 ATP 为 Na⁺-K⁺ 泵主动运输供能", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "membrane", "slotTag": "抑制剂与O₂浓度双验证流", "equationGlyph": "加呼吸抑制剂速率↓ ⇒ 耗能主动", "placeholderCaption": "无氧呼吸仍可提供少量ATP曲线" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi4",
+      "lessonNo": "42",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi4:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "酶促反应抑制剂模型、双因素曲线与 ATP 供能机理",
+          "subLabel": "降活化能 · 竞争/非竞争抑制 · 末位磷酸基",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 第1–2节 酶与 ATP", "pages": "P76–P89", "anchor": "5.1–5.2 酶特性与ATP循环" },
+          "visualPlaceholder": { "diagramKind": "enzyme", "slotTag": "酶促能垒与竞争抑制双曲线", "equationGlyph": "E + S ⇌ ES → E + P (不改平衡点)", "placeholderCaption": "人教版必修1 P76–P89 酶与ATP" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi4:0",
+              "nodeTier": "三级应用公式点",
+              "label": "酶降低活化能不改反应平衡点与抑制剂曲线判别",
+              "formula": "酶只降低活化能 E_a，缩短达平衡时间，不改变反应平衡点(产物总量)",
+              "applicationRule": "竞争性抑制剂与底物抢占活性中心，增加底物浓度可逆转抑制（V_max 不变）；非竞争性抑制剂结合活性中心外位点改变酶构象，增加底物浓度不能恢复（V_max 下降）",
+              "pitfall": "在“底物充足+某酶量”曲线上，“提高温度/调至最适 pH”会使最大反应速率升高且加快达平衡，但不增加最终产物总产量",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 5.1 酶的作用与特性", "pages": "P78–P84", "anchor": "图5-1 酶降低活化能" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川酶抑制剂图像大题", "绵阳一诊酶曲线"], "questionTypes": ["单选题", "非选择题曲线"], "sichuanFocus": "根据底物浓度-速率双曲线是否交于同一最大纵坐标区分竞争性抑制 vs 非竞争性抑制", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "enzyme", "slotTag": "竞争vs非竞争抑制曲线", "equationGlyph": "竞争:Vmax不变 ｜ 非竞争:Vmax↓", "placeholderCaption": "酶不改平衡点只加快速率曲线" }
+            },
+            {
+              "id": "json:bio:bi4:1",
+              "nodeTier": "三级应用公式点",
+              "label": "酶本质、高温低温不可逆对比与实验选材禁忌",
+              "formula": "低温抑制酶活性(结构完整,升温恢复) ； 高温/过酸/过碱变性失活(不可逆)",
+              "applicationRule": "验证酶专一性可用“淀粉+蔗糖+淀粉酶+斐林试剂”，绝不能用碘液（碘液不能检测蔗糖是否水解）；验证温度对酶活性影响绝不能用过氧化氢酶（H₂O₂ 受热自身加速分解）和斐林试剂（水浴改变温度）",
+              "pitfall": "验证 pH 对酶活性影响也不要用淀粉+酸（酸自身会催化淀粉水解），必须用 H₂O₂ + 过氧化氢酶或蛋白酶+蛋白块！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 5.1.2 探究影响酶活性的条件", "pages": "P82–P85", "anchor": "酶专一性/温度/pH实验避坑" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川生物实验纠错", "探究温度/pH底物选择"], "questionTypes": ["实验填空", "单选题"], "sichuanFocus": "在酶实验操作顺序中“先将酶液和底物分别在设定温度/pH 下保温，再混合反应”，防止未达条件提前反应", "linkedYears": ["2024成都二诊", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "enzyme", "slotTag": "温度vs pH实验禁忌组合", "equationGlyph": "测T避H₂O₂/斐林 ｜ 测pH避淀粉", "placeholderCaption": "先分装保温后混合计时流程" }
+            },
+            {
+              "id": "json:bio:bi4:2",
+              "nodeTier": "三级应用公式点",
+              "label": "ATP 结构“A-P~P~P”、磷酸基团转移与放吸能耦联",
+              "formula": "ATP 脱去两个磷酸基团 ⇒ 腺嘌呤核糖核苷酸（RNA 基本单位之一）",
+              "applicationRule": "ATP 末位磷酸基团具有较高转移势能，脱落使载体蛋白/酶发生磷酸化、改变空间构象从而完成主动运输或吸能反应；细胞内 ATP 含量极少但与 ADP 转化极快",
+              "pitfall": "A（腺苷 = 腺嘌呤 + 核糖）≠ 腺嘌呤！细胞呼吸产生的 ATP 能用于细胞一切吸能反应，但光合作用光反应产生的 ATP 只用于暗反应（C₃还原）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 5.2 细胞的能量货币 ATP", "pages": "P86–P89", "anchor": "图5-6 ATP磷酸化载体蛋白" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["ATP与RNA核苷酸转化", "蛋白磷酸化机理"], "questionTypes": ["单选题", "简答题"], "sichuanFocus": "结合载体蛋白磷酸化说明 ATP 供能后蛋白构象变化驱动离子逆浓度梯度转运", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "enzyme", "slotTag": "ATP磷酸化驱动构象图", "equationGlyph": "ATP → AMP + 2Pi (RNA原料)", "placeholderCaption": "末端磷酸基团转移与构象耦联" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "b2",
+      "lessonNo": "43",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:b2:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "光合-呼吸净速率计算、液滴法与光暗突然切换",
+          "subLabel": "总=净+呼 · 补偿点移动 · C₃/C₅瞬间",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 第3–4节 细胞呼吸与光合作用", "pages": "P90–P108", "anchor": "5.3–5.4 光合呼吸定量关系" },
+          "visualPlaceholder": { "diagramKind": "photocurve", "slotTag": "光补偿/饱和点与C₃/C₅动态", "equationGlyph": "P_总 = P_净 + R_呼", "placeholderCaption": "人教版必修1 P90–P108 光合与呼吸" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:b2:0",
+              "nodeTier": "三级应用公式点",
+              "label": "真光合/净光合/呼吸速率三套关键词与一昼夜积攒量",
+              "formula": "总光合(制造/产生/固定) = 净光合(吸收/释放/积累) + 呼吸(黑暗消耗)",
+              "applicationRule": "审题盯关键词：“植物从外界吸收 CO₂/向外界释放 O₂/有机物积累量”指【净光合】；“叶绿体消耗 CO₂/产生 O₂/制造葡萄糖”指【总光合】；一昼夜积累量 = 光照时长×净光合 − 黑暗时长×呼吸",
+              "pitfall": "在“光补偿点”时，整株植物净光合为 0，但叶肉细胞（含叶绿体部分）的光合速率一定【大于】其自身呼吸速率（因要供非绿色器官如根细胞呼吸）！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 5.4 光合作用与呼吸综合", "pages": "P102–P106", "anchor": "净光合与总光合换算" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川光合呼吸大题必考", "成都一诊密闭钟罩"], "questionTypes": ["非选择题压轴"], "sichuanFocus": "密闭容器 CO₂ 浓度曲线最高/最低点即整体光合=呼吸点，比较起点与终点 CO₂ 浓度判断一昼夜植物是否生长", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "photocurve", "slotTag": "密闭容器昼夜CO₂双极值", "equationGlyph": "最高/最低点 ⇒ 光合 = 呼吸", "placeholderCaption": "总/净/呼词汇辨析与一昼夜账本" }
+            },
+            {
+              "id": "json:bio:b2:1",
+              "nodeTier": "三级应用公式点",
+              "label": "光照与 CO₂ 突然改变瞬间 C₃、C₅、NADPH 与 ATP 波动",
+              "formula": "骤减CO₂：CO₂固定↓ ⇒ C₃↓、C₅↑、ATP/NADPH↑ ； 骤暗：光反应停 ⇒ C₃↑、C₅↓",
+              "applicationRule": "分析瞬间变化（短时间内来不及达新平衡）抓“来源与去路”：光照骤强/弱先变 ATP/NADPH 进而影响 C₃ 还原；CO₂ 骤升/降先变 CO₂ 固定进而影响 C₃ 生成与 C₅ 消耗",
+              "pitfall": "记住【光反应产物是 NADPH（还原型辅酶Ⅱ）】而非 NADH（呼吸产物还原型辅酶Ⅰ），写作简答写错字母一分不得！",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 5.4.2 光合作用的过程", "pages": "P103–P105", "anchor": "图5-14 光反应暗反应联系" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["C₃/C₅瞬间变化简答", "NADPH与NADH区分"], "questionTypes": ["光合大题简答"], "sichuanFocus": "简答因果链模板：“突然遮光导致光反应产生的 ATP 和 NADPH 减少，C₃ 还原受阻但短时间内 CO₂ 固定仍正常进行，故 C₃ 含量上升、C₅ 含量下降”", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "photocurve", "slotTag": "卡尔文循环瞬间扰动图", "equationGlyph": "光照→ATP/NADPH ｜ CO₂→固定", "placeholderCaption": "暗反应C₃与C₅来源去路闭环" }
+            },
+            {
+              "id": "json:bio:b2:2",
+              "nodeTier": "三级应用公式点",
+              "label": "呼吸商 RQ（NaOH vs 清水双液滴装置）与无氧产酒精/乳酸",
+              "formula": "有氧：C₆H₁₂O₆+6O₂+6H₂O→6CO₂+12H₂O ； 无氧酒精：1C₆H₁₂O₆→2C₂H₅OH+2CO₂",
+              "applicationRule": "测细胞呼吸类型设两套装置：甲瓶放 NaOH（吸收 CO₂，液滴左移量直接等于消耗 O₂ 量），乙瓶放等量蒸馏水（液滴移动量 = 释放 CO₂ − 消耗 O₂），另设煮沸死种子组作物理误差校正",
+              "pitfall": "有氧与酒精发酵并存且消耗等量葡萄糖时，CO₂ 释放量 : O₂ 消耗量 = 4 : 3（若耗氧比等于放二氧化碳比 1:3 则有氧与无氧耗糖比为 1:3）！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第五章 5.3 细胞呼吸的原理和应用", "pages": "P90–P96", "anchor": "探究酵母菌细胞呼吸方式" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["双液滴装置移动方向", "有氧无氧耗糖比计算"], "questionTypes": ["实验题", "光合呼吸综合"], "sichuanFocus": "若呼吸底物含有脂肪，因耗 O₂ 多于放 CO₂，清水组乙瓶液滴会左移，别误判只有纯糖呼吸！", "linkedYears": ["2024新课标", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "photocurve", "slotTag": "NaOH组vs清水组双液滴图", "equationGlyph": "甲(NaOH):测O₂ ｜ 乙(水):测CO₂−O₂", "placeholderCaption": "有氧/无氧呼吸气体体积差判断" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi7",
+      "lessonNo": "44",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi7:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "有丝/减数分裂染色体行为、DNA折线与配子变异",
+          "subLabel": "着丝粒分裂 · 四分体联会 · 姐妹染色单体",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修1 第6章 + 必修2 第2章", "section": "有丝分裂、减数分裂与细胞分化凋亡", "pages": "P110–P127；P18–P27", "anchor": "分裂图像与数量变化曲线" },
+          "visualPlaceholder": { "diagramKind": "celldiv", "slotTag": "核DNA/每条染色体DNA双折线", "equationGlyph": "着丝粒分裂 ⇒ 每条染色体DNA 2→1", "placeholderCaption": "人教版必修1/2 细胞分裂折线" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi7:0",
+              "nodeTier": "三级应用公式点",
+              "label": "“每条染色体上 DNA 含量”折线 vs “核 DNA 总量”折线",
+              "formula": "每条染色体 DNA 2→1 垂降：有丝后期 OR 减数第二次分裂(MⅡ)后期",
+              "applicationRule": "看清纵坐标名！“核 DNA 总量”折线发生两次减半对应减Ⅰ末期与减Ⅱ末期；而“每条染色体上 DNA 含量”折线由 2 骤降为 1 只发生在着丝粒分裂瞬间（有丝后期或 MⅡ 后期）",
+              "pitfall": "绝对禁止把“每条染色体 DNA 降为 1”当成细胞一分为二的末期（那是细胞分裂末期，着丝粒早在后期已分裂）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第二章 2.1 减数分裂和受精作用", "pages": "P18–P24", "anchor": "染色体与核DNA变化规律" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川细胞分裂图像T4", "成都一诊染色体坐标图"], "questionTypes": ["单选题"], "sichuanFocus": "结合荧光标记染色体或同位素 ¹⁵N/³²P 标记 DNA 经有丝/减数分裂后子细胞带标记比例计算", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "celldiv", "slotTag": "两种DNA坐标纵轴对照图", "equationGlyph": "斜线加倍=S期 ｜ 骤降=着丝粒/末期", "placeholderCaption": "有丝vs减Ⅰ/减Ⅱ柱形与折线图" }
+            },
+            {
+              "id": "json:bio:bi7:1",
+              "nodeTier": "三级应用公式点",
+              "label": "异常配子溯源（减Ⅰ同源未分 vs 减Ⅱ姐妹未分）",
+              "formula": "性染色体 XXY 精母异常(XY配子=减Ⅰ未分) vs 卵母异常(XX卵=减Ⅰ或减Ⅱ未分)",
+              "applicationRule": "基因型 AaXᴮY 个体若产生 AaY 异常配子，必定是减Ⅰ后期 A/a 所在同源染色体未分离；若产生 aaY 配子，必定是减Ⅱ后期姐妹染色单体分离后移向同一极",
+              "pitfall": "若发现某一个次级精母细胞产生基因型为 Aa 的两个精细胞，还可能是减Ⅰ前期同源染色体非姐妹染色单体发生了【互换（交叉互换）】或基因突变！",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第二章 2.1–2.2 减数分裂异常分析", "pages": "P21–P26", "anchor": "互换与非整倍体形成" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["异常配子来源反推", "互换vs基因突变判断"], "questionTypes": ["单选题", "遗传简答"], "sichuanFocus": "根据体细胞基因型（纯合还是杂合）与配子基因型判断是减Ⅰ前期互换还是间期基因突变", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "celldiv", "slotTag": "MⅠ未分vsMⅡ未分路径图", "equationGlyph": "Aa型配子⇒MⅠ未分/互换 ； AA型⇒MⅡ", "placeholderCaption": "精卵母细胞分裂异常配子溯源" }
+            },
+            {
+              "id": "json:bio:bi7:2",
+              "nodeTier": "三级应用公式点",
+              "label": "细胞分化、全能性、衰老与细胞自噬/凋亡辨析",
+              "formula": "分化本质：基因的选择性表达 ； 凋亡：基因决定的细胞程序性死亡",
+              "applicationRule": "管家基因（如呼吸酶、核糖体蛋白、ATP 合成酶基因）在所有细胞均表达；奢侈基因（如血红蛋白、胰岛素基因）只在特定分化细胞表达；激烈自噬可诱导细胞凋亡",
+              "pitfall": "区分“全能性体现”起点和终点：必须从高度分化细胞最终发育成【完整有机体】或【分化成各种细胞】才叫全能性体现（植物组织培养体现全能性，动物克隆核移植仅说明动物细胞核具全能性）",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 必修1 分子与细胞", "section": "第六章 6.2–6.3 细胞分化衰老与死亡", "pages": "P118–P127", "anchor": "细胞自噬与程序性凋亡" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["细胞自噬与溶酶体", "细胞凋亡vs坏死"], "questionTypes": ["单选题"], "sichuanFocus": "新教材重点：细胞自噬与溶酶体密切相关，可清除受损细胞器维持营养匮乏时细胞稳态", "linkedYears": ["2024新课标", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "celldiv", "slotTag": "分化全能性与自噬流", "equationGlyph": "管家基因(全表达) ∥ 奢侈基因(选择性)", "placeholderCaption": "凋亡受基因控制vs坏死病理损伤" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi8",
+      "lessonNo": "45",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi8:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "系谱图伴性/常染色体定位、9:3:3:1变形与致死计算",
+          "subLabel": "假说演绎 · 自由组合 · 电泳条带定基因",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第一、二章 孟德尔定律与伴性遗传", "pages": "P2–P40", "anchor": "分离/自由组合/伴性系谱" },
+          "visualPlaceholder": { "diagramKind": "pedigree", "slotTag": "系谱口诀与电泳条带匹配", "equationGlyph": "总概率乘积 = 各对独立相乘", "placeholderCaption": "人教版必修2 P2–P40 遗传规律" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi8:0",
+              "nodeTier": "三级应用公式点",
+              "label": "系谱图结合电泳条带（PCR 扩增）锁定致病基因位置",
+              "formula": "无中生有隐，有中生无显 ； 若男性患者只一条带且女性亲属含两条带⇒伴X",
+              "applicationRule": "先看系谱判显隐（无中生有隐、有中生无显），若常规难判常/伴 X，利用电泳图：正常男性（只有1条 X）若显 2 条条带必为常染色体杂合子！若男性永远只有 1 条带则极可能位于 X 染色体",
+              "pitfall": "算“生一个患病男孩”与“生一个男孩患病”有本质区别！常染色体遗传：“患病男孩”= 患病概率 × 1/2，“男孩患病”= 患病概率；伴 X 遗传恰好用棋盘直接读该性别子代",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第二章 2.3 伴性遗传", "pages": "P34–P39", "anchor": "遗传系谱图分析决策" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川遗传压轴大题", "成都二诊系谱+电泳图", "绵阳二诊"], "questionTypes": ["遗传压轴计算"], "sichuanFocus": "系谱图+基因检测条带联合推断 X/Y 同源区段 vs 非同源区段遗传及再婚子代发病概率精确分数计算", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "pedigree", "slotTag": "系谱+电泳双维锁定矩阵", "equationGlyph": "男有2条带 ⇒ 必为常染色体", "placeholderCaption": "患病男孩vs男孩患病概率边界" }
+            },
+            {
+              "id": "json:bio:bi8:1",
+              "nodeTier": "三级应用公式点",
+              "label": "9:3:3:1 经典变形（9:7 / 9:6:1 / 15:1 / 12:3:1）与致死/连锁",
+              "formula": "9:7 = 9:(3+3+1) ； 9:6:1 = 9:(3+3):1 ； 显性纯合致死 4:2:2:1（或 2:1）",
+              "applicationRule": "先算 F₂ 表现型比例总和是否为 16 份：等于 16 份说明两对基因位于两对同源染色体上（遵循自由组合）；小于 16 份（如 6:3:2:1=12 份或 4:2:2:1=9 份）必存在某基因型纯合致死或配子致死",
+              "pitfall": "若 F₂ 出现“7:1:1:7”或两多两少对称比例且总和不为 9:3:3:1，说明两对基因位于【同一对同源染色体上】且发生了部分互换！",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第一章 1.2 自由组合定律拓展", "pages": "P9–P14", "anchor": "基因互作与致死比例变形" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川遗传比例变形设计", "基因位置判断实验设计"], "questionTypes": ["遗传大题实验设计"], "sichuanFocus": "设计杂交实验（测交或自交）验证两对基因是位于一对还是两对同源染色体上，严格按“杂交方案 + 预期结果与结论”作答", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "pedigree", "slotTag": "16份变形vs致死vs连锁树", "equationGlyph": "Σ=16⇒自由组合 ｜ Σ<16⇒致死", "placeholderCaption": "9:3:3:1 合并项反推双杂合子配比" }
+            },
+            {
+              "id": "json:bio:bi8:2",
+              "nodeTier": "三级应用公式点",
+              "label": "连续自交与自由交配后代纯合子/基因频率速算",
+              "formula": "Aa 连续自交 n 代：杂合子=(1/2)ⁿ ， 纯合子=1−(1/2)ⁿ （淘汰隐性后 Aa_n = 2/(2ⁿ+1)）",
+              "applicationRule": "若人群（如显性个体中 1/3 AA、2/3 Aa）进行【自由交配】，先直接算出配子频率 p(A)=2/3, q(a)=1/3，再用棋盘法 p² : 2pq : q² = 4:4:1 秒解；若为【自交】，分别自交后再按权重相加",
+              "pitfall": "绝对不要混淆“随机/自由交配”和“自交”！自由交配算雌雄配子概率相乘，自交只允许基因型相同个体内部交配",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第一章 1.1 分离定律计算", "pages": "P5–P8", "anchor": "自交与自由交配概率计算" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["淘汰aa后自交vs自由交配", "哈代温伯格配子法"], "questionTypes": ["选择题", "遗传大题"], "sichuanFocus": "带隐性致死（aa死亡）或雄配子部分败育条件下的自由交配子代显隐比例计算（雄雌配子库分开统计）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "pedigree", "slotTag": "配子库法vs分别自交法", "equationGlyph": "自由交配用配子库 p+q=1", "placeholderCaption": "雌雄配子育性不同分开列库图" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi9",
+      "lessonNo": "46",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi9:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "噬菌体侵染、半保留复制计算与表观遗传修饰",
+          "subLabel": "³²P/³⁵S · 2ⁿ复制 · DNA甲基化",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第三、四章 基因的本质与表达", "pages": "P42–P78", "anchor": "3.1–4.2 复制、转录翻译与表观" },
+          "visualPlaceholder": { "diagramKind": "dna", "slotTag": "中心法则与半保留复制树", "equationGlyph": "需游离碱基 = m·(2ⁿ − 1)", "placeholderCaption": "人教版必修2 P42–P78 分子基础" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi9:0",
+              "nodeTier": "三级应用公式点",
+              "label": "³²P/³⁵S 噬菌体侵染细菌与 ¹⁵N/¹⁴N 半保留复制计算",
+              "formula": "复制 n 代：含母链 DNA 恒为 2 个 ； 需游离某碱基数 = m·(2ⁿ − 1) ； 第 n 代需 m·2ⁿ⁻¹",
+              "applicationRule": "噬菌体侵染实验搅拌使吸附细菌上的蛋白质外壳脱落、离心使大肠杆菌沉到沉淀物。³⁵S 标记外壳（上清液放射性高），³²P 标记 DNA（沉淀物放射性高）；若培养时间过长导致大肠杆菌裂解，³²P 上清液放射性也会升高",
+              "pitfall": "审题看清“第 n 次复制”还是“复制 n 次共需”，以及“含 ¹⁵N 的 DNA 分子比例(2/2ⁿ)”还是“含 ¹⁵N 的脱氧核苷酸链比例(2 / 2ⁿ⁺¹)”！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第三章 3.1–3.3 DNA复制计算", "pages": "P45–P56", "anchor": "半保留复制数学模型" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川分子遗传选择T5", "噬菌体上下清放射性原因"], "questionTypes": ["单选题"], "sichuanFocus": "细胞内既有核 DNA 又有线粒体 DNA，用 ¹⁵N 标记1个 DNA 分子经过2次有丝分裂后细胞分布情况（随机分配规律）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "dna", "slotTag": "2ⁿ分子vs2ⁿ⁺¹单链计数", "equationGlyph": "分子比 2/2ⁿ ∥ 单链比 2/2ⁿ⁺¹", "placeholderCaption": "搅拌保温时长异常放射性图" }
+            },
+            {
+              "id": "json:bio:bi9:1",
+              "nodeTier": "三级应用公式点",
+              "label": "转录、翻译方向（5′→3′）与多聚核糖体效率",
+              "formula": "mRNA 长度与肽链长短：越长肽链说明核糖体先结合且从起始密码端移来",
+              "applicationRule": "RNA 聚合酶和核糖体均沿着模板的 3′→5′ 移动、合成产物按 5′→3′ 延伸；一条 mRNA 上可结合多个核糖体同时合成多条【相同】肽链，缩短了单条肽链合成总时间而非加快单条合成速度",
+              "pitfall": "tRNA 上的反密码子读序也要与 mRNA 密码子反向平行（5′→3′ 对应 3′→5′），写氨基酸时一律用【mRNA 密码子】查密码子表，切勿拿 DNA 模板链或 tRNA 反密码子直接去查表！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第四章 4.1 基因指导蛋白质的合成", "pages": "P64–P70", "anchor": "图4-6 多聚核糖体示意图" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["5′→3′核糖体移动方向", "原核边转录边翻译识别"], "questionTypes": ["单选题", "工程大题读图"], "sichuanFocus": "根据图上已翻译肽链长短判断核糖体移动方向（短链一端是起点，长链一端是终点方向）", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "dna", "slotTag": "5′→3′核糖体与肽链长短图", "equationGlyph": "肽链短→长 即为核糖体移动方向", "placeholderCaption": "mRNA查表定氨基酸与原核偶联" }
+            },
+            {
+              "id": "json:bio:bi9:2",
+              "nodeTier": "三级应用公式点",
+              "label": "表观遗传（DNA 甲基化/组蛋白乙酰化）特征判据",
+              "formula": "碱基序列不变 + 基因表达和表型发生可遗传变化（如柳穿鱼花形）",
+              "applicationRule": "启动子区域发生高程度 DNA 甲基化会阻碍 RNA 聚合酶与启动子结合，从而抑制基因转录使性状改变，且该甲基化修饰可通过配子遗传给后代",
+              "pitfall": "表观遗传【不会】改变 DNA 的碱基排列顺序，因此不属于基因突变！",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第四章 4.2 基因表达与性状（表观遗传）", "pages": "P73–P75", "anchor": "柳穿鱼Lcyc基因甲基化" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川新教材新增高频点", "甲基化抑制转录"], "questionTypes": ["单选题", "遗传简答"], "sichuanFocus": "解释为何基因型完全相同的纯合鼠毛色呈连续渐变，或环境因素诱导可遗传表观修饰", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "dna", "slotTag": "启动子甲基化阻断转录", "equationGlyph": "碱基序不变 ∧ 甲基化 ⇒ 抑制转录", "placeholderCaption": "表观遗传vs基因突变对比卡" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi10",
+      "lessonNo": "47",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi10:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "三种可遗传变异鉴别、单/多倍体育种与基因频率",
+          "subLabel": "非同源易位 · 秋水仙素 · 哈代温伯格",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第五、六章 变异育种与生物进化", "pages": "P80–P120", "anchor": "5.1–6.4 变异与现代进化论" },
+          "visualPlaceholder": { "diagramKind": "evolution", "slotTag": "变异辨析与基因频率流", "equationGlyph": "p(A) = AA% + ½Aa% ； p + q = 1", "placeholderCaption": "人教版必修2 P80–P120 变异与进化" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi10:0",
+              "nodeTier": "三级应用公式点",
+              "label": "交叉互换（基因重组）vs 染色体易位（结构变异）鉴别",
+              "formula": "同源非姐妹间片段交换 ⇒ 基因重组 ； 非同源染色体间片段移接 ⇒ 易位",
+              "applicationRule": "光学显微镜下可观察到的是【染色体变异】（包括结构变异与数目变异），而基因突变与基因重组在光镜下均看不见；染色体缺失会丢失基因，基因突变只改变基因内部碱基对（等位基因产生新基因）",
+              "pitfall": "减数分裂产生配子时只含一对同源染色体或单基因突变算基因重组吗？基因重组至少涉及【两对或以上】非等位基因（Aa 自交产生 aa 不叫基因重组，只是基因分离！）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第五章 5.1–5.2 基因重组与染色体变异", "pages": "P84–P91", "anchor": "图5-4 易位与互换对比" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川变异类型对比", "抗病基因导入属基因重组"], "questionTypes": ["单选题"], "sichuanFocus": "花药离体培养直接得到的是【单倍体】（不管含几个染色体组），再经秋水仙素处理萌发种子或幼苗抑制纺锤体形成使其染色体加倍", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "evolution", "slotTag": "同源互换vs非同源易位图", "equationGlyph": "互换(同源)=重组 ｜ 易位(非同源)=变构", "placeholderCaption": "光镜可见性与单倍体育种流程" }
+            },
+            {
+              "id": "json:bio:bi10:1",
+              "nodeTier": "三级应用公式点",
+              "label": "种群基因频率 p/q（含伴 X 遗传）与进化实质判据",
+              "formula": "常染色体：p(A) = (2n_AA + n_Aa)/(2N) ； 伴X：p(Xᴮ) = (2XᴮXᴮ+XᴮXᵇ+XᴮY)/(2N_女+N_男)",
+              "applicationRule": "生物进化的实质是【种群基因频率的定向改变】（进化的基本单位是种群）；只有产生【生殖隔离】才标志新物种形成；地理隔离不一定导致生殖隔离",
+              "pitfall": "算伴 X 染色体种群基因频率时，分母男性只算 1 条 X（因为 Y 上无对应等位基因），绝不可按 2N 算！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第六章 6.3 种群基因组成的变化", "pages": "P110–P118", "anchor": "基因频率与物种形成" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["伴X基因频率公式", "协同进化与隔离"], "questionTypes": ["单选题"], "sichuanFocus": "区分“进化了”（基因频率改变）与“形成新物种”（出现生殖隔离）；耐药菌出现是因为药物对【原有】抗药变异进行定向选择", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "evolution", "slotTag": "常染色体vs伴X基因频率", "equationGlyph": "分母: 2N(常) ∥ 2N女+N男(伴X)", "placeholderCaption": "地理隔离→基因频率差异→生殖隔离" }
+            },
+            {
+              "id": "json:bio:bi10:2",
+              "nodeTier": "三级应用公式点",
+              "label": "染色体组数目“三步速算”与三倍体无子西瓜原理",
+              "formula": "同一形态染色体条数 = 染色体组数 ； 控制同一性状字母个数(不分大小写) = 组数",
+              "applicationRule": "二倍体西瓜(2N)×四倍体西瓜(4N)→三倍体种子(3N)，次年三倍体植株因减数分裂联会紊乱不能产生正常配子，需授以二倍体花粉刺激子房发育为无子西瓜",
+              "pitfall": "二倍体花粉并未参与受精，它提供的刺激物质诱导三倍体子房合成生长素促进果皮发育，西瓜果肉细胞仍含 3 个染色体组（遗传物质未变，无子性状可通过植物组织培养/嫁接保留）",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 必修2 遗传与进化", "section": "第五章 5.2 染色体数目的变异", "pages": "P87–P90", "anchor": "图5-6 低温诱导与无子西瓜" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["多倍体育种联会紊乱", "基因型字母数染色体组"], "questionTypes": ["单选题"], "sichuanFocus": "低温诱导植物染色体数目加倍实验使用卡诺氏液固定细胞形态，95% 酒精冲洗后用改良苯酚品红或甲紫染色", "linkedYears": ["2024四川诊断", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "evolution", "slotTag": "染色体组识别与无子西瓜", "equationGlyph": "AAaaBBbb ⇒ 4个染色体组", "placeholderCaption": "低温/秋水仙素作用于分裂前期" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "b3",
+      "lessonNo": "48",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:b3:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "内环境组分穿膜层数、渗透压与稳态调节闭环",
+          "subLabel": "血浆组织液淋巴液 · pH缓冲对 · 分级反馈",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第一、三章 内环境稳态与体液调节", "pages": "P2–P11；P44–P62", "anchor": "1.1–1.2 内环境与体温水盐" },
+          "visualPlaceholder": { "diagramKind": "loop", "slotTag": "内环境三液箭头与负反馈环", "equationGlyph": "血浆 ⇌ 组织液 → 淋巴液 → 血浆", "placeholderCaption": "人教版选必1 内环境与稳态算法" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:b3:0",
+              "nodeTier": "三级应用公式点",
+              "label": "内环境三液双向单向箭头与“不属于内环境”成分清单",
+              "formula": "血浆 ⇌ 组织液 → 淋巴液 → 血浆（淋巴液回流受阻致组织水肿）",
+              "applicationRule": "属于内环境成分：血浆蛋白、激素、抗体、递质、细胞因子、O₂/葡萄糖/尿素；不属于内环境：血红蛋白(红细胞内)、呼吸酶(胞内)、消化液/泪液/尿液/汗液(外环境腔道)",
+              "pitfall": "O₂ 从肺泡进入组织细胞线粒体被利用共穿过：肺泡壁(2层膜)→毛细血管壁(2)→进出红细胞(2)→毛细血管壁(2)→组织细胞膜(1)→线粒体双膜(2) = 11 层生物膜（22 层磷脂分子）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第一章 1.1 细胞生活的环境", "pages": "P2–P6", "anchor": "图1-2 内环境关系模式图" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["组织水肿五大病因", "内环境物质归属判断"], "questionTypes": ["单选题"], "sichuanFocus": "组织水肿归根到底是“组织液渗透压相对升高或血浆渗透压相对降低”（如营养不良、肾炎蛋白尿、过敏毛细血管通透性增大、淋巴回流受阻）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "loop", "slotTag": "三液转化与组织水肿病因", "equationGlyph": "血浆渗透压↓ / 组织液↑ ⇒ 水肿", "placeholderCaption": "血红蛋白(胞内)vs血浆蛋白(内环境)" }
+            },
+            {
+              "id": "json:bio:b3:1",
+              "nodeTier": "三级应用公式点",
+              "label": "血糖、体温与水盐平衡“下丘脑枢纽”调节算法",
+              "formula": "冷：下丘脑冷觉中枢→产热↑(骨骼肌战栗/甲状腺肾上腺) + 散热↓(血管收缩/汗腺↓)",
+              "applicationRule": "体温恒定永远满足【产热量 = 散热量】！发高烧持续 39℃ 期间产热量仍等于散热量（只是体温上升期产>散，退烧期散>产）；炎热环境中人体几乎全靠汗液蒸发散热",
+              "pitfall": "细胞外液渗透压升高时，【下丘脑】渗透压感受器兴奋，下丘脑合成并由【垂体释放】抗利尿激素增多；同时兴奋传到【大脑皮层】产生渴觉（注意渴觉不属于反射，因无完整反射弧效应器）！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第三章 3.3 体温与水盐调节", "pages": "P57–P62", "anchor": "图3-10 体温与水盐调节图" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川稳态调节大题", "成都一诊血糖与水盐", "绵阳一诊"], "questionTypes": ["调节综合大题"], "sichuanFocus": "醛固酮（肾上腺皮质分泌，保 Na⁺ 排 K⁺ 维持血钠平衡）与抗利尿激素（下丘脑分泌垂体释放，保水）协同与分工", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "loop", "slotTag": "下丘脑-垂体-靶腺分级闭环", "equationGlyph": "持续高烧 ⇒ 产热 = 散热", "placeholderCaption": "抗利尿激素+醛固酮+渴觉双路径" }
+            },
+            {
+              "id": "json:bio:b3:2",
+              "nodeTier": "三级应用公式点",
+              "label": "正反馈 vs 负反馈与血浆 pH 缓冲机制",
+              "formula": "血浆 pH 7.35–7.45 依赖 HCO₃⁻ / H₂CO₃ 等缓冲对 + 肺呼吸排 CO₂/肾排 H⁺",
+              "applicationRule": "负反馈维持稳态（如血糖调节、甲状腺激素负反馈抑制 TRH 和 TSH 分泌）；正反馈加速过程偏离（如分娩、排尿反射、血液凝固、动作电位 Na⁺ 内流再生）",
+              "pitfall": "剧烈运动产生大量乳酸进入血浆，与血浆中的【NaHCO₃】反应生成乳酸钠和 H₂CO₃，并非引起血浆 pH 大幅降至酸性！",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第一章 1.2 + 第三章 3.2 分级反馈", "pages": "P8–P11；P52–P55", "anchor": "甲状腺分级与负反馈" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["TRH/TSH/TH负反馈检验", "内环境pH缓冲实验"], "questionTypes": ["单选题", "稳态简答"], "sichuanFocus": "下丘脑-垂体-靶腺轴出现异常时（如垂体病变或缺乏碘），反向推算 TRH、TSH 和 TH 各自含量升降", "linkedYears": ["2024新课标", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "loop", "slotTag": "分级调控与负反馈刹车环", "equationGlyph": "TH↑ ⊣ 下丘脑(TRH) & 垂体(TSH)", "placeholderCaption": "缺碘致大脖子病激素升降图" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi11",
+      "lessonNo": "49",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi11:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "膜电位离子曲线、电表偏转计数与突触递质药物",
+          "subLabel": "K⁺外流/Na⁺内流 · 双向vs单向 · 指针偏转",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第二章 神经调节", "pages": "P16–P40", "anchor": "2.1–2.5 反射弧、电位与分级" },
+          "visualPlaceholder": { "diagramKind": "neuro", "slotTag": "动作电位峰与电表偏转图", "equationGlyph": "静息K⁺外流(易) ｜ 动作Na⁺内流(易)", "placeholderCaption": "人教版选必1 P16–P40 神经调节" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi11:0",
+              "nodeTier": "三级应用公式点",
+              "label": "静息电位与动作电位曲线各段离子通道及跨膜方式",
+              "formula": "静息(K⁺外流,协助扩散) → 去极化(Na⁺内流,协助扩散) → 复极化(K⁺外流) → Na⁺-K⁺泵(主动)",
+              "applicationRule": "提高细胞外液 Na⁺ 浓度会增大动作电位【峰值】（Na⁺ 浓度差增大内流增多），不改变静息电位；降低细胞外液 K⁺ 浓度会增大静息电位绝对值（K⁺ 外流增多）",
+              "pitfall": "产生动作电位时 Na⁺ 大量内流是通过通道蛋白顺浓度梯度的【协助扩散（不耗 ATP）】；随后恢复原有离子分布才由 Na⁺-K⁺ 泵通过【主动运输（耗 ATP）】完成！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第二章 2.3 神经冲动的产生和传导", "pages": "P27–P30", "anchor": "图2-6 动作电位与Na⁺/K⁺" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川神经调节大题必考", "细胞外液Na⁺/K⁺对电位影响"], "questionTypes": ["神经大题", "单选题"], "sichuanFocus": "高血钾导致静息电位绝对值减小（更接近阈电位），心肌兴奋性先升高后丧失", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "neuro", "slotTag": "膜电位五段离子通透性", "equationGlyph": "外Na⁺↑⇒峰值↑ ｜ 外K⁺↑⇒静息绝对值↓", "placeholderCaption": "通道协助扩散vs离子泵主动图" }
+            },
+            {
+              "id": "json:bio:bi11:1",
+              "nodeTier": "三级应用公式点",
+              "label": "电流表两极偏转次数与方向（同侧/跨突触）速判",
+              "formula": "同时到达两极(等距无突触) ⇒ 0次偏转 ； 不同时到达 ⇒ 2次方向相反 ； 阻断或跨突触逆向 ⇒ 1次或0次",
+              "applicationRule": "电表指针永远指向【负电位（或电流流出/相对低电位）】的膜外一极（即哪侧先变为外负内正，指针先向哪侧偏）；在神经纤维中点刺激，等距两极同时兴奋无电位差不偏转",
+              "pitfall": "如果电表一极放在膜外、另一极插入膜内，静息状态就已有稳定偏转；刺激引起双向传导或单向传递时务必先画清【兴奋到达两电极的先后时间顺序】！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第二章 2.3 兴奋传导与传递检测", "pages": "P28–P32", "anchor": "电位计偏转测量模型" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["电流表偏转次数实验验证", "验证兴奋单向传递设计"], "questionTypes": ["神经大题实验设计"], "sichuanFocus": "利用电表分别接在突触两侧，依次刺激突触前/后神经元（先分别刺激两侧看肌肉收缩与电表偏转）验证突触传递单向性", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "neuro", "slotTag": "电表两极偏转次数决策", "equationGlyph": "先到先偏 → 回到0 → 后到反偏", "placeholderCaption": "突触单向传递+兴奋/抑制递质" }
+            },
+            {
+              "id": "json:bio:bi11:2",
+              "nodeTier": "三级应用公式点",
+              "label": "突触抑制性递质（Cl⁻ 内流）与毒物阻断作用位点",
+              "formula": "兴奋性递质⇒突触后膜 Na⁺内流(去极化) ； 抑制性递质⇒Cl⁻内流(超极化，更难兴奋)",
+              "applicationRule": "突触传递信号转换：电信号 → 化学信号（递质胞吐释放，耗 ATP）→ 电信号（突触后膜受体蛋白结合）。递质发挥作用后立即被酶降解或被突触前膜回收",
+              "pitfall": "若药物抑制“分解神经递质的酶（如乙酰胆碱酯酶）”，突触间隙递质持续存在使突触后膜【持续兴奋】（若为抑制性递质则持续抑制）！",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第二章 2.3–2.5 突触传递与药物机制", "pages": "P29–P38", "anchor": "图2-7 突触小体与滥用药物" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["抑制性突触Cl⁻内流", "阻断递质回收/分解酶机制"], "questionTypes": ["神经调节大题"], "sichuanFocus": "分析肉毒杆菌毒素（阻断囊泡释放）、可卡因（阻断多巴胺回收转运体）或银环蛇毒（结合受体）对突触后膜电位影响", "linkedYears": ["2025四川", "2024成都二诊"] },
+              "visualPlaceholder": { "diagramKind": "neuro", "slotTag": "突触四大靶点药物拦截", "equationGlyph": "阻释/占受体⇒不兴奋 ｜ 抑酶/阻收⇒持续", "placeholderCaption": "兴奋性Na⁺内流vs抑制性Cl⁻内流" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi12",
+      "lessonNo": "50",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi12:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "双信号激活 B 细胞、细胞免疫及过敏/自身免疫辨析",
+          "subLabel": "APC呈递 · 辅助性T枢纽 · 二次免疫曲线",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第四章 免疫调节", "pages": "P66–P86", "anchor": "4.1–4.4 体液/细胞免疫与失调" },
+          "visualPlaceholder": { "diagramKind": "immune", "slotTag": "体液+细胞双免疫枢纽流", "equationGlyph": "B细胞激活需双信号 + 细胞因子", "placeholderCaption": "人教版选必1 P66–P86 免疫调节" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi12:0",
+              "nodeTier": "三级应用公式点",
+              "label": "B 细胞活化“双信号 + 细胞因子”新教材精准机制",
+              "formula": "信号①：抗原与BCR直接接触 ； 信号②：辅助性T细胞表面分子变化与B结合 + 细胞因子",
+              "applicationRule": "人教版新教材明确：绝大多数病原体需要 APC（抗原呈递细胞：树突状细胞、巨噬细胞、B 细胞）摄取加工呈递给辅助性 T 细胞；浆细胞是【唯一不能识别抗原】但能大量分泌抗体的免疫细胞！",
+              "pitfall": "记忆细胞与浆细胞绝对不能直接吞噬或裂解靶细胞；抗体只与细胞外抗原（毒素/游离病毒）结合形成沉淀或集团，最终由【其他免疫细胞（如吞噬细胞）】吞噬消化！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第四章 4.2 特异性免疫", "pages": "P71–P75", "anchor": "图4-6 体液免疫基本过程" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川免疫选择题必考", "B细胞双信号激活", "唯一无识别能力细胞"], "questionTypes": ["单选题", "调节大题"], "sichuanFocus": "对比浆细胞（仅分泌抗体无识别、不再分裂）与细胞毒性 T 细胞（接触裂解靶细胞暴露病原体）及辅助性 T 细胞（双通道核心枢纽）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "immune", "slotTag": "B细胞双信号与浆细胞特征", "equationGlyph": "APC → 辅助性T → B细胞 & 毒性T", "placeholderCaption": "抗体不直接销毁病毒需吞噬收尾" }
+            },
+            {
+              "id": "json:bio:bi12:1",
+              "nodeTier": "三级应用公式点",
+              "label": "二次免疫记忆细胞快速增殖与疫苗多次接种原因",
+              "formula": "二次应答：记忆细胞迅速增殖分化为大量浆细胞（快、强、高抗体峰值）",
+              "applicationRule": "多次间隔注射疫苗的原因：促使初次免疫产生的记忆细胞再次迅速增殖分化，产生更多记忆细胞和更高滴度抗体，延长免疫保护时间",
+              "pitfall": "二次免疫时产生的新浆细胞主要来自【记忆 B 细胞】的增殖分化，同时也有少部分来自 B 细胞的初次激活！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第四章 4.2–4.4 二次免疫与免疫学应用", "pages": "P74–P83", "anchor": "二次免疫抗体滴度曲线" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["加强针间隔接种原因", "免疫治疗(注射抗体)vs预防(疫苗)"], "questionTypes": ["简答题", "选择题"], "sichuanFocus": "免疫治疗（蛇毒抗毒素/单抗，立即见效但维持短，属被动免疫）vs 免疫预防（疫苗，刺激自身产生记忆细胞，属主动免疫）", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "immune", "slotTag": "初次vs二次抗体浓度曲线", "equationGlyph": "潜伏期极短 · 抗体峰值暴增", "placeholderCaption": "疫苗主动免疫vs抗血清被动免疫" }
+            },
+            {
+              "id": "json:bio:bi12:2",
+              "nodeTier": "三级应用公式点",
+              "label": "过敏反应、自身免疫病与免疫缺陷病鉴别",
+              "formula": "过敏反应(已免疫机体再次接触相同过敏原 → 肥大细胞释放组胺) ； 免疫防御/自稳/监视",
+              "applicationRule": "抗体吸附在某些细胞（如呼吸道/皮肤黏膜肥大细胞）表面，再次接触相同过敏原导致毛细血管扩张、通透性增强；HIV 专门攻击【辅助性 T 细胞】使体液免疫和细胞免疫全面崩溃",
+              "pitfall": "区分免疫三大功能失调：免疫防御过强→过敏，防御功能过弱→免疫缺陷（HIV）；免疫自稳异常→自身免疫病（类风湿/系统性红斑狼疮）；免疫监视异常→肿瘤发生！",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第四章 4.3 免疫失调", "pages": "P77–P80", "anchor": "图4-8 过敏反应发生机理" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["过敏再次接触机理", "免疫三大基本功能区分"], "questionTypes": ["单选题"], "sichuanFocus": "过敏反应一般不破坏组织细胞也不引起组织严重损伤，有明显遗传倾向和个体差异", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "immune", "slotTag": "免疫三功能与失调四象限", "equationGlyph": "过敏(肥大细胞组胺) ∥ HIV(辅助性T)", "placeholderCaption": "防御/自稳/监视失调对照卡" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi13",
+      "lessonNo": "51",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi13:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "生长素极性运输实验、敏感度曲线与五大激素协同拮抗",
+          "subLabel": "低促高抑 · 顶端优势 · 乙烯脱落酸",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第五章 植物生命活动的调节", "pages": "P90–P109", "anchor": "5.1–5.4 植物激素与环境因素" },
+          "visualPlaceholder": { "diagramKind": "hormone", "slotTag": "根芽茎三敏感度钟形曲线", "equationGlyph": "敏感度：根 ＞ 芽 ＞ 茎", "placeholderCaption": "人教版选必1 P90–P109 植物激素" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi13:0",
+              "nodeTier": "三级应用公式点",
+              "label": "生长素“极性运输（耗能主动）”与向光性/背地性辨析",
+              "formula": "向光性(只体现促进：背光侧>向光侧) ； 根向地性/顶端优势(低促高抑：近地/侧芽受抑)",
+              "applicationRule": "单侧光引起生长素在【胚芽鞘尖端】横向运输（向光→背光），极性运输（形态学上端→形态学下端，不受重力影响，属于主动运输）只在尖端以下发生；验证极性运输需做“形态学正放 vs 倒置”两组对照",
+              "pitfall": "植物向光生长和茎背地生长均只体现了生长素的【促进作用】（背光侧和近地侧生长素浓度高促进更快），只有根向地生长和顶端优势才体现“低促进、高抑制”！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第五章 5.1 生长素", "pages": "P90–P95", "anchor": "图5-4 极性运输与根芽茎曲线" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川植物激素选择题", "根向地性与向光性机制区分"], "questionTypes": ["单选题", "实验填空"], "sichuanFocus": "太空失重环境下根失去向地性但单侧光依然能诱导胚芽鞘向光弯曲（横向运输受光不受重力）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "hormone", "slotTag": "尖端横向+极性向下主动流", "equationGlyph": "向光(全促) ∥ 根向地/顶端优势(低促高抑)", "placeholderCaption": "云母片/琼脂块胚芽鞘弯曲判别" }
+            },
+            {
+              "id": "json:bio:bi13:1",
+              "nodeTier": "三级应用公式点",
+              "label": "五大植物激素与光敏色素、春化作用协同拮抗网",
+              "formula": "生长素↑促进乙烯合成→高浓度乙烯抑制生长素促进 ； 赤霉素/脱落酸比值控制萌发",
+              "applicationRule": "赤霉素(GA)促进细胞伸长、解除休眠促进种子萌发（诱导 α-淀粉酶合成）；脱落酸(ABA)抑制分裂、促进气孔关闭与休眠；植物生长调节剂分子结构未必与激素相同但效果更稳定、不易被植物体内酶分解",
+              "pitfall": "光敏色素（色素-蛋白复合体）感受的是【红光和远红光】信号而非仅仅作为光合色素！红光/远红光调控种子萌发和开花属于信号分子调控基因表达",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第五章 5.2–5.4 其他激素与环境因素", "pages": "P96–P108", "anchor": "表5-1 植物激素相互作用" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["新教材光敏色素热点", "GA vs ABA种子萌发"], "questionTypes": ["单选题", "实验题"], "sichuanFocus": "预实验目的：为进一步实验摸索条件，检验实验设计科学性和可行性（注意：正式实验仍需设置空白对照，预实验本身不减小误差）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "hormone", "slotTag": "五大激素促进/抑制拮抗网", "equationGlyph": "GA/ABA 比值决定萌发vs休眠", "placeholderCaption": "光敏色素接收红光信号调控表达" }
+            },
+            {
+              "id": "json:bio:bi13:2",
+              "nodeTier": "三级应用公式点",
+              "label": "探索生长素类调节剂促进插条生根最适浓度（沾蘸vs浸泡）",
+              "formula": "沾蘸法（高浓度, 约5s） ； 浸泡法（低浓度, 几小时至一天, 需遮阴高湿）",
+              "applicationRule": "插条保留少量幼叶或幼芽可产生生长素并防止失水过多（去掉成熟大叶片减少蒸腾失水）；若两组不同浓度的生根数相同，最适浓度必定在两者之间",
+              "pitfall": "实验前必须将植物激素浓度设成不同梯度并与清水空白对照比较，才能区分“促进”还是“抑制”（并非只要低于对照组峰值就是抑制，高于清水才是促进，低于清水才是抑制！）",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 选必1 稳态与调节", "section": "第五章 5.3 探究生根最适浓度", "pages": "P102–P103", "anchor": "实验 生长素促进生根" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["最适浓度区间判断", "预实验目的精准表达"], "questionTypes": ["实验填空", "单选题"], "sichuanFocus": "区分图中纵坐标为“生根数”曲线与清水对照组虚线的交点右侧才是高浓度抑制区", "linkedYears": ["2023全国甲", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "hormone", "slotTag": "生根数-浓度双等值点图", "equationGlyph": "高于清水=促进 ｜ 低于清水=抑制", "placeholderCaption": "预实验与正式实验浓度梯度收缩" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi14",
+      "lessonNo": "52",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi14:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "种群密度调查误差、S形λ曲线与生态能量流动计算",
+          "subLabel": "K/2应用 · 标志重捕误差 · 同化量去向",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 生物 选必2 生物与环境", "section": "第一至三章 种群、群落与生态系统", "pages": "P2–P69", "anchor": "1.1–3.3 密度、演替与能量传递" },
+          "visualPlaceholder": { "diagramKind": "ecology", "slotTag": "S形K/2与能量流动两分流", "equationGlyph": "N = (M·n)/m ； 同化 = 摄入 − 粪便", "placeholderCaption": "人教版选必2 P2–P69 生态学模块" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi14:0",
+              "nodeTier": "三级应用公式点",
+              "label": "标志重捕法计算、误差方向与 λ 值对种群增长率判定",
+              "formula": "N = M × n / m ； λ > 1 增长，λ = 1 稳定，λ < 1 下降（即使 λ 减小但只要 >1 数量仍在增加）",
+              "applicationRule": "引起标志重捕估算值 N 偏大（m 偏小）：标志物脱落、被捕动物更难再捕（有警觉性）、标志影响生存被天敌捕食；偏小（m 偏大）：标志后更易被再捕。J 形增长速率一直增大，S 形增长速率在 K/2 最大",
+              "pitfall": "灭鼠应降 K 值（断绝食物、破坏栖息环境），且必须在 K/2 之前灭杀；渔业捕捞则让剩余量维持在【K/2】，以获得最大持续捕获量！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必2 生物与环境", "section": "第一章 1.1–1.2 种群数量特征与增长", "pages": "P2–P16", "anchor": "标志重捕与S/J曲线" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川生态大题首问", "λ曲线种群数量最多点"], "questionTypes": ["生态大题", "单选题"], "sichuanFocus": "λ-时间曲线中只要 λ > 1 种群一直增长，因此种群数量【最大值】出现在 λ 从 >1 降到 =1 的交叉点而非 λ 最大峰点！", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "ecology", "slotTag": "λ=1拐点定种群最大值", "equationGlyph": "λ>1必增 ⇒ λ降为1点种群最大", "placeholderCaption": "K/2捕捞vs降K防治对照曲线" }
+            },
+            {
+              "id": "json:bio:bi14:1",
+              "nodeTier": "三级应用公式点",
+              "label": "生态系统能量流动账本（粪便归属与传递效率计算）",
+              "formula": "同化量 = 摄入量 − 粪便量 = 呼吸散失 + 用于生长发育繁殖",
+              "applicationRule": "某营养级“粪便中的能量”【不属于】该营养级同化量，而属于【上一营养级】同化量中流向分解者的部分；“用于生长发育繁殖的能量” = 流向下一营养级 + 遗体残骸流向分解者 + 未利用",
+              "pitfall": "若人为投喂饲料（输入能量），第二营养级同化总能量 = 自身从第一营养级同化 + 从饲料同化；算第一→第二营养级传递效率时分子绝不能把饲料算进去（且某一个体间吃与被吃不叫能量传递效率，必须按整个营养级计算）！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必2 生物与环境", "section": "第三章 3.2 生态系统的能量流动", "pages": "P54–P59", "anchor": "图3-5 赛达伯格湖能量账本" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川生态能量流动填空计算", "成都二诊生态大题"], "questionTypes": ["生态大题必考"], "sichuanFocus": "已知各环节数值直接套“同化 = 呼吸 + 生长繁殖 = 呼吸 + 下级同化 + 分解者 + 未利用”列账本求未知项及传递效率保留百分数", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "ecology", "slotTag": "同化量四大去向分流树", "equationGlyph": "粪便量 ∈ 上一营养级同化量", "placeholderCaption": "能量分流加减守恒精确账本" }
+            },
+            {
+              "id": "json:bio:bi14:2",
+              "nodeTier": "三级应用公式点",
+              "label": "群落生态位、初生/次生演替及碳循环温室效应",
+              "formula": "生态位 = 栖息地 + 食物 + 天敌 + 与其他物种关系（生态位分化减少竞争）",
+              "applicationRule": "退耕还林、弃耕农田与火灾后森林属于【次生演替】（保留土壤条件和植物种子/繁殖体，速度快）；裸岩、沙丘、冰川泥属于【初生演替】；生态系统抵抗力稳定性与恢复力稳定性一般呈负相关（冻原、沙漠除外，两者均低）",
+              "pitfall": "生态系统中信息传递是【双向】的（不仅发生在生物与生物间，也发生在生物与无机环境间），而能量流动是单向逐级递减，物质循环是全球反复循环！",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 选必2 生物与环境", "section": "第二至四章 群落演替与生态稳定", "pages": "P27–P86", "anchor": "生态位、碳循环与稳定性" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["生态位重叠与种间竞争", "食物链变长/网复杂意义"], "questionTypes": ["生态大题简答", "选择题"], "sichuanFocus": "分析立体农业/混养设计原理：充分利用空间和资源（如光能、不同水层/土层营养），提高能量利用率（注：不是提高传递效率！）", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "ecology", "slotTag": "物质循环vs能量单向vs信息双向", "equationGlyph": "提高利用率 ✓ ｜ 提高传递效率 ✗", "placeholderCaption": "初生vs次生演替与生态位分化" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi15",
+      "lessonNo": "53",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi15:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "双酶切引物设计、PCR 变复延温度与载体四级筛选",
+          "subLabel": "5′→3′引物 · 2ⁿ-2n片段 · 影印/抗性筛选",
+          "branchKind": "lab",
+          "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第三章 基因工程", "pages": "P70–P98", "anchor": "3.1–3.3 工具、PCR与操作程序" },
+          "visualPlaceholder": { "diagramKind": "biotech", "slotTag": "双酶切反向平行引物图", "equationGlyph": "引物接在 5′ 端 ； DNA 从 5′→3′ 延", "placeholderCaption": "人教版选必3 P70–P98 基因工程" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi15:0",
+              "nodeTier": "三级应用公式点",
+              "label": "PCR 引物方向、5′ 端加酶切位点与等长靶片段计数",
+              "formula": "PCR n 轮共耗引物 = 2ⁿ⁺¹ − 2 ； 第 3 轮开始产生仅含目标区段的等长 DNA",
+              "applicationRule": "DNA 聚合酶只能将游离脱氧核苷酸加到引物的【3′ 端】，因此两条引物分别与上下链的 3′ 端互补并各自向 3′ 端延伸！为避免目的基因与载体反向连接或自身环化，应在两条引物的【5′ 端】分别添加两种不同的限制酶识别序列",
+              "pitfall": "绝不能在引物的 3′ 端加酶切保护序列（会导致 3′ 端不配对使 Taq 酶无法延伸）；识别转录模板链决定两个酶切位点顺序不能颠倒！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第三章 3.2 基因工程的基本操作程序", "pages": "P76–P82", "anchor": "PCR原理与双酶切方向" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川基因工程压轴大题", "成都二诊引物序列设计", "绵阳一诊"], "questionTypes": ["基因工程大题"], "sichuanFocus": "根据质粒启动子与终止子方向及目的基因两端序列，直接从题干选出正确的一对引物组合及配套双限制酶", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "biotech", "slotTag": "引物3′配对延伸与5′酶切位", "equationGlyph": "5′-[酶位点]-配对段-3′ → 延伸", "placeholderCaption": "启动子方向与双酶切防自连/反连" }
+            },
+            {
+              "id": "json:bio:bi15:1",
+              "nodeTier": "三级应用公式点",
+              "label": "质粒两标记基因双抗性（或氨苄/四环素）筛选逻辑",
+              "formula": "抗性 A 被酶切破坏，抗性 B 保留 ⇒ 重组菌：在含 B 培养基存活，在含 A 培养基死亡",
+              "applicationRule": "如果目的基因插在四环素抗性基因(Tetᴿ)内部而保留了氨苄青霉素抗性基因(Ampᴿ)，先涂布在含【氨苄青霉素】的平板上长出菌落（淘汰未导入质粒菌），再用影印法分别接种到含四环素平板上，选出【在 Amp 上生长但在 Tet 上不生长】的菌落即为含重组质粒的阳性菌！",
+              "pitfall": "若第一步直接加四环素，会把含目的基因的重组菌直接杀死！记住“保留的抗性基因用来初筛，被破坏的抗性基因用来反筛（挑不长的）”",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第三章 3.2 重组载体构建与筛选", "pages": "P80–P84", "anchor": "标记基因与PCR检测" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["双抗性平板筛选", "启动子终止子功能区分"], "questionTypes": ["基因工程大题"], "sichuanFocus": "启动子（RNA 聚合酶识别结合位点，驱动转录）≠ 起始密码子（mRNA 上，决定翻译起点）！", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "biotech", "slotTag": "初筛保留抗性→影印反筛破损", "equationGlyph": "Ampᴿ(活) ∧ Tetᴿ(死) ⇒ 重组质粒", "placeholderCaption": "启动子(DNA)vs起始密码子(mRNA)" }
+            },
+            {
+              "id": "json:bio:bi15:2",
+              "nodeTier": "三级应用公式点",
+              "label": "蛋白质工程流程（预期功能→氨基酸序列→基因改造）",
+              "formula": "蛋白质工程：预期功能 → 空间结构 → 氨基酸序列 → 脱氧核苷酸序列(改造基因)",
+              "applicationRule": "蛋白质工程直接改造或合成【基因】而非直接修改蛋白质分子，原因是改造基因可随细胞分裂遗传给后代且操作更容易；可制造自然界原本不存在的全新蛋白质",
+              "pitfall": "重叠延伸 PCR 定点诱变或融合基因制备时，注意两次 PCR 的引物重叠互补设计",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第三章 3.3 蛋白质工程的原理和应用", "pages": "P93–P96", "anchor": "图3-13 蛋白质工程流程图" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["蛋白质工程改造对象", "乳腺生物反应器启动子"], "questionTypes": ["基因工程填空", "选择题"], "sichuanFocus": "培育乳腺生物反应器必须将目的基因与【乳腺蛋白基因的启动子】重组，且导入受精卵后筛选雌性胚胎移植", "linkedYears": ["2024新课标", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "biotech", "slotTag": "逆中心法则蛋白质工程流", "equationGlyph": "功能→结构→AA→基因修饰", "placeholderCaption": "乳腺生物反应器特异性启动子" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi17",
+      "lessonNo": "54",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi17:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "组培激素比、单抗两次筛选与微生物稀释涂布/平板划线",
+          "subLabel": "生长素/分裂素比 · HAT筛选 · 菌落计数",
+          "branchKind": "lab",
+          "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第一、二章 发酵工程与细胞工程", "pages": "P2–P66", "anchor": "1.1–2.3 微生物、植物与动物细胞" },
+          "visualPlaceholder": { "diagramKind": "celleng", "slotTag": "单抗双筛与稀释涂布计算", "equationGlyph": "N = (C/V) × M ； HAT选杂交瘤", "placeholderCaption": "人教版选必3 P2–P66 发酵与细胞工程" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi17:0",
+              "nodeTier": "三级应用公式点",
+              "label": "植物组织培养“脱分化/再分化”激素比例与杂交筛选",
+              "formula": "生长素/细胞分裂素 高⇒生根 ； 低⇒生芽 ； 适中⇒愈伤组织",
+              "applicationRule": "外植体→脱分化（避光）→愈伤组织（无定形薄壁细胞团）→再分化（需光照诱导叶绿素合成及发育）→完整植株；植物体细胞杂交先用纤维素酶和果胶酶去壁得原生质体，再用 PEG 或电融合诱导，以【再生出新细胞壁】为融合完成标志",
+              "pitfall": "培养植物细胞（体细胞杂交/脱毒苗取茎尖分生区，因病毒极少甚至无病毒）培养基必须含蔗糖（提供碳源与调节渗透压）；而动物细胞培养液常用葡萄糖并需含 95% 空气 + 5% CO₂（维持培养液 pH）！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第二章 2.1 植物细胞工程", "pages": "P34–P41", "anchor": "图2-1 植物组培与体细胞杂交" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川植物细胞工程填空", "生长素/分裂素比例规律"], "questionTypes": ["选修工程填空", "单选题"], "sichuanFocus": "植物细胞杂交与动物细胞融合诱导方法差异：动物特有的诱导方式是【灭活的病毒】", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "celleng", "slotTag": "生长素/细胞分裂素比值三角", "equationGlyph": "高→根 ｜ 低→芽 ｜ 等→愈伤", "placeholderCaption": "纤维素酶果胶酶去壁与杂交壁再生" }
+            },
+            {
+              "id": "json:bio:bi17:1",
+              "nodeTier": "三级应用公式点",
+              "label": "单克隆抗体制备“两次筛选”与胚胎移植同期发情",
+              "formula": "筛选1(选择培养基): 得杂交瘤细胞 ； 筛选2(克隆化培养+抗体检测): 得产特定单抗细胞",
+              "applicationRule": "第一次筛选淘汰未融合亲本细胞（B 细胞自己死、骨髓瘤细胞在 HAT 选择培养基不能合成 DNA 死）及同种融合细胞，留下既能无限增殖又能产生抗体的杂交瘤细胞；第二次用专一抗原检测筛选能产生所需抗体的杂交瘤细胞",
+              "pitfall": "给供体母牛注射【促性腺激素】促使其超数排卵，给供受体同时注射激素进行【同期发情】处理（使生理环境同步）；胚胎分割选桑葚胚或囊胚，对囊胚必须将【内细胞团均等分割】！",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第二章 2.2–2.3 动物细胞与胚胎工程", "pages": "P43–P63", "anchor": "图2-14 单克隆抗体制备流" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["单抗两次筛选目的", "胚胎分割内细胞团"], "questionTypes": ["选修工程大题"], "sichuanFocus": "动物细胞培养接触抑制需用【胰蛋白酶】分散传代，不可用胃蛋白酶（强酸pH下细胞死亡）", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "celleng", "slotTag": "单抗双筛与HAT淘汰机制", "equationGlyph": "筛1:选择培养基 ｜ 筛2:克隆+抗体检测", "placeholderCaption": "促性腺超排卵vs同期发情vs均等分割" }
+            },
+            {
+              "id": "json:bio:bi17:2",
+              "nodeTier": "三级应用公式点",
+              "label": "微生物分离计数（稀释涂布平板法）与传统发酵条件控制",
+              "formula": "每克样品菌落数 = (C / V) × M （只统计菌落数在 30–300 间的平板；结果往往偏小）",
+              "applicationRule": "统计结果比实际活菌数偏小的原因：当两个或多个细胞连在一起时，平板上观察到的只是一个菌落；平板划线法只用于纯化分离不用于活菌计数，每次划线前后均需灼烧接种环（首次灼烧杀杂菌、每次之后灼烧杀死上次残留菌使每次菌体来自上次末端）",
+              "pitfall": "果酒(酵母菌, 18–30℃无氧)→果醋(醋酸菌, 30–35℃持续通无菌氧气)→腐乳(毛霉蛋白酶/脂肪酶)→泡菜(乳酸菌无氧)；消毒(煮沸/巴氏/紫外线/酒精)不杀死芽孢，灭菌(高压蒸汽/干热/灼烧)杀死一切微生物及芽孢和孢子！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 生物 选必3 生物技术与工程", "section": "第一章 1.1–1.2 发酵与微生物培养", "pages": "P5–P20", "anchor": "稀释涂布计数与平板划线" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川微生物筛选计数大题", "以尿素/纤维素为唯一氮/碳源"], "questionTypes": ["工程/微生物大题"], "sichuanFocus": "接种环最后一次划线不能与第一次划线相连；用酚红指示剂（尿素分解菌产氨使培养基变红）或刚果红（纤维素分解菌产生透明圈）鉴别目的菌", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "celleng", "slotTag": "稀释涂布30-300计数与划线", "equationGlyph": "选30–300平板 ｜ 2菌粘连致估值偏小", "placeholderCaption": "高压蒸汽灭菌vs巴氏消毒边界" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "bi16",
+      "lessonNo": "55",
+      "secondaryAtoms": [
+        {
+          "id": "json:bio:bi16:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "实验变量控制原则、预实验设置与长句因果逻辑链",
+          "subLabel": "加减法控制 · 空白/自身对照 · 满分踩分句",
+          "branchKind": "lab",
+          "textbookRef": { "book": "人教版 生物 必修+选必综合", "section": "科学探究与长句规范表达专题", "pages": "全册探究·实践模块", "anchor": "实验设计三大原则与因果推演" },
+          "visualPlaceholder": { "diagramKind": "bio_lab", "slotTag": "实验分组与长句因果链", "equationGlyph": "自变量 → 中间生理变化 → 因变量", "placeholderCaption": "四川高考生物实验与长句表达规范" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:bio:bi16:0",
+              "nodeTier": "三级应用公式点",
+              "label": "探究性实验分组原则（加法原理 vs 减法原理 + 等量适宜）",
+              "formula": "单一变量 + 等量且适宜原则 + 对照原则（空白对照 / 自身对照 / 条件对照）",
+              "applicationRule": "验证某个腺体/结构功能常用“切除法（减法原理）→ 观察缺失症状 → 回补该激素/移植该结构（加法原理）→ 症状恢复”；实验步骤描述必含“分组编号（随机均分）→ 不同自变量处理 → 相同且适宜条件下培养 → 测定记录因变量”",
+              "pitfall": "在“材料用具均相同，仅测因变量”的设计题中，切忌只写“观察记录结果”而不写具体检测指标（如测定小鼠耗氧量、测量胚芽鞘弯曲角度、测定血糖浓度）！",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 生物 必修2 + 选必1", "section": "科学家经典实验方法论", "pages": "P43；P46", "anchor": "艾弗里减法原理与切除移植" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验设计大题", "成都一诊实验步骤补全", "绵阳二诊"], "questionTypes": ["非选择题实验设计"], "sichuanFocus": "新教材重点：艾弗里肺炎链球菌转化利用【减法原理】（依次用蛋白酶/RNA酶/酯酶/DNA酶去除对应物质）；验证胰腺分泌胰岛素利用切除+注射复原", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "bio_lab", "slotTag": "分组-处理-适宜-测指标", "equationGlyph": "减法(去某物) ＋ 加法(回补复原)", "placeholderCaption": "四步标准实验设计满分骨架" }
+            },
+            {
+              "id": "json:bio:bi16:1",
+              "nodeTier": "三级应用公式点",
+              "label": "“原因/机理类”长句表达三段因果桥梁模板",
+              "formula": "题干条件(A) → 体内/细胞中间过程(B升高/降低) → 直接表现结果(C变化)",
+              "applicationRule": "阅卷采分点往往卡在“中间生理桥梁”！例：问为何高盐饮食尿量减少？必须写出“细胞外液渗透压升高 → 下丘脑分泌、垂体释放抗利尿激素增多 → 促进肾小管和集合管对水的重吸收 → 尿量减少”，跳过中间环节必扣一半",
+              "pitfall": "忌口语化表达（如写“细胞被杀死”而非“靶细胞裂解死亡”，写“长得快”而非“细胞伸长速率加快”），且实验题结论注意“验证性实验只有一种结果，探究性实验需分类讨论（若……则……）”！",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 生物 全册教材", "section": "生物核心概念与长句因果链", "pages": "全册", "anchor": "高考长句规范答题术" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川原因解释长句空", "探究性vs验证性实验结论"], "questionTypes": ["全部非选择题长句空"], "sichuanFocus": "高分长句检查三问：① 主语明确了吗？② 写出“促进/抑制什么生理过程”了吗？③ 前因后果链条完整闭合了吗？", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "bio_lab", "slotTag": "三段式因果踩分桥", "equationGlyph": "A条件 → 激素/酶/基因表达B → 结果C", "placeholderCaption": "验证性唯一结论vs探究性分类" }
+            },
+            {
+              "id": "json:bio:bi16:2",
+              "nodeTier": "三级应用公式点",
+              "label": "教材十大经典显色/提取实验酒精浓度与试剂功能总表",
+              "formula": "95%冷酒精(粗提取DNA析出) · 无水乙醇(提取绿叶色素) · 50%酒精(脂肪洗浮色) · 70%/75%酒精(消毒)",
+              "applicationRule": "DNA 粗提取与鉴定：利用 DNA 不溶于冷酒精而溶于 NaCl 溶液特性，向滤液加等体积预冷 95% 酒精析出白色丝状物，沸水浴下遇二苯胺变蓝；观察根尖有丝分裂用解离液（15% 盐酸 + 95% 酒精 1:1）解离使细胞分散",
+              "pitfall": "绝对不要混淆“提取绿叶色素（无水乙醇溶解）”与“层析分离色素（层析液，利用溶解度不同扩散速度不同）”；绿叶色素提取加 CaCO₃ 防叶绿素破坏，加 SiO₂ 有助充分研磨！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 生物 必修1 + 选必3", "section": "全册实验酒精与层析试剂汇总", "pages": "P98；P116；P74", "anchor": "色素提取/有丝分裂/DNA提取" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验基础组合选择", "四大浓度酒精辨析"], "questionTypes": ["单选题", "实验填空"], "sichuanFocus": "观察植物细胞有丝分裂流程：解离（已杀死细胞！）→ 漂洗（洗去解离液防与碱性甲紫中和影响染色）→ 染色（甲紫或醋酸洋红）→ 制片", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "bio_lab", "slotTag": "四大酒精浓度与角色卡", "equationGlyph": "无水(提色素)/95%(DNA)/75%(消毒)/50%(洗浮色)", "placeholderCaption": "解离→漂洗→染色→制片防错顺序" }
+            },
+            {
+              "id": "json:bio:bi16:3",
+              "nodeTier": "三级应用公式点",
+              "label": "实验结果曲线/柱形图误差棒(SD)与统计学意义判读",
+              "formula": "两个处理组均值 ± SD 误差棒无重叠 ⇒ 差异通常显著 ； 过度重叠 ⇒ 差异不显著",
+              "applicationRule": "分析新情境科研图表实验题：先看横纵坐标及单位，再看图例区分实验组与空白对照/阳性对照（与正常对照组比看是否恢复正常，与模型组比看是否有改善），最后结合误差线给出严谨推论",
+              "pitfall": "若图中有“模型组（患病未治）+ 正常对照组 + 药物组”，证明药物“有效但未完全治愈”须同时与模型组（优于模型组）和正常组（仍低于正常组）对比！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 生物 全册科研实验分析", "section": "实验数据分析与阳性对照", "pages": "综合", "anchor": "双对照组模型解读" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["科研论文双对照图表分析", "四川实验压轴推论"], "questionTypes": ["非选择题实验分析"], "sichuanFocus": "常设“野生型 vs 敲除突变体 vs 转基因回补株”三组，要求判断某基因在某通路中起正调控还是负调控作用", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "bio_lab", "slotTag": "双对照(空白+阳性/模型)模型", "equationGlyph": "实验组 vs 模型组(有效性) & 正常组(治愈度)", "placeholderCaption": "野生型/突变体/回补株三组推理图" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "750 作战台 · 四川新高考物化生提分工作台",
+  "short_name": "750作战台",
+  "description": "面向四川新高考二卷（语数英全国二卷 + 物理教科版 + 化生人教版）的总计划 750 分（阶段 600 分）全科知识链、教材映射、名市模考真题与诊断工作台。",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "scope": "/",
+  "lang": "zh-CN",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

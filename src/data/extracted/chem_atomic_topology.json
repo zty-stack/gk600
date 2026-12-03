@@ -1,0 +1,1018 @@
+{
+  "schemaVersion": "4.0",
+  "depthLevels": 4,
+  "tierNames": ["0层·学科枢纽", "1层·专题讲次", "2层·二级原子知识点", "3层·三级应用公式点"],
+  "subjectKey": "chem",
+  "subjectName": "化学",
+  "textbookEdition": "人教版（必修1–2 + 选必1–3）",
+  "expandedAtomCount": 57,
+  "lessons": [
+    {
+      "lessonId": "ch1",
+      "lessonNo": "19",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch1:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "分散系胶体制备与电解质电离判据",
+          "subLabel": "1–100nm · 丁达尔 · 熔融导电",
+          "branchKind": "concept",
+          "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 第1–2节 物质分类与转化", "pages": "P6–P16", "anchor": "1.1–1.2 分散系与电解质" },
+          "visualPlaceholder": { "diagramKind": "classify", "slotTag": "分散系微粒半径谱", "equationGlyph": "1nm ≤ d ≤ 100nm", "placeholderCaption": "人教版必修1 P6–P16 胶体与电解质" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch1:0",
+              "nodeTier": "三级应用公式点",
+              "label": "Fe(OH)₃ 胶体制备与聚沉条件",
+              "formula": "FeCl₃ + 3H₂O ≜ Fe(OH)₃(胶体) + 3HCl",
+              "applicationRule": "向沸水中逐滴加入5–6滴饱和FeCl₃溶液，继续煮沸至液体呈红褐色立即停止加热；不可搅拌、不可加碱液",
+              "pitfall": "反应式不可写沉淀符号↓，不可写可逆号；加过量盐酸或电解质溶液会导致胶体先聚沉后溶解",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.1.2 分散系及其分类", "pages": "P8–P9", "anchor": "实验1-1 氢氧化铁胶体制备" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["四川化学T1", "胶体性质判断", "阿伏伽德罗胶粒数"], "questionTypes": ["单选题"], "sichuanFocus": "1 mol FeCl₃ 制成胶体后胶粒数远小于 N_A（多分子聚集体）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "classify", "slotTag": "沸水滴加与丁达尔光束", "equationGlyph": "FeCl₃+3H₂O→Fe(OH)₃(胶体)", "placeholderCaption": "胶粒1–100nm散射光路图" }
+            },
+            {
+              "id": "json:chem:ch1:1",
+              "nodeTier": "三级应用公式点",
+              "label": "电解质与非电解质本质判据",
+              "formula": "化合物本身在水溶液或熔融态能否电离出自由离子",
+              "applicationRule": "强电解质（强酸/强碱/绝大多数盐）完全电离写“=”；弱电解质（弱酸/弱碱/水）部分电离写“⇌”；单质和混合物既非电解质也非非电解质",
+              "pitfall": "SO₂、NH₃、CO₂ 水溶液能导电是因为生成了 H₂SO₃、NH₃·H₂O、H₂CO₃，它们自身熔融不电离，属于非电解质",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.2.1 电解质的电离", "pages": "P14–P15", "anchor": "思考与讨论 化合物导电原因" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["成都一诊概念辨析", "电解质强弱判断"], "questionTypes": ["单选题"], "sichuanFocus": "BaSO₄难溶但溶于水的部分100%电离且熔融导电，属于强电解质", "linkedYears": ["2024成都一诊", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "classify", "slotTag": "电解质判定决策树", "equationGlyph": "化合物 ∧ 自身电离 ⇒ 电解质", "placeholderCaption": "单质/混合物/非金属氧化物排除链" }
+            },
+            {
+              "id": "json:chem:ch1:2",
+              "nodeTier": "三级应用公式点",
+              "label": "酸性/碱性氧化物与两性氧化物分类",
+              "formula": "Al₂O₃ + 6H⁺ = 2Al³⁺ + 3H₂O ； Al₂O₃ + 2OH⁻ + 3H₂O = 2[Al(OH)₄]⁻",
+              "applicationRule": "酸性氧化物不一定是非金属氧化物（如 Mn₂O₇），碱性氧化物一定是金属氧化物；过氧化物（Na₂O₂）与 NO₂ 不属于酸/碱性氧化物",
+              "pitfall": "误认为金属氧化物都是碱性氧化物，忽略 Al₂O₃（两性）、Mn₂O₇（酸性）、Na₂O₂（过氧化物）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.1.1 根据组成和性质分类", "pages": "P6–P11", "anchor": "表1-1 氧化物转化规律" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["四川基础概念题", "传统文化与物质分类"], "questionTypes": ["单选题"], "sichuanFocus": "SiO₂ 不溶于水但能与强碱反应生成盐和水，仍属于酸性氧化物", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "classify", "slotTag": "氧化物性质矩阵图", "equationGlyph": "Al₂O₃ ↔ 两性四羟基合铝酸盐", "placeholderCaption": "人教版新版 [Al(OH)₄]⁻ 书写规范" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch2",
+      "lessonNo": "20",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch2:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "阿伏伽德罗常数 NA 陷阱与溶液配制误差",
+          "subLabel": "标况态 · 水解微粒 · 容量瓶定容",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 第3节 物质的量", "pages": "P43–P55", "anchor": "2.3.1–2.3.3 摩尔质量与配制" },
+          "visualPlaceholder": { "diagramKind": "mole", "slotTag": "物质的量中心换算轮", "equationGlyph": "n = m/M = V/Vm = cV", "placeholderCaption": "人教版必修1 P43–P55 物质的量" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch2:0",
+              "nodeTier": "三级应用公式点",
+              "label": "质量与体积/微粒数转换必检四重陷阱",
+              "formula": "n = V / 22.4 (标况气体) ； c = 1000ρω / M",
+              "applicationRule": "见 22.4 L/mol 先查“标准状况(0℃,101kPa)”与“气态”（标况下 H₂O/CCl₄/SO₃/HF/苯/乙醇/己烷非气体）；算溶液中氧原子数别忘溶剂 H₂O",
+              "pitfall": "1 L 0.1 mol/L Na₂CO₃ 溶液中 CO₃²⁻ 数目因水解小于 0.1N_A；1 mol Cl₂ 溶于水转移电子数远小于 N_A",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 2.3.2 气体摩尔体积", "pages": "P46–P49", "anchor": "表2-1 常见气体摩尔体积" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川化学NA选择题", "绵阳一诊T3", "成都二诊"], "questionTypes": ["单选题"], "sichuanFocus": "标况非气态物质、弱离子水解、可逆反应未进行到底、同位素中子数计算", "linkedYears": ["2025四川", "2024全国甲"] },
+              "visualPlaceholder": { "diagramKind": "mole", "slotTag": "NA八大陷阱核查清单", "equationGlyph": "标况气体 ∧ 非可逆 ∧ 非水解", "placeholderCaption": "Vm=22.4L/mol 适用边界图" }
+            },
+            {
+              "id": "json:chem:ch2:1",
+              "nodeTier": "三级应用公式点",
+              "label": "质量分数 ω 与物质的量浓度 c 互换",
+              "formula": "c = 1000ρω / M （ρ 单位 g/cm³，M 单位 g/mol）",
+              "applicationRule": "浓溶液稀释前后溶质物质的量守恒 c₁V₁ = c₂V₂；等质量混合（ω₁+ω₂）/2 与等体积混合结合 ρ>1（如硫酸）或 ρ<1（如氨水/酒精）判断",
+              "pitfall": "氨水与乙醇浓度越大密度越小（ρ<1），故等体积混合氨水后质量分数小于 (ω₁+ω₂)/2；硫酸正好相反",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 2.3.3 物质的量浓度", "pages": "P50–P51", "anchor": "例题 浓硫酸换算" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["浓度换算计算", "氨水/硫酸稀释比较"], "questionTypes": ["选择题", "实验计算"], "sichuanFocus": "滴定与实验题中由质量分数求标准液浓度及稀释倍比计算", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "mole", "slotTag": "c-ρ-ω 换算三角", "equationGlyph": "c = 1000ρω / M", "placeholderCaption": "密度比1大或比1小判断法" }
+            },
+            {
+              "id": "json:chem:ch2:2",
+              "nodeTier": "三级应用公式点",
+              "label": "一定物质的量浓度溶液配制误差分析",
+              "formula": "c = n / V （n 偏小或 V 偏大 ⇒ c 偏低；定容俯视 V 偏小 ⇒ c 偏高）",
+              "applicationRule": "“俯视高、仰视低”：容量瓶定容时视线俯视刻度线，凹液面低于刻度线，实际水加少了 V 偏小，导致浓度偏高",
+              "pitfall": "误将容量瓶用待配液润洗会增大 n（偏高）；定容摇匀后液面低于刻度线再补水会增大 V（偏低）",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 2.3.3 实验配制溶液", "pages": "P52–P54", "anchor": "实验2-10 溶液配制" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验误差分析", "容量瓶规格选择"], "questionTypes": ["实验填空题", "选择题"], "sichuanFocus": "写全容量瓶规格（如 250 mL 容量瓶，无 480 mL 规格必须用 500 mL 计算称量质量）", "linkedYears": ["2025四川", "2023成都一诊"] },
+              "visualPlaceholder": { "diagramKind": "mole", "slotTag": "容量瓶定容视线俯仰图", "equationGlyph": "俯视 V↓ ⇒ c↑ ；仰视 V↑ ⇒ c↓", "placeholderCaption": "凹液面与刻度线相切图示" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "c2",
+      "lessonNo": "21",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:c2:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "与量有关离子方程式及离子共存隐含条件",
+          "subLabel": "以少定多 · 反应顺序 · 隐含氧化",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.2.2 离子反应", "pages": "P16–P19", "anchor": "离子方程式书写与判断" },
+          "visualPlaceholder": { "diagramKind": "ionic", "slotTag": "离子反应竞争顺序图", "equationGlyph": "少量定1 · 强弱先后", "placeholderCaption": "人教版必修1 P16–P19 离子反应" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:c2:0",
+              "nodeTier": "三级应用公式点",
+              "label": "“以少定多”书写酸式盐与复盐反应",
+              "formula": "Ca(HCO₃)₂ + 2OH⁻(足) = CaCO₃↓ + CO₃²⁻ + 2H₂O",
+              "applicationRule": "少量物质化学计量数定为 1，按其组成比例参与反应；如明矾加 Ba(OH)₂ 至沉淀质量最大时 Al³⁺:SO₄²⁻:Ba²⁺:OH⁻ = 1:2:2:4",
+              "pitfall": "NH₄Al(SO₄)₂ 滴加 NaOH 时反应顺序为 H⁺ → Al³⁺ → NH₄⁺ → Al(OH)₃，切忌未生成 NH₃·H₂O 先溶解 Al(OH)₃",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.2.2 离子反应规则", "pages": "P17–P18", "anchor": "离子方程式正误判断" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川离子方程式正误", "成都二诊"], "questionTypes": ["单选题"], "sichuanFocus": "FeBr₂/FeI₂ 通 Cl₂ 先后氧化（I⁻ > Fe²⁺ > Br⁻）与 NaHCO₃/Ca(OH)₂ 过量少量", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "ionic", "slotTag": "过量少量系数分配图", "equationGlyph": "少定1 → 逐离子消耗", "placeholderCaption": "少定多配平与先后竞争链" }
+            },
+            {
+              "id": "json:chem:c2:1",
+              "nodeTier": "三级应用公式点",
+              "label": "离子共存四大隐含条件排查",
+              "formula": "NO₃⁻ + H⁺(强氧化) ； Al³⁺/Fe³⁺ + HCO₃⁻/CO₃²⁻/S²⁻(双水解)",
+              "applicationRule": "先审颜色（Cu²⁺蓝/Fe³⁺棕黄/Fe²⁺浅绿/MnO₄⁻紫红），再审隐含酸碱（如“使甲基橙变红”“由水电离 c(H⁺)=10⁻¹²”“加 Al 放 H₂”）与氧化还原",
+              "pitfall": "由水电离出的 c(H⁺)=10⁻¹² mol/L 时溶液可能呈强酸性也可能呈强碱性，若问“一定能”须在酸碱中都共存",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.2.2 离子反应发生条件", "pages": "P18–P19", "anchor": "共存检验拓展" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["离子共存判断", "四川诊断基础题"], "questionTypes": ["单选题"], "sichuanFocus": "ClO⁻ 在酸性或中性下均能氧化 Fe²⁺、I⁻、SO₃²⁻、S²⁻，并非只在酸性氧化", "linkedYears": ["2024四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "ionic", "slotTag": "酸碱氧化双水解排雷表", "equationGlyph": "H⁺+NO₃⁻ ∥ Fe²⁺/I⁻/SO₃²⁻", "placeholderCaption": "四大共存禁忌交叉矩阵" }
+            },
+            {
+              "id": "json:chem:c2:2",
+              "nodeTier": "三级应用公式点",
+              "label": "离子反应拆分规则与常见不可拆物质",
+              "formula": "微溶物 Ca(OH)₂：澄清石灰水拆、石灰乳不拆；浓硫酸不拆",
+              "applicationRule": "强酸、强碱、可溶性盐写离子；难溶物、气体、水、弱电解质、单质、氧化物、多元弱酸酸式酸根（HCO₃⁻/HSO₃⁻/HS⁻）均保留化学式",
+              "pitfall": "HSO₄⁻ 在水溶液中完全电离，应拆写为 H⁺ + SO₄²⁻；而 HCO₃⁻ 绝不可拆！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.2.2 离子方程式书写", "pages": "P17", "anchor": "酸碱盐溶解性拆分" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["离子方程拆写正误", "石灰乳与氯水反应"], "questionTypes": ["单选题"], "sichuanFocus": "漂白粉制备 2Ca(OH)₂ + 2Cl₂ = CaCl₂ + Ca(ClO)₂ + 2H₂O 写化学式不拆", "linkedYears": ["2025四川", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "ionic", "slotTag": "可拆vs不可拆对照卡", "equationGlyph": "HSO₄⁻拆 ｜ HCO₃⁻不拆", "placeholderCaption": "微溶物与多元弱酸根拆分表" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "c1",
+      "lessonNo": "22",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:c1:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "氧化还原配平、强弱规律与过氧化物转移",
+          "subLabel": "电子守恒 · 歧化归中 · 陌生方程",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 第3节 氧化还原反应", "pages": "P22–P27", "anchor": "1.3.1–1.3.2 配平与强弱律" },
+          "visualPlaceholder": { "diagramKind": "redox", "slotTag": "双线桥电子转移守恒图", "equationGlyph": "n(失e⁻) = n(得e⁻)", "placeholderCaption": "人教版必修1 P22–P27 氧化还原" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:c1:0",
+              "nodeTier": "三级应用公式点",
+              "label": "陌生氧化还原离子方程式五步配平法",
+              "formula": "升价总数 = 降价总数 → 电荷守恒补 H⁺/OH⁻ → 原子守恒补 H₂O",
+              "applicationRule": "化工流程大题遇未知产物方程：先写出主氧化剂/还原剂与主产物，定电子得失最小公倍数，再依据溶液酸碱性在左侧或右侧补 H⁺ 或 OH⁻ 配平电荷",
+              "pitfall": "酸性条件下禁止在方程中出现 OH⁻；碱性条件下禁止在方程中出现 H⁺！",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.3.2 氧化剂和还原剂", "pages": "P25–P26", "anchor": "信息型氧化还原配平" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川化工流程大题", "成都一诊T16", "绵阳一诊"], "questionTypes": ["工艺流程填空", "实验综合题"], "sichuanFocus": "ClO⁻/H₂O₂/MnO₄⁻/Cr₂O₇²⁻ 氧化浸出与调价态陌生方程式满分模板", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "redox", "slotTag": "信息方程五步配平流", "equationGlyph": "电子守恒→电荷守恒→H₂O", "placeholderCaption": "酸碱介质配平电荷闭环图" }
+            },
+            {
+              "id": "json:chem:c1:1",
+              "nodeTier": "三级应用公式点",
+              "label": "氧化性/还原性强弱顺序与归中不交叉",
+              "formula": "氧化性：氧化剂 > 氧化产物 ； 归中反应价态只靠拢不交叉",
+              "applicationRule": "KClO₃ + 6HCl(浓) = KCl + 3Cl₂↑ + 3H₂O 中，Cl(+5) 降为 0，5 个 Cl(-1) 升为 0，1 个 Cl(-1) 未变价，每生成 3 mol Cl₂ 转移 5 mol 电子",
+              "pitfall": "H₂S + H₂SO₄(浓) = S↓ + SO₂↑ + 2H₂O 中 S(-2)→S(0)、S(+6)→S(+4) 不可交叉成 S(-2)→S(+4)",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第一章 1.3.2 氧化还原规律", "pages": "P26–P27", "anchor": "价态归中与歧化" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["电子转移数目计算", "Cl₂与碱歧化"], "questionTypes": ["选择题", "实验计算"], "sichuanFocus": "氯气与热碱液反应同时生成 Cl⁻ 与 ClO₃⁻ 的转移电子比例计算", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "redox", "slotTag": "价态靠拢不交叉轴", "equationGlyph": "S(-2)→S(0) ｜ S(+6)→S(+4)", "placeholderCaption": "同种元素价态归中禁交叉图" }
+            },
+            {
+              "id": "json:chem:c1:2",
+              "nodeTier": "三级应用公式点",
+              "label": "Na₂O₂ 等过氧化物中过氧键电子转移计数",
+              "formula": "2Na₂O₂ + 2H₂O = 4NaOH + O₂↑ （1 mol Na₂O₂ 反应转移 1 mol e⁻）",
+              "applicationRule": "过氧根 O₂²⁻ 既是氧化剂又是还原剂（一半 O(-1)→O(-2)，一半 O(-1)→O(0)）；每生成 1 mol O₂ 转移 2 mol 电子，气体体积差 ΔV 等于 O₂ 体积",
+              "pitfall": "误把 1 mol Na₂O₂ 与足量 CO₂/H₂O 反应转移电子数算成 2 mol（实为 1 mol e⁻）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 2.1.2 过氧化钠性质", "pages": "P35–P36", "anchor": "Na₂O₂ 电子转移与差量法" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["NA电子转移陷阱", "Na₂O₂气体差量"], "questionTypes": ["单选题"], "sichuanFocus": "CO₂ 与 H₂O 混合气体通过过氧化钠后增重质量等于同物质的量 CO/H₂ 的质量", "linkedYears": ["2023全国乙", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "redox", "slotTag": "O₂²⁻歧化单线桥图", "equationGlyph": "1 mol Na₂O₂ ⇔ 1 mol e⁻", "placeholderCaption": "O(-1)→O(-2)+O(0) 歧化计数" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch5",
+      "lessonNo": "23",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch5:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "钠铝铁铜价类转化与特征检验矩阵",
+          "subLabel": "侯氏制碱 · Fe³⁺/Fe²⁺ · 铝三角",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二、三章 钠铁铝金属及其化合物", "pages": "P34–P74", "anchor": "2.1–3.1 金属转化" },
+          "visualPlaceholder": { "diagramKind": "metal", "slotTag": "Na/Al/Fe/Cu价态网", "equationGlyph": "Fe²⁺ ⇌ Fe³⁺ ｜ Al(OH)₃", "placeholderCaption": "人教版必修1 P34–P74 金属元素" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch5:0",
+              "nodeTier": "三级应用公式点",
+              "label": "Fe²⁺ 与 Fe³⁺ 相互转化及混合液检验策略",
+              "formula": "2Fe³⁺ + Cu = 2Fe²⁺ + Cu²⁺ ； 2Fe²⁺ + Cl₂ = 2Fe³⁺ + 2Cl⁻",
+              "applicationRule": "单测 Fe³⁺ 用 KSCN（血红色）；若含 Fe³⁺ 时测 Fe²⁺ 不可用 KSCN+氯水，须用酸性 KMnO₄（褪色，排除 Cl⁻ 干扰）或 K₃[Fe(CN)₆] 铁氰化钾（产生蓝色沉淀）",
+              "pitfall": "Fe³⁺ 水溶液蒸发灼烧得 Fe₂O₃（因 HCl 挥发促水解），而 FeSO₄ 溶液直接蒸发干易被氧化成 Fe₂(SO₄)₃",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第三章 3.1.2 铁的重要化合物", "pages": "P68–P72", "anchor": "实验3-3 铁离子检验" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川流程Fe元素除杂", "Fe²⁺/Fe³⁺检验实验"], "questionTypes": ["实验题", "化工流程", "选择题"], "sichuanFocus": "Fe(OH)₂ 白色沉淀防氧化制备三招：煮沸去氧蒸馏水、煤油/苯液封、长滴管插液面下", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "metal", "slotTag": "Fe²⁺/Fe³⁺氧化还原闭环", "equationGlyph": "KSCN(Fe³⁺) ｜ K₃[Fe(CN)₆](Fe²⁺)", "placeholderCaption": "铁盐价态转化与检验试剂图" }
+            },
+            {
+              "id": "json:chem:ch5:1",
+              "nodeTier": "三级应用公式点",
+              "label": "人教版新版“铝三角”四羟基合铝酸根转化",
+              "formula": "Al(OH)₃ + OH⁻ = [Al(OH)₄]⁻ ； [Al(OH)₄]⁻ + CO₂(过) = Al(OH)₃↓ + HCO₃⁻",
+              "applicationRule": "实验室制备 Al(OH)₃ 应向可溶性铝盐中加过量氨水（Al(OH)₃ 不溶于弱碱氨水）；向 [Al(OH)₄]⁻ 中通足量 CO₂ 生成 HCO₃⁻ 而非 CO₃²⁻",
+              "pitfall": "人教版新教材已将 AlO₂⁻ 统一规范为四羟基合铝酸根 [Al(OH)₄]⁻，反应配平少写 2 个 H₂O",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第三章 3.2.2 铝与氢氧化铝", "pages": "P75–P77", "anchor": "铝的两性反应规范式" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川铝土矿流程", "图像沉淀先升后降"], "questionTypes": ["化工流程", "选择题"], "sichuanFocus": "NaOH 滴入 AlCl₃ 与 AlCl₃ 滴入 NaOH 的“互滴”现象差异与沉淀量比（1:3 vs 3:1）", "linkedYears": ["2024成都一诊", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "metal", "slotTag": "Al³⁺-Al(OH)₃-[Al(OH)₄]⁻三角", "equationGlyph": "Al³⁺ ⇌ Al(OH)₃ ⇌ [Al(OH)₄]⁻", "placeholderCaption": "铝盐与强碱/弱酸互滴折线" }
+            },
+            {
+              "id": "json:chem:ch5:2",
+              "nodeTier": "三级应用公式点",
+              "label": "侯氏制碱法原理与 Na₂CO₃/NaHCO₃ 鉴别",
+              "formula": "NH₃ + CO₂ + H₂O + NaCl(饱和) = NaHCO₃↓ + NH₄Cl ； 2NaHCO₃ ≜ Na₂CO₃ + CO₂↑ + H₂O",
+              "applicationRule": "先通足量 NH₃ 使溶液呈碱性以大幅提高 CO₂ 溶解度，再通 CO₂ 析出溶解度较小的 NaHCO₃ 晶体；鉴别二者可用加热法或 CaCl₂ 溶液（只与 CO₃²⁻ 沉淀）",
+              "pitfall": "严禁用澄清石灰水 Ca(OH)₂ 鉴别 Na₂CO₃ 和 NaHCO₃（二者均产生 CaCO₃ 白色沉淀！）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 2.1.2 碳酸钠和碳酸氢钠", "pages": "P36–P39", "anchor": "科学史话 侯德榜制碱法" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["侯氏制碱实验装置", "纯碱与小苏打热稳定性"], "questionTypes": ["实验选择题", "工艺流程"], "sichuanFocus": "套管热稳定性实验中：外管大试管放 Na₂CO₃，内管小试管放 NaHCO₃", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "metal", "slotTag": "侯氏制碱先氨后碳流", "equationGlyph": "先NH₃后CO₂ ⇒ NaHCO₃↓", "placeholderCaption": "大外小内套管热稳定性图" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch6",
+      "lessonNo": "24",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch6:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "氯硫氮硅价类二维与特征尾气吸收",
+          "subLabel": "强氧化性酸 · 漂白对比 · NOₓ计算",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 化学 必修第一/二册", "section": "第二章氯 + 第五章硫氮硅", "pages": "P41–P43；P2–P24", "anchor": "Cl/S/N/Si核心转化" },
+          "visualPlaceholder": { "diagramKind": "nonmetal", "slotTag": "Cl/S/N价类二维图谱", "equationGlyph": "4NO₂+O₂+2H₂O=4HNO₃", "placeholderCaption": "人教版必修1–2 非金属元素转化" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch6:0",
+              "nodeTier": "三级应用公式点",
+              "label": "氯水多重微粒成分与饱和食盐水除 HCl",
+              "formula": "Cl₂ + H₂O ⇌ H⁺ + Cl⁻ + HClO ； MnO₂ + 4H⁺ + 2Cl⁻ ≜ Mn²⁺ + Cl₂↑ + 2H₂O",
+              "applicationRule": "实验室制 Cl₂ 需浓盐酸与 MnO₂ 加热，依次通过饱和食盐水（除 HCl 并抑制 Cl₂ 溶解）和浓硫酸（干燥）；NaOH 吸收尾气",
+              "pitfall": "MnO₂ 与稀盐酸不反应，故反应中随盐酸变稀即使过量 MnO₂ 也不能将 HCl 全部耗尽（计算生成 Cl₂ 物质的量小于理论值）",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第二章 2.2.1–2.2.2 氯气制备与性质", "pages": "P40–P45", "anchor": "氯气实验室制法装置图" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验制备除杂", "氯水光照分解pH曲线"], "questionTypes": ["实验大题", "选择题"], "sichuanFocus": "新制氯水与久置氯水区别：久置 HClO 光解为 HCl+O₂↑，pH 降低、漂白性消失", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "nonmetal", "slotTag": "制氯除杂干燥吸收四连图", "equationGlyph": "MnO₂+浓HCl → 饱和NaCl → 浓H₂SO₄", "placeholderCaption": "氯气制备净气标准串联图" }
+            },
+            {
+              "id": "json:chem:ch6:1",
+              "nodeTier": "三级应用公式点",
+              "label": "SO₂ 漂白性与还原性在实验中的严格区分",
+              "formula": "SO₂ + Br₂ + 2H₂O = H₂SO₄ + 2HBr ； SO₂ 使品红褪色（加热复红）",
+              "applicationRule": "SO₂ 使溴水、酸性 KMnO₄、氯水褪色体现的是【还原性】而非漂白性；使品红褪色且加热恢复原色才体现【漂白性】",
+              "pitfall": "检验 CO₂ 中混有 SO₂ 必须用“品红（检 SO₂）→ 酸性 KMnO₄（除 SO₂）→ 品红（验除尽）→ 澄清石灰水（检 CO₂）”四步流",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第二册", "section": "第五章 5.1 硫及其化合物", "pages": "P2–P9", "anchor": "实验5-2 二氧化硫性质" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["SO₂与CO₂混合检验", "四川无机实验填空"], "questionTypes": ["实验题", "单选题"], "sichuanFocus": "SO₂ 通入 BaCl₂ 溶液不产生沉淀（弱酸不制强酸），但同时通 NH₃ 或 NO₂/Cl₂ 会生成 BaSO₃ 或 BaSO₄ 沉淀", "linkedYears": ["2024四川", "2023成都二诊"] },
+              "visualPlaceholder": { "diagramKind": "nonmetal", "slotTag": "SO₂+CO₂串联洗气检除图", "equationGlyph": "品红→KMnO₄→品红→Ca(OH)₂", "placeholderCaption": "SO₂还原性vs漂白性区分" }
+            },
+            {
+              "id": "json:chem:ch6:2",
+              "nodeTier": "三级应用公式点",
+              "label": "氮氧化物溶于水守恒与浓稀硝酸钝化",
+              "formula": "4NO₂ + O₂ + 2H₂O = 4HNO₃ ； 4NO + 3O₂ + 2H₂O = 4HNO₃",
+              "applicationRule": "NOₓ 与 O₂ 混合溶于水算剩余气体，用电子守恒：n(O₂)得电子 = 4n(O₂)，n(NO)升至+5失 3e⁻，n(NO₂)失 1e⁻；常温 Fe/Al 遇浓 HNO₃/浓 H₂SO₄ 发生钝化",
+              "pitfall": "Cu 与浓 HNO₃ 反应随酸变稀后改生成 NO，算总转移电子数切勿按单一气体方程硬套",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 必修第二册", "section": "第五章 5.2 氮及其化合物", "pages": "P10–P18", "anchor": "喷泉实验与硝酸氧化性" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["氨气喷泉实验", "硝酸与金属电子守恒"], "questionTypes": ["选择题", "实验计算"], "sichuanFocus": "利用原子守恒和电子守恒秒算金属溶于硝酸消耗 HNO₃（起酸性+氧化性两部分）总量", "linkedYears": ["2024新课标", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "nonmetal", "slotTag": "氮价态循环与喷泉图", "equationGlyph": "4NO₂+O₂+2H₂O=4HNO₃", "placeholderCaption": "硝酸氧化态-金属守恒计算" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch7",
+      "lessonNo": "25",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch7:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "短周期“位—构—性”推断与微粒半径比较",
+          "subLabel": "等电子微粒 · 最高价酸 · 氢化物",
+          "branchKind": "criterion",
+          "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第四章 第1–2节 元素周期律", "pages": "P92–P107", "anchor": "4.1–4.2 位构性综合推断" },
+          "visualPlaceholder": { "diagramKind": "periodic", "slotTag": "周期律位构性三角网", "equationGlyph": "层数优先 → 同层核多径小", "placeholderCaption": "人教版必修1 P92–P107 元素周期律" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch7:0",
+              "nodeTier": "三级应用公式点",
+              "label": "离子与原子半径大小“三步比较法”",
+              "formula": "电子层多径大 ＞ 同层序数大径小 ＞ 同元素阴＞原＞阳",
+              "applicationRule": "比较微粒半径先数电子层数（如 S²⁻ 3层 > O²⁻ 2层）；电子层结构相同（10电子/18电子微粒）看核电荷数，核电荷数越大半径越小（O²⁻ > F⁻ > Na⁺ > Mg²⁺ > Al³⁺）",
+              "pitfall": "最易错直接按原子序数排离子半径，忽略 Al³⁺ 只有 2 个电子层远小于 Cl⁻ 的 3 个电子层",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第四章 4.2.1 元素性质的周期性变化", "pages": "P102–P104", "anchor": "原子/离子半径变化规律" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川元素推断T6", "成都一诊T4"], "questionTypes": ["单选题"], "sichuanFocus": "结合常见离子化合物或共价分子结构图反推 W/X/Y/Z 四元素后比较半径", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "periodic", "slotTag": "10电子等电子半径阶梯", "equationGlyph": "O²⁻ > F⁻ > Na⁺ > Mg²⁺ > Al³⁺", "placeholderCaption": "核电荷牵引收缩示意图" }
+            },
+            {
+              "id": "json:chem:ch7:1",
+              "nodeTier": "三级应用公式点",
+              "label": "金属性与非金属性强弱判断唯一可靠实验判据",
+              "formula": "非金属性 ⇒ 最高价氧化物对应水化物酸性（HClO₄ > H₂SO₄）或置换",
+              "applicationRule": "比较非金属性只准看“最高价含氧酸酸性”“气态氢化物稳定性”“单质与 H₂ 化合难易”；不可看无氧酸（如 HCl > H₂S 不成立）或浓硝酸氧化性",
+              "pitfall": "氢化物沸点（NH₃/H₂O/HF 因氢键反常高）与热稳定性（分子内共价键键能决定）完全无关！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第四章 4.2.2 同周期同主族递变", "pages": "P104–P106", "anchor": "实验4-1 钠镁铝金属性比较" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["氢化物沸点vs稳定性", "最高价含氧酸判据"], "questionTypes": ["单选题"], "sichuanFocus": "F 无正价故无最高价含氧酸；Cl 的最高价含氧酸是 HClO₄ 而非 HClO", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "periodic", "slotTag": "沸点氢键vs稳定性共价键", "equationGlyph": "沸点看氢键 ｜ 稳定看键能", "placeholderCaption": "同主族氢化物双曲线对照" }
+            },
+            {
+              "id": "json:chem:ch7:2",
+              "nodeTier": "三级应用公式点",
+              "label": "10电子与18电子等电子微粒高频突破口",
+              "formula": "10e⁻：CH₄/NH₃/H₂O/HF/OH⁻/NH₄⁺ ； 18e⁻：H₂O₂/N₂H₄/H₂S/F₂",
+              "applicationRule": "推断题看到“由短周期元素组成 10e⁻ 阳离子加碱产生刺激性气体”立刻锁定 NH₄⁺；“常温液态 18e⁻ 化合物”锁定 H₂O₂",
+              "pitfall": "离子键只存在于离子化合物中（含金属或 NH₄⁺），但共价键可存在于部分离子化合物（如 NaOH、NH₄Cl、Na₂O₂）中",
+              "atomKind": "model",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "第四章 4.3 化学键", "pages": "P108–P114", "anchor": "表4-3 电子式与共价键" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["离子键vs共价键判断", "电子式正误"], "questionTypes": ["单选题"], "sichuanFocus": "NH₄Cl 虽全由非金属构成但却是含离子键的离子化合物", "linkedYears": ["2024四川诊断", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "periodic", "slotTag": "化学键与化合物交叉图", "equationGlyph": "NH₄Cl(离子+极性共价) ； Na₂O₂(离子+非极性)", "placeholderCaption": "共价化合物vs离子化合物判定" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch15",
+      "lessonNo": "26",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch15:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "基态电子排布特例、电离能反常与电负性",
+          "subLabel": "3d⁵4s¹ · ⅡA>ⅢA · 电离能突跃",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 选必2", "section": "第一章 原子结构与性质", "pages": "P4–P28", "anchor": "1.1–1.2 构造原理与周期律" },
+          "visualPlaceholder": { "diagramKind": "orbital", "slotTag": "能级轨道半满全满图", "equationGlyph": "Cr:[Ar]3d⁵4s¹ ； Cu:[Ar]3d¹⁰4s¹", "placeholderCaption": "人教版选必2 P4–P28 原子结构" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch15:0",
+              "nodeTier": "三级应用公式点",
+              "label": "能级交错、洪特规则特例与阳离子失电子顺序",
+              "formula": "Cr(24): [Ar]3d⁵4s¹ ； Fe³⁺(23e⁻): [Ar]3d⁵ （先失最外层4s电子）",
+              "applicationRule": "书写第四周期过渡金属电子排布先按 4s 后 3d 填，遇到 d⁴/d⁹ 调成 d⁵s¹/d¹⁰s¹；形成阳离子时永远先失去最外层 4s 电子再失 3d 电子",
+              "pitfall": "严禁把 Fe²⁺ 错写成 [Ar]3d⁴4s²（正确应为先失 4s² 得 [Ar]3d⁶，有 4 个未成对电子）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第一章 1.1.2 构造原理与电子排布", "pages": "P8–P13", "anchor": "洪特规则特例与过渡元素" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物质结构大题首空", "成都市一诊"], "questionTypes": ["物质结构填空", "选择题"], "sichuanFocus": "基态原子未成对电子数最多元素（Cr 有 6 个未成对电子）、空间运动状态（轨道数）vs 运动状态（电子总数）区分", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "orbital", "slotTag": "3d与4s轨道箱失电子顺序", "equationGlyph": "Fe:[Ar]3d⁶4s² → Fe²⁺:[Ar]3d⁶", "placeholderCaption": "运动状态数=Z vs 空间状态数=轨道数" }
+            },
+            {
+              "id": "json:chem:ch15:1",
+              "nodeTier": "三级应用公式点",
+              "label": "第一电离能 I₁ 反常与逐级电离能突跃定族",
+              "formula": "同周期：ⅠA < ⅢA < ⅡA < ⅣA < ⅥA < ⅤA < ⅦA",
+              "applicationRule": "ns² 全满（Be、Mg）高于同周期 ⅢA 族，np³ 半满（N、P）高于同周期 ⅥA 族；逐级电离能 I_{n+1}/I_n 出现数倍突跃时，最外层电子数为 n",
+              "pitfall": "氮的第一电离能大于氧（I₁(N)>I₁(O)），但氧的第二电离能大于氮（I₂(O)>I₂(N)，因为 O⁺ 此时呈 2p³ 半满！）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第一章 1.2.2 电离能与电负性", "pages": "P20–P26", "anchor": "图1-19 第一电离能周期曲线" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川选择题电离能排序", "电离能突跃定元素"], "questionTypes": ["选择题", "物质结构填空"], "sichuanFocus": "同周期元素 C、N、O 或 Si、P、S 第一电离能与电负性排序对比", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "orbital", "slotTag": "第二周期I₁锯齿反常图", "equationGlyph": "Be>B ； N>O （半满全满稳态）", "placeholderCaption": "I₁ 锯齿峰与电负性单调递增对比" }
+            },
+            {
+              "id": "json:chem:ch15:2",
+              "nodeTier": "三级应用公式点",
+              "label": "基态原子电子云轮廓图与轨道简并度",
+              "formula": "s(球形,1轨道) · p(哑铃形,3简并) · d(5轨道) · f(7轨道)",
+              "applicationRule": "电负性差 Δχ > 1.7 一般形成离子键，< 1.7 一般形成共价键（特例 HF 仍为共价）；对角线规则（Li/Mg、Be/Al、B/Si）解释 Al(OH)₃ 与 Be(OH)₂ 两性",
+              "pitfall": "2pₓ、2pᵧ、2p_z 三个轨道能量相等但空间伸展方向相互垂直，不可说“能量不同”",
+              "atomKind": "point",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第一章 1.1.3 量子力学与对角线规则", "pages": "P14–P27", "anchor": "电子云轮廓图与对角线规则" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["对角线规则应用", "化学键极性判断"], "questionTypes": ["物质结构填空", "单选题"], "sichuanFocus": "利用电负性大小判断化合物中元素化合价正负（如 OF₂ 中 O 显 +2 价，ICl 中 Cl 显 -1 价）", "linkedYears": ["2024新课标", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "orbital", "slotTag": "s/p电子云及对角线映射", "equationGlyph": "Li↔Mg ； Be↔Al ； B↔Si", "placeholderCaption": "轨道量子数与电负性定正负价" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch16",
+      "lessonNo": "27",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch16:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "VSEPR 模型、键角比较与配位键大π键",
+          "subLabel": "孤对排斥 · 等电子体 · 氢键极性",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 选必2", "section": "第二章 分子结构与性质", "pages": "P32–P60", "anchor": "2.1–2.3 杂化轨道与分子作用力" },
+          "visualPlaceholder": { "diagramKind": "vsepr", "slotTag": "VSEPR空间构型判定树", "equationGlyph": "VP = σ + ½(a − xb)", "placeholderCaption": "人教版选必2 P32–P60 分子结构" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch16:0",
+              "nodeTier": "三级应用公式点",
+              "label": "中心原子价层电子对数与杂化轨道速算",
+              "formula": "VP = σ键数 + 孤电子对数 = σ + ½(a − xb)",
+              "applicationRule": "a 为中心原子价电子数（阳离子减电荷、阴离子加电荷的绝对值），x 为配位原子数，b 为配位原子达到稳定结构还需电子数（O/S取2，H/卤素取1）",
+              "pitfall": "区分“VSEPR 模型”（含孤对电子）与“分子空间构型”（扣掉孤对电子）：如 H₂O VSEPR 是四面体，分子构型是 V 形；NH₃ VSEPR 是四面体，构型是三角锥",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第二章 2.2.1 价层电子对互斥模型", "pages": "P41–P47", "anchor": "表2-4 杂化与构型" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物质结构杂化判断", "成都一诊结构模块"], "questionTypes": ["填空题", "单选题"], "sichuanFocus": "SO₃²⁻/SO₄²⁻/ClO₃⁻/NO₃⁻/XeF₄ 等常见离子杂化类型与空间构型秒判", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "vsepr", "slotTag": "VSEPR与真实构型对照", "equationGlyph": "VP=4(0孤)正四面体/(1孤)三角锥/(2孤)V形", "placeholderCaption": "杂化轨道sp/sp²/sp³判定表" }
+            },
+            {
+              "id": "json:chem:ch16:1",
+              "nodeTier": "三级应用公式点",
+              "label": "共价键键角大小“三步比较法则”",
+              "formula": "先比杂化(sp>sp²>sp³) → 再比孤对数(0>1>2) → 同孤对比电负性",
+              "applicationRule": "CH₄(109°28′) > NH₃(107°) > H₂O(105°) 因孤电子对斥力大于成键电子对；NH₃ > PH₃ 因中心 N 电负性大成键电子更靠近 N",
+              "pitfall": "配合物中形成配位键后孤对转为成键电子对（斥力减小），故 [Cu(NH₃)₄]²⁺ 或 NH₄⁺ 中 H-N-H 键角大于游离 NH₃",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第二章 2.2.2 杂化轨道理论与键角", "pages": "P45–P49", "anchor": "孤电子对斥力大小顺序" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["键角大小比较原因解释", "四川物构文字简答"], "questionTypes": ["物质结构简答"], "sichuanFocus": "规范文字表达模板：“二者均为 sp³ 杂化，前者孤电子对少/中心电负性大，孤对电子对成键电子对排斥力更强，故键角更大”", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "vsepr", "slotTag": "孤对排斥压缩键角图", "equationGlyph": "CH₄(109.5°) > NH₃(107°) > H₂O(105°)", "placeholderCaption": "孤对斥力压缩成键角示意图" }
+            },
+            {
+              "id": "json:chem:ch16:2",
+              "nodeTier": "三级应用公式点",
+              "label": "手性碳、大π键(Πₙᵐ)与分子内/间氢键对比",
+              "formula": "Πₙᵐ：n为参与原子数，m为共享p电子数（如苯 Π₆⁶、O₃ Π₃⁴）",
+              "applicationRule": "形成分子内氢键（如邻羟基苯甲醛）使熔沸点低于能形成分子间氢键的同分异构体（如对羟基苯甲醛）；羧酸中氢键与诱导效应共同影响酸性（如 CF₃COOH > CCl₃COOH > CH₃COOH）",
+              "pitfall": "误以为邻位氢键熔沸点更高——恰恰相反，分子内氢键消耗了自身成键能力，削弱了分子间作用力导致熔沸点明显降低！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第二章 2.3 分子的性质", "pages": "P50–P59", "anchor": "氢键与手性分子" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["邻对羟基苯甲酸沸点", "卤代乙酸酸性排序"], "questionTypes": ["单选题", "物构简答"], "sichuanFocus": "结合诱导吸电子效应解释三氟乙酸酸性远强于乙酸，以及氨气极易溶于水（相似相溶+氢键+反应）", "linkedYears": ["2024新课标", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "vsepr", "slotTag": "分子内vs分子间氢键图", "equationGlyph": "邻位(内氢键)沸点 < 对位(间氢键)", "placeholderCaption": "邻对位氢键与极性诱导对比" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch17",
+      "lessonNo": "28",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch17:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "晶胞均摊计算、配位数与原子分数坐标",
+          "subLabel": "顶点1/8 · 分数坐标 · ρ=ZM/(NA·a³)",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 选必2", "section": "第三章 晶体结构与性质", "pages": "P66–P96", "anchor": "3.1–3.4 晶胞均摊与密度" },
+          "visualPlaceholder": { "diagramKind": "crystal", "slotTag": "立方晶胞均摊几何体", "equationGlyph": "ρ = Z·M / (N_A · a³)", "placeholderCaption": "人教版选必2 P66–P96 晶体结构" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch17:0",
+              "nodeTier": "三级应用公式点",
+              "label": "晶胞均摊法与常见六方/立方晶胞配位数",
+              "formula": "N = N_顶点/8 + N_棱/4 + N_面/2 + N_体心 （六方晶胞顶点×1/6或1/12）",
+              "applicationRule": "面心立方最密堆积（Cu 型，配位数 12，空间利用率 74%）；体心立方（K/Fe 型，配位数 8）；金刚石（1 个晶胞含 8 个 C 原子，配位数 4，最小碳环 6 元环，每个 C 被 12 个六元环共用）",
+              "pitfall": "若晶胞为正六棱柱或平行六面体，顶点分摊不再是 1/8！正六棱柱 12 个顶点每个占 1/6，上下底面心占 1/2，侧面心占 1/2",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第三章 3.1–3.2 晶胞与分子晶体", "pages": "P68–P76", "anchor": "均摊法与金刚石结构" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川晶胞大题", "绵阳二诊晶胞计算"], "questionTypes": ["物质结构压轴空"], "sichuanFocus": "CaF₂（Ca²⁺配位数8，F⁻配位数4）与 NaCl（配位数6）及 ZnS（正四面体空隙半填）结构对照", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "crystal", "slotTag": "面心/体心/金刚石晶胞", "equationGlyph": "NaCl(6:6) ｜ CaF₂(8:4) ｜ 金刚石(8个C)", "placeholderCaption": "立方晶胞均摊与空隙填充图" }
+            },
+            {
+              "id": "json:chem:ch17:1",
+              "nodeTier": "三级应用公式点",
+              "label": "晶胞密度与原子最近距离、原子分数坐标",
+              "formula": "ρ = (Z · M) / (N_A · V_晶胞 × 10⁻³⁰) （a 单位 pm ⇒ 1 pm = 10⁻¹⁰ cm）",
+              "applicationRule": "晶体密度计算注意 pm 换算 cm：1 pm³ = 10⁻³⁰ cm³，1 nm³ = 10⁻²¹ cm³；面心立方相切条件 √2 a = 4r，体心立方 √3 a = 4r，金刚石相切 √3 a / 4 = 2r",
+              "pitfall": "晶胞投影图求某原子分数坐标 (x,y,z) 时务必看清坐标原点与坐标系手性，z 坐标别忘除以总高度 c",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第三章 3.3–3.4 金属与离子晶体", "pages": "P80–P94", "anchor": "晶胞密度及投影分数坐标" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["晶胞密度表达式", "原子投影坐标填空"], "questionTypes": ["物质结构压轴空"], "sichuanFocus": "题目给密度 ρ（g·cm⁻³）反求参数 a（pm 或 nm）时，结果千万注意带 10¹⁰ 或 10⁷ 系数", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "crystal", "slotTag": "晶胞体对角线与面对角线", "equationGlyph": "FCC: √2a=4r ｜ BCC: √3a=4r", "placeholderCaption": "10⁻³⁰ cm³ 单位换算与投影坐标" }
+            },
+            {
+              "id": "json:chem:ch17:2",
+              "nodeTier": "三级应用公式点",
+              "label": "四大晶体类型熔沸点高低比较规则",
+              "formula": "共价晶体(SiC>Si) ＞ 离子晶体(晶格能:半径小电荷高) ＞ 分子晶体(氢键>相对分子质量)",
+              "applicationRule": "共价晶体比键长（C-C < C-Si < Si-Si ⇒ 金刚石 > SiC > 晶体硅）；离子晶体比阴阳离子电荷乘积及核间距（MgO > NaCl）；分子晶体先看有无氢键再看相对分子质量",
+              "pitfall": "AlCl₃（熔点190℃升华）、BeCl₂ 是典型共价分子晶体而非离子晶体！SiO₂ 是共价晶体而非分子晶体！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必2", "section": "第三章 3.2–3.4 晶体类型判断", "pages": "P74–P95", "anchor": "表3-2 晶体熔点数据对照" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["AlCl₃晶体类型陷阱", "熔沸点比较简答"], "questionTypes": ["选择题", "物构简答"], "sichuanFocus": "从熔融态是否导电区分离子晶体与共价/分子晶体", "linkedYears": ["2024新课标", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "crystal", "slotTag": "四大晶体熔沸点阶梯图", "equationGlyph": "AlCl₃(分子晶体) ｜ SiO₂(共价晶体)", "placeholderCaption": "熔融导电性鉴别晶体类型" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "c3",
+      "lessonNo": "29",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:c3:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "盖斯定律、键能焓变与自发反应判据",
+          "subLabel": "反应物减生成物 · 活化能 · ΔG<0",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 选必1", "section": "第一章 化学反应的热效应", "pages": "P2–P18", "anchor": "1.1–1.2 焓变与盖斯定律" },
+          "visualPlaceholder": { "diagramKind": "enthalpy", "slotTag": "反应能垒与焓变双线图", "equationGlyph": "ΔH = ΣE(断) − ΣE(成)", "placeholderCaption": "人教版选必1 P2–P18 反应热效应" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:c3:0",
+              "nodeTier": "三级应用公式点",
+              "label": "键能算 ΔH 与燃烧热/中和热标准限定",
+              "formula": "ΔH = ΣE(反应物键能) − ΣE(生成物键能) = E_a(正) − E_a(逆)",
+              "applicationRule": "用键能算 ΔH 必须数清 1 mol 物质中实际共价键数（1 mol P₄ 含 6 mol P-P，1 mol SiO₂ 含 4 mol Si-O，1 mol 金刚石含 2 mol C-C，1 mol 石墨含 1.5 mol C-C）",
+              "pitfall": "燃烧热（ΔH<0）要求 1 mol 纯净物完全燃烧生成指定稳定产物（C→CO₂(g), H→H₂O(l), S→SO₂(g)）；强酸强碱稀溶液生成 1 mol H₂O(l) 放热 57.3 kJ（浓硫酸溶解放热会使 |ΔH| 偏大，弱酸电离吸热使 |ΔH| 偏小）",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第一章 1.1.2 热化学方程式与燃烧热", "pages": "P7–P11", "anchor": "图1-4 键能与中和热测定" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川反应原理首空ΔH", "成都市一诊能垒图"], "questionTypes": ["原理大题首问", "选择题"], "sichuanFocus": "多步机理能垒图中找决速步（最大能垒 Ea 对应一步）并由总反应起点终点数算 ΔH", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "enthalpy", "slotTag": "多步反应能垒峰与决速步", "equationGlyph": "最大 ΔE_a ⇒ 决速步骤", "placeholderCaption": "反应物减生成物总键能与势能面" }
+            },
+            {
+              "id": "json:chem:c3:1",
+              "nodeTier": "三级应用公式点",
+              "label": "盖斯定律目标方程代数消元三步法",
+              "formula": "ΔH_总 = aΔH₁ + bΔH₂ + cΔH₃ （方向反向则变号，系数乘除同步）",
+              "applicationRule": "盯住目标方程中只出现一次的“独有物种”，先配平其化学计量数与左右位置，其余中间产物自然消去",
+              "pitfall": "热化学方程式必须标明聚集状态(s/l/g/aq)且 ΔH 带正负号与单位 kJ·mol⁻¹（不可漏写负号）",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第一章 1.2.2 盖斯定律", "pages": "P13–P16", "anchor": "盖斯定律路径无关性" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["盖斯定律求ΔH", "四川原理计算题"], "questionTypes": ["填空题"], "sichuanFocus": "常与平衡常数 K = K₁ᵃ·K₂ᵇ 联合考查，注意 ΔH 是线性加减而 K 是乘方连乘", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "enthalpy", "slotTag": "盖斯定律与K乘方对照", "equationGlyph": "ΔH相加减 ∥ K相乘除乘方", "placeholderCaption": "热化学与平衡常数叠加对照图" }
+            },
+            {
+              "id": "json:chem:c3:2",
+              "nodeTier": "三级应用公式点",
+              "label": "吉布斯自由能反应自发性四象限判据",
+              "formula": "ΔG = ΔH − TΔS < 0 ⇒ 反应可自发进行",
+              "applicationRule": "ΔH<0, ΔS>0 任意温度自发；ΔH>0, ΔS<0 任意温度不自发；ΔH<0, ΔS<0 低温自发；ΔH>0, ΔS>0 高温自发",
+              "pitfall": "ΔG<0 只说明反应在热力学上有自发进行的趋势，不代表反应速率快（如 H₂+O₂ 常温不反应是动力学活化能高）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第二章 2.4 化学反应调控与方向", "pages": "P38–P41", "anchor": "焓判据与熵判据" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["反应自发温度条件", "熵增符号判断"], "questionTypes": ["原理填空", "选择题"], "sichuanFocus": "根据 ΔG = ΔH - TΔS 线性图像截距与斜率读取 ΔH 与 ΔS 符号或计算最低自发温度 T > ΔH/ΔS", "linkedYears": ["2024新课标", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "enthalpy", "slotTag": "ΔG-T线性四象限图", "equationGlyph": "T > ΔH/ΔS (ΔH>0,ΔS>0高温自发)", "placeholderCaption": "热力学自发vs动力学速率区分" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "c4",
+      "lessonNo": "30",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:c4:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "Kp 计算三段式、速率图像与平衡多重竞争",
+          "subLabel": "分压Kp · 惰性气体 · 选择性调控",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 选必1", "section": "第二章 化学反应速率与平衡", "pages": "P20–P42", "anchor": "2.1–2.3 速率、平衡常数与移动" },
+          "visualPlaceholder": { "diagramKind": "eq", "slotTag": "v-t突变与平衡转化曲线", "equationGlyph": "K_p = Π(p_生^c) / Π(p_反^a)", "placeholderCaption": "人教版选必1 P20–P42 化学平衡" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:c4:0",
+              "nodeTier": "三级应用公式点",
+              "label": "压强平衡常数 Kp（含水蒸气或惰性气体）三段式",
+              "formula": "p(i) = x(i) · p_总 = [n(i) / n_总(气)] · p_总 ； K_p 仅受温度影响",
+              "applicationRule": "列出“始/变/平”各气体物质的量，算出平衡时总气体物质的量 n_总，再用分压代入 Kp；若为“恒压充惰气”等效于减压，若为“恒容充惰气”各物质分压不变平衡不移动",
+              "pitfall": "若反应有固体或纯液体，计算 n_总(气) 时严禁把固体算入总物质的量，且固体不写入 Kp 表达式",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第二章 2.3.2 化学平衡常数", "pages": "P32–P36", "anchor": "例题 三段式求转化率与K" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川原理大题压轴空", "成都二诊Kp计算", "绵阳一诊"], "questionTypes": ["原理大题计算"], "sichuanFocus": "多反应并存体系（主反应+副反应）先利用原子守恒和选择性列双三段式求出各组分平衡物质的量再求 Kp", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "eq", "slotTag": "主副双反应三段式守恒", "equationGlyph": "p(i)=[n(i)/n_总(气)]·p_总", "placeholderCaption": "恒温恒压vs恒温恒容惰气影响" }
+            },
+            {
+              "id": "json:chem:c4:1",
+              "nodeTier": "三级应用公式点",
+              "label": "“先拐先平数值大”与“定一议二”平衡图像判读",
+              "formula": "先拐先平 ⇒ T 高或 P 大 ； 曲线交点后逆移动注意是否已达平衡",
+              "applicationRule": "时间轴上先出现折点的对应温度更高或压强更大；若纵轴为转化率，在低于最高点的左半支往往处于“未达平衡的动力学区”，温度高转化率反而上升",
+              "pitfall": "多曲线图中别把“未达平衡的曲线”当成平衡移动曲线套勒夏特列原理！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第二章 2.3.1 化学平衡移动", "pages": "P27–P31", "anchor": "影响平衡移动的因素图像" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["速率与平衡曲线分析", "催化剂选择性高峰解释"], "questionTypes": ["原理简答", "选择题"], "sichuanFocus": "升温后平衡转化率下降但反应前期（相同时间）转化率升高：前期受速率控制，后期受平衡控制", "linkedYears": ["2025四川", "2024全国甲"] },
+              "visualPlaceholder": { "diagramKind": "eq", "slotTag": "动力学区vs热力学平衡区", "equationGlyph": "左侧速率控制 ↑ ｜ 右侧平衡控制", "placeholderCaption": "转化率随温度先升后降双区图" }
+            },
+            {
+              "id": "json:chem:c4:2",
+              "nodeTier": "三级应用公式点",
+              "label": "投料比增大自身转化率下降规律",
+              "formula": "仅增加 A 的浓度：B 转化率↑，A 自身转化率↓（2A⇌B 单一反应物充 A 等效加压例外）",
+              "applicationRule": "对于只有一种气体反应物的平衡（如 2NO₂⇌N₂O₄），恒容充入 NO₂ 等效于压缩体积增大压强，NO₂ 转化率反而增大",
+              "pitfall": "在“A+B ⇌ C”中直接记“加谁谁转化率降低”，一旦遇到“2A ⇌ B”单一反应物充 A 加压就翻车",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第二章 2.3.2 投料比与等效平衡", "pages": "P35–P37", "anchor": "等效平衡与转化率" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["单一反应物充气转化率", "恒容vs恒压等效"], "questionTypes": ["单选题", "原理填空"], "sichuanFocus": "计算平衡时各物质百分含量相同只需满足恒容下“一边倒”初始量成倍数关系或相同", "linkedYears": ["2023全国乙", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "eq", "slotTag": "单反应物vs多反应物投料", "equationGlyph": "2A⇌B充A等价加压 ⇒ α(A)↑", "placeholderCaption": "等效平衡一边倒转化判据" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch10",
+      "lessonNo": "31",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch10:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "三大守恒、分布系数曲线与 Ksp 沉淀转化",
+          "subLabel": "分布分数δ · pH=pKa · 溶度积",
+          "branchKind": "formula",
+          "textbookRef": { "book": "人教版 化学 选必1", "section": "第三章 水溶液中的离子反应与平衡", "pages": "P58–P90", "anchor": "3.1–3.4 电离、水解与沉淀" },
+          "visualPlaceholder": { "diagramKind": "titration", "slotTag": "pH分布分数与Ksp图谱", "equationGlyph": "pH = pK_a + lg([A⁻]/[HA])", "placeholderCaption": "人教版选必1 P58–P90 水溶液平衡" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch10:0",
+              "nodeTier": "三级应用公式点",
+              "label": "弱酸分布分数交叉点秒算 Ka 与滴定突跃点",
+              "formula": "δ(HA) = δ(A⁻) 时 K_a = c(H⁺) = 10⁻ᵖᴴ （即 pH = pK_a）",
+              "applicationRule": "分布系数 δ 或 lg[c(A⁻)/c(HA)] 对 pH 曲线中，当两条物种曲线相交（横/纵坐标相等，对数值为 0）时，该点 pH 即直接给出 pKa₁ 或 pKa₂！",
+              "pitfall": "看清坐标轴究竟是 pH 还是 pOH，以及对数是 lg[c(A⁻)/c(HA)] 还是 lg[c(HA)/c(A⁻)]",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第三章 3.1–3.2 分布系数与酸碱滴定", "pages": "P62–P76", "anchor": "滴定突跃曲线与对数图" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川电解质对数图像T7", "成都二诊水溶液选择"], "questionTypes": ["单选题压轴"], "sichuanFocus": "利用交点读出 Ka 后，再判断两点混合液（如等浓度 NaHA 溶液）的水解（Kh=Kw/Ka₁）与电离（Ka₂）相对强弱", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "titration", "slotTag": "二元酸分布分数δ交叉图", "equationGlyph": "交点 c(HA⁻)=c(A²⁻) ⇒ K_a2 = 10⁻ᵖᴴ", "placeholderCaption": "从图像交点秒读电离常数 Ka" }
+            },
+            {
+              "id": "json:chem:ch10:1",
+              "nodeTier": "三级应用公式点",
+              "label": "电荷守恒、物料守恒与质子守恒联立技巧",
+              "formula": "质子守恒 = 电荷守恒 − 物料守恒（消去不水解的 Na⁺/Cl⁻ 等离子）",
+              "applicationRule": "写电荷守恒别漏掉多元阴离子的“电荷系数 2/3”（如 2c(CO₃²⁻)）；写物料守恒盯住含碳/磷总原子与钠离子的原始配比倍数",
+              "pitfall": "在“滴加至中性（pH=7）”点上直接利用电荷守恒：因 c(H⁺)=c(OH⁻) 约掉后立即得到阳离子与酸根离子浓度关系",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第三章 3.3 盐类的水解", "pages": "P77–P83", "anchor": "三大守恒关系式推导" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["滴定中点/中性/终点守恒", "粒子浓度大小比较"], "questionTypes": ["单选题"], "sichuanFocus": "滴定曲线四特征点（起点、半中和点、中性点、恰好完全反应点）的守恒式套用", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "titration", "slotTag": "滴定曲线四特征点守恒", "equationGlyph": "半中和/中性(H⁺=OH⁻)/终点", "placeholderCaption": "电荷减物料秒推质子守恒" }
+            },
+            {
+              "id": "json:chem:ch10:2",
+              "nodeTier": "三级应用公式点",
+              "label": "溶度积 Ksp 沉淀转化计算与调 pH 窗口",
+              "formula": "完全沉淀(c ≤ 10⁻⁵ mol/L) ； 沉淀转化平衡 K = K_sp(旧) / K_sp(新)",
+              "applicationRule": "Ksp 数值相差不是极其悬殊时，即使 Ksp(CaCO₃) < Ksp(CaSO₄)，用高浓度饱和 Na₂CO₃ 溶液依然能使微溶 BaSO₄ 转化为 BaCO₃；转化常数 K > 10⁵ 认为反应进行彻底",
+              "pitfall": "不同类型沉淀（如 AB 型 AgCl 与 A₂B 型 Ag₂CrO₄）不能直接比较 Ksp 数值大小判溶解度，必须换算为各自饱和溶液浓度 s 比较！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第三章 3.4 沉淀溶解平衡", "pages": "P84–P89", "anchor": "表3-5 Ksp 与沉淀转化" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["Ksp负对数曲线pM-pX", "化工流程调pH计算"], "questionTypes": ["化工流程", "单选题"], "sichuanFocus": "读取 pM-pX 直线上一点求 Ksp，判断曲线上方（过饱和析出）或下方（未饱和溶解）状态", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "titration", "slotTag": "pM-pX溶度积对数曲线", "equationGlyph": "AB型比Ksp ｜ ABvsA₂B必算s", "placeholderCaption": "不同价型难溶物溶解度比较" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch11",
+      "lessonNo": "32",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch11:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "双液电池/二次电池与离子交换膜电极写法",
+          "subLabel": "正负阴阳 · 质子膜 · 电解法拉第",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 化学 选必1", "section": "第四章 化学反应与电能", "pages": "P94–P118", "anchor": "4.1–4.3 原电池、电解池与防护" },
+          "visualPlaceholder": { "diagramKind": "electrochem", "slotTag": "原电池与电解池双装置图", "equationGlyph": "负极/阳极失e⁻ ｜ 正极/阴极得e⁻", "placeholderCaption": "人教版选必1 P94–P118 电化学" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch11:0",
+              "nodeTier": "三级应用公式点",
+              "label": "离子交换膜（阳膜/阴膜/双极膜）电化学解题法",
+              "formula": "原电池：阳离子→正极，阴离子→负极 ； 电解池：阳离子→阴极，阴离子→阳极",
+              "applicationRule": "先根据物质得失电子或外接电源正负极确定电极名称，再画“阴阳离子迁移箭头”，最后根据电解质溶液酸碱性（H⁺/OH⁻/CO₃²⁻）配平该极电极反应式",
+              "pitfall": "燃料电池或二次电池充电时，“原电池正极接外电源正极作阳极”，充电电极反应恰好是放电电极反应的逆过程",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第四章 4.1–4.2 化学电源与电解", "pages": "P98–P112", "anchor": "氯碱工业离子交换膜" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川电化学选择T5", "成都一诊二次电池", "绵阳一诊"], "questionTypes": ["单选题"], "sichuanFocus": "双极膜（H₂O→H⁺+OH⁻）与有机电合成串联装置的电子守恒及膜内离子迁移数量计算", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "electrochem", "slotTag": "离子交换膜迁移方向图", "equationGlyph": "原:阳→正,阴→负 ｜ 电:阳→阴,阴→阳", "placeholderCaption": "放电与充电两极反转对照图" }
+            },
+            {
+              "id": "json:chem:ch11:1",
+              "nodeTier": "三级应用公式点",
+              "label": "电解活性阳极与电解后溶液复原法则",
+              "formula": "阳极放电顺序：活性金属电极 > S²⁻ > I⁻ > Br⁻ > Cl⁻ > OH⁻(H₂O)",
+              "applicationRule": "电解后加什么能复原？遵守“出什么加什么”原则（如电解 CuSO₄ 溶液析出 Cu 和 O₂，应加 CuO 或 CuCO₃，绝不能加 Cu(OH)₂）",
+              "pitfall": "一旦阳极是 Fe、Cu、Ag 等活性金属电极，阳极金属本身优先失电子溶解，溶液中的 Cl⁻/OH⁻ 均不放电！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第四章 4.2.1 电解原理与电镀", "pages": "P107–P111", "anchor": "电解规律与电镀精炼" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["串联电解池产物对比", "电解复原试剂选择"], "questionTypes": ["单选题", "流程填空"], "sichuanFocus": "粗铜精炼时阳极（Zn/Fe/Cu）溶解与阴极只析出 Cu，导致溶液中 c(Cu²⁺) 略微减小", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "electrochem", "slotTag": "活性电极vs惰性阳极序列", "equationGlyph": "析Cu+O₂ ⇒ 加CuO复原", "placeholderCaption": "电镀与电解精炼离子浓度变化" }
+            },
+            {
+              "id": "json:chem:ch11:2",
+              "nodeTier": "三级应用公式点",
+              "label": "金属电化学腐蚀速率对比与双保护法",
+              "formula": "电解阳极腐蚀 ＞ 原电池负极腐蚀 ＞ 化学腐蚀 ＞ 原电池正极 ＞ 电解阴极",
+              "applicationRule": "牺牲阳极法（连更活泼金属如 Zn 保护 Fe，Zn 作负极被腐蚀，利用原电池原理）；外加电流法（被保护钢铁接直流电源负极作阴极）",
+              "pitfall": "析氢腐蚀（强酸性，正极 2H⁺+2e⁻=H₂↑）与吸氧腐蚀（弱酸/中性/碱性，正极 O₂+2H₂O+4e⁻=4OH⁻）以吸氧腐蚀最为普遍",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第四章 4.3 金属的腐蚀与防护", "pages": "P114–P117", "anchor": "图4-19 牺牲阳极与外加电流" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["金属腐蚀速率排序", "铁锈蚀导管液面升降"], "questionTypes": ["单选题"], "sichuanFocus": "盐水浸泡铁钉发生吸氧腐蚀消耗 O₂，使具支试管导管内液面上升", "linkedYears": ["2023全国乙", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "electrochem", "slotTag": "腐蚀速率五级天平图", "equationGlyph": "阳极 > 负极 > 化学 > 正极 > 阴极", "placeholderCaption": "吸氧/析氢防腐与防护装置图" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch12",
+      "lessonNo": "33",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch12:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "有机必修基本代表物共面问题与等效氢计数",
+          "subLabel": "共面共线 · 酯化机理 · 营养物质",
+          "branchKind": "concept",
+          "textbookRef": { "book": "人教版 化学 必修第二册", "section": "第七章 有机化合物", "pages": "P60–P92", "anchor": "7.1–7.4 烃、乙醇乙酸与糖脂蛋白" },
+          "visualPlaceholder": { "diagramKind": "organic_base", "slotTag": "四面体/平面/直线构型图", "equationGlyph": "CH₄正四面体 · C₂H₄平面6原子", "placeholderCaption": "人教版必修2 P60–P92 有机必修" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch12:0",
+              "nodeTier": "三级应用公式点",
+              "label": "有机分子原子共面与一定共线判定母体法",
+              "formula": "甲烷(最多3原子共面) · 乙烯(6原子共面) · 乙炔(4原子共线) · 苯(12原子共面)",
+              "applicationRule": "遇饱和碳（-CH₃/-CH₂-）最多只占 1 个或通过单键旋转把 1 个 H 旋进平面；单键可自由旋转使两个平面可能共面但不是“一定共面”，双键/苯环刚性平面内原子必定共面",
+              "pitfall": "审清题目问的是“所有碳原子共面”还是“所有原子共面”：只要含甲基 -CH₃ 或 -CH₂-，所有原子绝对不可能全共面！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 必修第二册", "section": "第七章 7.1–7.2 烷烃与乙烯", "pages": "P61–P71", "anchor": "有机分子空间结构" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川有机小综合选择T3", "共面原子数判断"], "questionTypes": ["单选题"], "sichuanFocus": "联苯/苯乙烯/阿司匹林等药物分子中最多共面原子数及不饱和度计算 Ω = C + 1 − (H+X−N)/2", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "organic_base", "slotTag": "刚性平面与单键旋转图", "equationGlyph": "饱和C(sp³)阻断全原子共面", "placeholderCaption": "四大母体原子共面数拼装法" }
+            },
+            {
+              "id": "json:chem:ch12:1",
+              "nodeTier": "三级应用公式点",
+              "label": "乙酸乙酯制备与酯化断键机理（酸脱羟基醇脱氢）",
+              "formula": "CH₃COOH + H¹⁸OC₂H₅ ⇌ CH₃CO¹⁸OC₂H₅ + H₂O （浓硫酸作催化剂与吸水剂）",
+              "applicationRule": "收集乙酸乙酯必须使用【饱和 Na₂CO₃ 溶液】（中和乙酸、溶解乙醇、降低乙酸乙酯溶解度），导管口必须悬于液面上方防倒吸",
+              "pitfall": "绝不能用 NaOH 溶液替代饱和 Na₂CO₃ 吸收乙酸乙酯（NaOH 会使乙酸乙酯完全水解！）",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 必修第二册", "section": "第七章 7.3 乙醇与乙酸", "pages": "P77–P81", "anchor": "实验7-6 乙酸乙酯制备" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["乙酸乙酯制备装置", "同位素示踪断键"], "questionTypes": ["实验题", "单选题"], "sichuanFocus": "酯化属于取代反应；同位素 ¹⁸O 若在乙醇中则水无 ¹⁸O，若在乙酸中则水含 ¹⁸O", "linkedYears": ["2024四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "organic_base", "slotTag": "酸脱羟基醇脱氢断键图", "equationGlyph": "饱和Na₂CO₃(中和/溶解/降溶)", "placeholderCaption": "防倒吸斜试管制备乙酸乙酯" }
+            },
+            {
+              "id": "json:chem:ch12:2",
+              "nodeTier": "三级应用公式点",
+              "label": "等效氢计数与酯类/糖类油脂蛋白水解辨析",
+              "formula": "油脂 ≠ 高分子化合物 ； 植物油含碳碳双键可加聚/催化加氢硬化",
+              "applicationRule": "判断分子等效氢三原则：① 同碳上的氢等效；② 连在同碳上的甲基氢等效；③ 镜面对称位置上的氢等效。单糖（葡萄糖/果糖）不水解，二糖多糖蛋白质水解",
+              "pitfall": "淀粉与纤维素虽通式均为 (C₆H₁₀O₅)ₙ 但聚合度 n 不同，绝对不是同分异构体！蔗糖无醛基是非还原糖",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修第二册", "section": "第七章 7.4 基本营养物质", "pages": "P83–P90", "anchor": "糖类、油脂、蛋白质性质" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["营养物质与STSE", "同分异构体等效氢"], "questionTypes": ["单选题"], "sichuanFocus": "蛋白质盐析（轻金属盐可逆）与变性（重金属盐/强酸碱/加热/酒精不可逆）及显色反应（含苯环蛋白遇浓硝酸变黄）", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "organic_base", "slotTag": "营养物质水解与盐析图", "equationGlyph": "蔗糖(非还原) ｜ 淀粉/纤维素(非异构)", "placeholderCaption": "蛋白盐析可逆vs变性不可逆" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch18",
+      "lessonNo": "34",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch18:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "官能团定量耗剂与核磁/红外波谱定结构",
+          "subLabel": "NaOH/Br₂/H₂定量 · 消去取代 · 波谱",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 化学 选必3", "section": "第一、二、三章 烃与烃的衍生物", "pages": "P18–P86", "anchor": "波谱鉴定与官能团转化" },
+          "visualPlaceholder": { "diagramKind": "organicnet", "slotTag": "官能团定量反应网络", "equationGlyph": "酚酯消耗 2 mol NaOH", "placeholderCaption": "人教版选必3 P18–P86 官能团转化" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch18:0",
+              "nodeTier": "三级应用公式点",
+              "label": "1 mol 有机物消耗 Na/NaOH/Na₂CO₃/NaHCO₃/Br₂/H₂ 定量速算",
+              "formula": "NaHCO₃ 只找 -COOH ； Na₂CO₃ 找 -COOH 和酚-OH（1:1）； 酚酯耗 2 mol NaOH",
+              "applicationRule": "消耗 Br₂ 水：碳碳双/三键加成（1:1 / 1:2）、酚羟基邻对位氢取代（每空位 1 mol Br₂）、醛基被氧化（1:1）；耗 H₂：苯环(3)、双键(1)、三键(2)、醛/酮羰基(1)，羧基和酯基不与 H₂ 加成",
+              "pitfall": "1 mol 羧基或酯基的碳氧双键不与 H₂ 加成！芳香卤代烃（Cl 直接连苯环）水解生成酚羟基也会额外多消耗 1 mol NaOH（共耗 2 mol）",
+              "atomKind": "formula",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第三章 3.1–3.4 醇酚醛羧酸酯", "pages": "P56–P84", "anchor": "官能团反应定量关系" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川有机大题/小题定量", "成都一诊药分子"], "questionTypes": ["单选题", "有机推断填空"], "sichuanFocus": "复杂天然产物中同时含酚羟基、羧基、酯基（特别注意酚酯）、卤素原子时消耗 NaOH 总量精准盘点", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "organicnet", "slotTag": "六大试剂消耗定量矩阵", "equationGlyph": "酯基/羧基 ≠ H₂加成", "placeholderCaption": "酚酯耗2碱、邻对位耗Br₂对照" }
+            },
+            {
+              "id": "json:chem:ch18:1",
+              "nodeTier": "三级应用公式点",
+              "label": "卤代烃与醇的消去条件及顺反异构判据",
+              "formula": "卤代烃消去：NaOH醇溶液△ ； 醇消去：浓H₂SO₄/170℃ （邻碳必有H）",
+              "applicationRule": "无 β-H（如 CH₃Cl、(CH₃)₃C-CH₂OH）或邻碳无氢的苯甲醇均不能消去；只连在有不同基团（a≠b 且 c≠d）的碳碳双键两侧才存在顺反异构",
+              "pitfall": "2-丁醇消去时遵循扎伊采夫规则优先生成主产物 2-丁烯，注意产物可能同时产生顺反异构体！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第二、三章 卤代烃与醇消去", "pages": "P45–P59", "anchor": "消去反应与β-H条件" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["消去条件一字之差", "顺反异构判断"], "questionTypes": ["有机合成填空", "选择题"], "sichuanFocus": "水溶取代变醇、醇溶消去变烯，卤代烃消去需加硝酸酸化再加 AgNO₃ 检卤离子", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "organicnet", "slotTag": "水取代vs醇消去分岔路", "equationGlyph": "NaOH/H₂O→醇 ｜ NaOH/醇△→烯", "placeholderCaption": "β-H 消去条件与顺反判据图" }
+            },
+            {
+              "id": "json:chem:ch18:2",
+              "nodeTier": "三级应用公式点",
+              "label": "质谱/红外/核磁共振氢谱与银镜定量反应",
+              "formula": "1 mol -CHO → 2 mol Ag↓ (银氨) 或 1 mol Cu₂O↓ (新制Cu(OH)₂)",
+              "applicationRule": "甲醛 HCHO 分子相当于含 2 个醛基，1 mol HCHO 最多生成 4 mol Ag；核磁共振氢谱峰组数 = 等效氢种数，峰面积比 = 等效氢个数比；质谱最大质荷比 = 相对分子质量 M",
+              "pitfall": "做醛基银镜或砖红色沉淀实验后检验碳碳双键，必须先酸化中和过量碱再用溴水或先加溴水（直接加酸性 KMnO₄ 会连醛基一起氧化）",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第一章 1.2 + 第三章 3.3 醛酮波谱", "pages": "P19–P23；P65–P69", "anchor": "图1-11 核磁谱与实验3-5" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["核磁峰数定同分异构体", "HCHO银镜计量比"], "questionTypes": ["有机推断大题"], "sichuanFocus": "限定条件同分异构体常要求“核磁共振氢谱有 4 组峰且面积比 3:2:2:1”", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "organicnet", "slotTag": "波谱定分子与银镜1:2图", "equationGlyph": "HCHO → 4Ag ； R-CHO → 2Ag", "placeholderCaption": "四大波谱定结构与银镜检验流" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch19",
+      "lessonNo": "35",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch19:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "有机推断逆合成、羟醛缩合与高分子单体反推",
+          "subLabel": "顺推加聚 · 逆推缩聚 · 限定异构",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 化学 选必3", "section": "第四、五章 生物大分子与合成高分子", "pages": "P90–P132", "anchor": "4.3–5.2 有机合成与高分子" },
+          "visualPlaceholder": { "diagramKind": "polymer", "slotTag": "加聚缩聚逆推切割图", "equationGlyph": "单键变双键(加聚) ｜ 补OH/H(缩聚)", "placeholderCaption": "人教版选必3 P90–P132 高分子合成" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch19:0",
+              "nodeTier": "三级应用公式点",
+              "label": "加聚（二烯共聚）与缩聚高分子单体精确反推法",
+              "formula": "加聚主链每2C/4C截断还原双键 ； 缩聚沿酯键/酰胺键切断补-OH和-H",
+              "applicationRule": "含 4 个主链碳且中间有双键的加聚物必为 1,3-丁二烯类“1,4-加聚”（把中间双键变单键，两边单键变双键）；缩聚物写出端基（-OH 与 -H）并注意脱水数为 (n-1) 或 (2n-1)",
+              "pitfall": "酚醛树脂缩聚（苯酚+甲醛）是在甲醛提供 C 原子后与苯酚邻位缩合脱 H₂O，单体为苯酚和 HCHO（不可误写苯甲醇）",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第五章 5.1 合成高分子的基本方法", "pages": "P110–P117", "anchor": "加聚与缩聚链节反推" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川有机大题末问合成", "高分子单体书写"], "questionTypes": ["有机推断压轴"], "sichuanFocus": "聚酯/聚酰胺（如涤纶、尼龙-66、可降解 PLA）缩聚方程式配平水分子数目", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "polymer", "slotTag": "链节断键还原单体图", "equationGlyph": "—CH₂—CH=CH—CH₂— ⇒ CH₂=CH-CH=CH₂", "placeholderCaption": "1,4-加聚与酯键酰胺键水解逆推" }
+            },
+            {
+              "id": "json:chem:ch19:1",
+              "nodeTier": "三级应用公式点",
+              "label": "有机合成四大高频新信息反应模板（增长/成环）",
+              "formula": "羟醛缩合(增碳成α,β不饱和醛) · 狄尔斯-阿尔德(4+2成六元环)",
+              "applicationRule": "看到产物体积多出 1–2 个碳：优先检查 HCN 加成（+1C 且得 α-羟基酸）、卤代烃与 NaCN 取代后水解（+1C）、格式试剂 RMgX 加成或羟醛缩合（要求醛具备 α-H）",
+              "pitfall": "有机合成路线设计每步写清“反应试剂 + 条件（加热/催化剂/溶剂）”及完整结构简式，切忌多写 H 或漏写端基 C-H",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第三章 3.5 有机合成", "pages": "P80–P85", "anchor": "逆合成分析法案例" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川有机压轴合成路线", "绵阳二诊有机推断"], "questionTypes": ["有机压轴大题"], "sichuanFocus": "官能团保护策略：防酚羟基/氨基被氧化先酰化或甲基化保护，末端再水解脱保护；防双键被氧化先加 HCl 保护", "linkedYears": ["2025四川", "2024成都二诊"] },
+              "visualPlaceholder": { "diagramKind": "polymer", "slotTag": "增长碳链与保护基团流", "equationGlyph": "R-Br + NaCN → R-CN → R-COOH", "placeholderCaption": "逆合成断键与基团保护策略图" }
+            },
+            {
+              "id": "json:chem:ch19:2",
+              "nodeTier": "三级应用公式点",
+              "label": "限定条件同分异构体有序枚举（不饱和度+苯环取代）",
+              "formula": "苯环二取代(邻间对3种) ； 苯环三取代(相同3种/两同6种/全不同10种)",
+              "applicationRule": "先算 Ω 确定苯环外其余双键/环，再翻译题目条件（遇 FeCl₃ 显紫色→酚羟基；能发生银镜→含-CHO 或甲酸酯 HCOO-；能水解且耗 2 mol NaOH→酚酯），固定母体后按“定一移一”枚举",
+              "pitfall": "看到“能发生银镜反应又能水解”极易漏掉甲酸酯基 HCOO-R（甲酸酯兼具醛基与酯基双重结构）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第一章 1.2 有机化合物的同分异构", "pages": "P14–P17", "anchor": "官能团异构有序枚举" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["限定同分异构体数目", "甲酸酯双性质陷阱"], "questionTypes": ["有机推断大题"], "sichuanFocus": "写全芳香族化合物数目后，再通过“4组核磁共振氢谱”锁定唯一对称结构简式", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "polymer", "slotTag": "甲酸酯与苯环取代枚举", "equationGlyph": "HCOO-R (银镜+水解双功能)", "placeholderCaption": "2取代(3)/3取代(3/6/10)计数表" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch13",
+      "lessonNo": "36",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch13:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "化学实验制备防倒吸、热过滤与滴定终点规范",
+          "subLabel": "气密性 · 趁热过滤 · 滴定终点模板",
+          "branchKind": "lab",
+          "textbookRef": { "book": "人教版 化学 必修/选必实验", "section": "实验基本操作、制备与定量测定", "pages": "P52–P55；P70–P76", "anchor": "气密性/滴定/分离提纯" },
+          "visualPlaceholder": { "diagramKind": "chem_lab", "slotTag": "制备-净气-定量闭环装置", "equationGlyph": "微热/液封 → 趁热过滤 → 滴定", "placeholderCaption": "人教版化学实验规范表达总图" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch13:0",
+              "nodeTier": "三级应用公式点",
+              "label": "装置气密性检验与防倒吸/安全瓶文字表达",
+              "formula": "关闭止水夹/形成液封 → 微热或注水 → 气泡冒出/液面差稳定不降",
+              "applicationRule": "答题必须写出“闭、造压、观象、结论”四要素：关闭某活塞，微热烧瓶，导管口有气泡冒出，停止加热冷却后导管内形成一段稳定水柱，说明气密性良好",
+              "pitfall": "只写“加热看气泡”不写“冷却后形成稳定水柱”必扣一半分数；带恒压分液漏斗需写明连通管作用（平衡气压使液体顺利滴下并消除加入液体体积对气体测量的误差）",
+              "atomKind": "lab",
+              "textbookRef": { "book": "人教版 化学 必修第一册", "section": "实验专题 装置组装与气密性", "pages": "P41–P44", "anchor": "气体制备安全操作" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验大题第1问", "成都二诊实验填空"], "questionTypes": ["综合实验大题"], "sichuanFocus": "恒压滴液漏斗两大作用（平衡压强顺利流下+避免液体排开气体造成测体积偏大）与球形冷凝管冷凝回流作用", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "chem_lab", "slotTag": "恒压漏斗与冷凝回流图", "equationGlyph": "闭→微热/注水→稳定液柱差", "placeholderCaption": "倒置漏斗/安全瓶防倒吸三构型" }
+            },
+            {
+              "id": "json:chem:ch13:1",
+              "nodeTier": "三级应用公式点",
+              "label": "沉淀洗涤检验与重结晶（趁热过滤/减压过滤）",
+              "formula": "加蒸馏水至浸没沉淀 → 待水自然流下 → 重复 2–3 次 ； 测最后一次洗涤液",
+              "applicationRule": "证明沉淀已洗涤干净模板：“取最后一次洗涤液少许于试管中，先加稀硝酸酸化（如除杂离子干扰），再滴加 AgNO₃（或 BaCl₂）溶液，若无白色沉淀生成，则已洗净”",
+              "pitfall": "在有机/无机晶体（如苯甲酸、粗盐）提纯中，溶解度随温度变化大（冷却易析出堵塞漏斗）用趁热过滤；易挥发或易吸水晶体用冰水或乙醇洗涤（降低溶解损失且易干燥）",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 化学 选必3", "section": "第一章 1.2.1 有机物分离提纯", "pages": "P15–P18", "anchor": "重结晶与蒸馏萃取" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["沉淀洗净检验模板", "乙醇洗涤原因简答"], "questionTypes": ["实验大题", "化工流程"], "sichuanFocus": "常问“为何改用无水乙醇/冰水洗涤”：降低晶体溶解损失 + 乙醇易挥发可快速干燥晶体防潮解氧化", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "chem_lab", "slotTag": "浸没流下三步洗涤流", "equationGlyph": "最后一次洗涤液 → 无沉淀 ⇒ 洗净", "placeholderCaption": "热过滤vs冰水乙醇洗涤决策" }
+            },
+            {
+              "id": "json:chem:ch13:2",
+              "nodeTier": "三级应用公式点",
+              "label": "氧化还原滴定（KMnO₄ / I₂-Na₂S₂O₃）终点与误差",
+              "formula": "KMnO₄ 自指示：无色→浅紫红且半分钟不褪 ； 碘量法淀粉：蓝→无色半分钟不变",
+              "applicationRule": "KMnO₄ 溶液显强氧化性且见光分解，只能装在酸式（或聚四氟乙烯活塞）棕色滴定管中；终点描述务必写全“当滴入最后半滴标准液时，颜色变化且半分钟内不恢复原色”",
+              "pitfall": "用 NaOH 测弱酸（如醋酸）选酚酞（变色范围 8.2–10.0）；用强酸测弱碱（如氨水）选甲基橙（3.1–4.4）；滴定管读数俯视读小导致算得待测液浓度偏小",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第三章 3.2.2 酸碱中和滴定", "pages": "P72–P76", "anchor": "实验3-2 滴定误差与终点" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川实验滴定压轴空", "滴定终点规范答题"], "questionTypes": ["实验大题计算与简答"], "sichuanFocus": "K₂Cr₂O₇/KMnO₄/碘量法测定样品纯度（ω% = c·V·k·M / m × 100%）中多次滴定取平均值需舍弃离群异常值", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "chem_lab", "slotTag": "滴定管刻度俯仰与终点卡", "equationGlyph": "最后半滴 + 颜色变化 + 半分钟不复原", "placeholderCaption": "酸式/碱式管选用与反滴定公式" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "ch14",
+      "lessonNo": "37",
+      "secondaryAtoms": [
+        {
+          "id": "json:chem:ch14:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "化工流程浸出率调控、调pH除杂与结晶分离",
+          "subLabel": "预处理 · 氧化调pH · 结晶选型",
+          "branchKind": "model",
+          "textbookRef": { "book": "人教版 化学 必修+选必综合", "section": "工业流程原料提取与绿色循环", "pages": "全册工业模块", "anchor": "酸浸碱浸-除杂-结晶流" },
+          "visualPlaceholder": { "diagramKind": "flow", "slotTag": "化工流程四段黄金流", "equationGlyph": "浸出 → 除杂(氧化+调pH) → 结晶", "placeholderCaption": "四川高考化工流程标准拆解图" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:chem:ch14:0",
+              "nodeTier": "三级应用公式点",
+              "label": "提高浸出速率/浸出率与控制温度上限原因",
+              "formula": "粉碎(增大面积) · 适当升温 · 搅拌 · 适当增大酸/碱浓度",
+              "applicationRule": "问“如何提高浸出率”答“粉碎矿石、搅拌、适当升高温度、延长浸出时间、适当提高酸浓度”；问“温度不宜过高原因”必查两项：① 防 H₂O₂/HNO₃/浓氨水/HCl 分解或挥发；② 防金属离子（如 Fe³⁺/TiO²⁺）水解沉淀",
+              "pitfall": "只答“加快反应速率”而漏掉物质具体分解或挥发名称（必须写明“防止 H₂O₂ 受热分解”或“防止盐酸/氨水挥发”）会失分！",
+              "atomKind": "template",
+              "textbookRef": { "book": "人教版 化学 选必综合", "section": "化工流程第一段：原料预处理", "pages": "综合专题", "anchor": "焙烧/浸出条件控制" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川化工流程T15", "成都一诊化工流程", "绵阳一诊"], "questionTypes": ["化工流程大题"], "sichuanFocus": "碱焙烧（Na₂CO₃/NaOH+O₂ 氧化 Cr₂O₃/V₂O₅）与酸浸滤渣（SiO₂/CaSO₄/PbSO₄）成分判断", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "flow", "slotTag": "预处理增率与控温天花板", "equationGlyph": "粉碎/升温/搅拌 ｜ 控温防挥发水解", "placeholderCaption": "酸碱浸出条件双面控制图" }
+            },
+            {
+              "id": "json:chem:ch14:1",
+              "nodeTier": "三级应用公式点",
+              "label": "“先氧化后调 pH”除 Fe/Al 试剂选择不引杂原则",
+              "formula": "先 H₂O₂/O₂ 将 Fe²⁺ 氧化为 Fe³⁺ → 加 CuO/ZnO/MgCO₃ 消耗 H⁺ 调 pH",
+              "applicationRule": "Fe(OH)₂ 完全沉淀 pH 约 9.6（易连主金属一起沉淀），而 Fe(OH)₃ 完全沉淀仅需 pH≈3.2，故必须先用绿色氧化剂 H₂O₂ 将 Fe²⁺ 转为 Fe³⁺，再加主金属对应的氧化物/碱/碳酸盐调 pH 至杂质完全沉淀而主离子不沉淀窗口",
+              "pitfall": "调 pH 时禁止加 NaOH 或氨水（除非主产品就是 Na/NH₄ 盐），否则引入新杂质 Na⁺/NH₄⁺",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "人教版 化学 选必1", "section": "第三章 3.4 沉淀溶解与除杂", "pages": "P86–P89", "anchor": "调pH沉淀分离曲线" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["调pH范围计算", "不引入新杂质试剂选择"], "questionTypes": ["化工流程大题"], "sichuanFocus": "给定 Ksp[Fe(OH)₃] 和主离子浓度，精准求解调 pH 范围 [pH_min, pH_max) 保留一位小数", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "flow", "slotTag": "先氧化再调pH窗口轴", "equationGlyph": "Fe²⁺→Fe³⁺(pH 3.2) < 主产品(pH 4.7+)", "placeholderCaption": "Ksp 窗口除杂与零新杂质原则" }
+            },
+            {
+              "id": "json:chem:ch14:2",
+              "nodeTier": "三级应用公式点",
+              "label": "从溶液提取晶体两套路（冷却结晶 vs 蒸发结晶）",
+              "formula": "溶解度受温度影响大/含结晶水 ⇒ 蒸发浓缩、冷却结晶 ； NaCl类 ⇒ 蒸发结晶、趁热过滤",
+              "applicationRule": "获得含结晶水晶体（如 CuSO₄·5H₂O、FeSO₄·7H₂O）必须“蒸发浓缩（至表面出现晶膜）、冷却结晶、过滤、洗涤、低温干燥”；易水解氯化物（MgCl₂·6H₂O、FeCl₃·6H₂O）制无水盐须在 HCl 气流中加热脱水",
+              "pitfall": "提取 FeSO₄·7H₂O 严禁直接蒸发至干（会失去结晶水并被空气氧化）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "人教版 化学 必修+选必综合", "section": "第三、四段 结晶分离与循环利用", "pages": "P80–P83", "anchor": "结晶方法与盐类水解抑制" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["蒸发浓缩冷却结晶模板", "HCl气流脱水防氧化"], "questionTypes": ["化工流程大题"], "sichuanFocus": "识别流程图箭头“返回前端”判断可循环利用物质（如酸液、滤液、气体 CO₂/NH₃）", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "flow", "slotTag": "浓缩冷析vs蒸发趁热过滤", "equationGlyph": "含结晶水→冷析 ｜ HCl气流→防强水盐解", "placeholderCaption": "结晶分离与母液循环闭环图" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,977 @@
+{
+  "schemaVersion": "4.0",
+  "depthLevels": 4,
+  "tierNames": ["0层·学科枢纽", "1层·专题讲次", "2层·二级原子知识点", "3层·三级应用公式点"],
+  "subjectKey": "phy",
+  "subjectName": "物理",
+  "textbookEdition": "教科版（必修1–3 + 选必1–3）",
+  "expandedAtomCount": 55,
+  "lessons": [
+    {
+      "lessonId": "p1",
+      "lessonNo": "01",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:p1:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "运动学高阶推论与追及极值",
+          "subLabel": "逐差全段 · x-t斜率 · 刹车截断",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第二章 匀变速直线运动规律", "pages": "P35–P44", "anchor": "2.2–2.4 拓展推论" },
+          "visualPlaceholder": { "diagramKind": "vt", "slotTag": "运动学高阶推论图", "equationGlyph": "x_m−x_n=(m−n)aT²", "placeholderCaption": "教科版必修1 P35–P44 运动学推论" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:p1:0",
+              "nodeTier": "三级应用公式点",
+              "label": "隔段逐差与平均速度中点公式",
+              "formula": "x_m − x_n = (m − n)aT² ； v_(t/2) = (v₀+v)/2 = x/t",
+              "applicationRule": "偶数段纸带按前一半与后一半打包相减，如 (x₄+x₅+x₆−x₁−x₂−x₃)/(9T²)；奇数段舍弃中间或首尾段保证两半对称",
+              "pitfall": "严禁只用相邻两段 (x₂−x₁)/T² 求加速度导致单点偶然误差放大",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第二章 2.2 纸带处理", "pages": "P36–P38", "anchor": "实验纸带逐差法" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理实验", "成都一诊T11", "绵阳一诊"], "questionTypes": ["力学实验填空", "选择题"], "sichuanFocus": "纸带有效数字保留与电源频率 50Hz/交流周期 T 换算", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "vt", "slotTag": "纸带六段逐差图", "equationGlyph": "a=(Σ后−Σ前)/(9T²)", "placeholderCaption": "逐差打包误差最小化图示" }
+            },
+            {
+              "id": "json:phy:p1:1",
+              "nodeTier": "三级应用公式点",
+              "label": "x/t–t 线性化图像截距斜率法",
+              "formula": "x = v₀t + ½at² ⇒ x/t = v₀ + (a/2)·t",
+              "applicationRule": "遇到 x/t 随 t 变化的直线图像时，纵轴截距为初速度 v₀，斜率 k = a/2 ⇒ 加速度 a = 2k！",
+              "pitfall": "最易错把 x/t–t 图像斜率直接当成加速度 a（漏乘 2），或把 v²–x 图像斜率当成 a（实为 2a）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第二章 2.3 位移时间关系", "pages": "P39–P41", "anchor": "图像线性化转化" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川选择题T4", "诊断性考试", "新课标图像变换"], "questionTypes": ["单选题", "多选题"], "sichuanFocus": "非常规纵轴（x/t、v²、t/x）斜率与物理量换算", "linkedYears": ["2024四川诊断", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "vt", "slotTag": "x/t-t线性化斜率图", "equationGlyph": "k = a/2 ； b = v₀", "placeholderCaption": "截距得v₀、斜率2倍得a" }
+            },
+            {
+              "id": "json:phy:p1:2",
+              "nodeTier": "三级应用公式点",
+              "label": "刹车反向截断与临界不相撞判据",
+              "formula": "t_停 = v₀/|a| ； 临界共速 v_前 = v_后 时 Δx_min ≥ 0",
+              "applicationRule": "刹车类先算 t_停，若题目给 t > t_停 必须截断代入 t_停；追及问题在 v_前 = v_后 瞬间距最近或最远",
+              "pitfall": "忽略单向减速停止后不再反向加速（汽车刹车不会倒车！）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第二章 2.4 匀变速规律应用", "pages": "P42–P44", "anchor": "例题2 刹车与追及" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T2", "成都零诊", "绵阳一诊"], "questionTypes": ["选择题", "多体运动计算"], "sichuanFocus": "多车同向刹车避撞最小初始间距与反应时间叠加", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "vt", "slotTag": "刹车面积截断与追及", "equationGlyph": "t_停=v₀/a ； v₁=v₂", "placeholderCaption": "v-t围成面积差判追及" }
+            },
+            {
+              "id": "json:phy:p1:3",
+              "nodeTier": "三级应用公式点",
+              "label": "v₀=0 相邻相等位移时间比推论",
+              "formula": "t₁ : t₂ : t₃ = 1 : (√2−1) : (√3−√2)",
+              "applicationRule": "仅限初速度为零（或逆向看作末速度为零刹车）的匀变速直线运动连续相等位移用时比例",
+              "pitfall": "若初速度 v₀ ≠ 0 严禁直接套用 1:(√2−1) 比例，必须回到基本公式或逆向思维",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第二章 2.4 初速度为零推论", "pages": "P43", "anchor": "自由落体比例练习" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["水滴下落", "子弹穿木块逆向"], "questionTypes": ["选择题"], "sichuanFocus": "逆向思维把末速为零匀减速等效为初速为零匀加速", "linkedYears": ["2023全国乙", "2021全国甲"] },
+              "visualPlaceholder": { "diagramKind": "vt", "slotTag": "等位移时间根号比", "equationGlyph": "1:(√2−1):(√3−√2)", "placeholderCaption": "逆向匀加速等位移比" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "p2",
+      "lessonNo": "02",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:p2:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "动力学临界突变与摩擦角自锁",
+          "subLabel": "弹簧vs轻绳 · 摩擦角 · 板块分离",
+          "branchKind": "model",
+          "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第三、四章 受力与牛顿定律", "pages": "P68–P98", "anchor": "弹力突变与板块模型" },
+          "visualPlaceholder": { "diagramKind": "incline", "slotTag": "动力学临界与突变图", "equationGlyph": "tanφ = μ ； F_弹不可突变", "placeholderCaption": "教科版必修1 P68–P98 牛顿动力学" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:p2:0",
+              "nodeTier": "三级应用公式点",
+              "label": "全反力与摩擦角自锁极值条件",
+              "formula": "tanφ = f_max / N = μ ； 最小拉力 F_min = mg sin(θ+φ) （与斜面夹角 φ）",
+              "applicationRule": "将支持力 N 与滑动摩擦力 f 合成单一“全反力 R”（方向恒偏离法线角度 φ=arctanμ），三力动态平衡直接变几何直角三角形",
+              "pitfall": "水平推力推斜面上的木块，若坡角 θ 满足“自锁条件”且推力角不合适，推力再大也推不动",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第三章 3.3–3.5 摩擦与平衡", "pages": "P70–P78", "anchor": "动态平衡极值拓展" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["成都一诊T5", "四川力学平衡", "拉物省力角"], "questionTypes": ["选择题"], "sichuanFocus": "动摩擦因数 μ 下最小拉力的施力方向与解析三角函数", "linkedYears": ["2024新课标", "2023成都一诊"] },
+              "visualPlaceholder": { "diagramKind": "incline", "slotTag": "全反力与拉角最小图", "equationGlyph": "F_min=μmg/√(1+μ²)", "placeholderCaption": "全反力三力闭锁三角形" }
+            },
+            {
+              "id": "json:phy:p2:1",
+              "nodeTier": "三级应用公式点",
+              "label": "两物体刚好脱离接触的临界判据",
+              "formula": "弹力 N_12 = 0 且 a₁ = a₂ （瞬时速度相同且加速度即将分离）",
+              "applicationRule": "叠加体或斜面体脱离瞬间：分离前两物体速度加速度仍相等，分离瞬间交互弹力刚好降为 0，随后各自独立受力",
+              "pitfall": "误以为弹簧恢复原长时物体才分离——其实当加速度开始落后时，弹簧往往处于压缩或伸长态即提前分离",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第四章 4.4 牛顿定律应用", "pages": "P95–P97", "anchor": "瞬时性与分离临界" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理多选", "弹簧叠加体分离", "绵阳二诊"], "questionTypes": ["多选题", "计算压轴"], "sichuanFocus": "力随时间线性增大时双物块脱离瞬间弹簧形变量计算", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "incline", "slotTag": "双体分离N=0临界图", "equationGlyph": "N=0 且 a_A=a_B", "placeholderCaption": "分离前共a、分离时N=0" }
+            },
+            {
+              "id": "json:phy:p2:2",
+              "nodeTier": "三级应用公式点",
+              "label": "超重失重与连接体系统牛顿第二定律",
+              "formula": "ΣF_外 = m₁a₁ + m₂a₂ （系统内力消去，加速度不同也可整体列式）",
+              "applicationRule": "楔形斜面静止在地面上、物块沿斜面加速下滑时，直接对系统列水平/竖直分量式 N_地 − (M+m)g = −ma sinθ",
+              "pitfall": "认为加速度不同就不能用整体法——系统牛顿第二定律 ΣF_外 = Σ(m_i a_i) 对任何加速度均成立！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第一册", "section": "第四章 4.5 超重失重与系统法", "pages": "P99–P102", "anchor": "4.5 系统整体法" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T4", "台秤示数超失重", "斜面体静摩擦"], "questionTypes": ["选择题"], "sichuanFocus": "斜面上物块加减速下滑时地面对斜面体摩擦力方向判断", "linkedYears": ["2024全国甲", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "incline", "slotTag": "系统牛二分量投影图", "equationGlyph": "F_地=ma_x ； ΔN=ma_y", "placeholderCaption": "系统外力等于各部分ma和" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "p3",
+      "lessonNo": "03",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:p3:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "关联速度投影与斜抛等效平抛",
+          "subLabel": "沿杆沿绳分解 · 斜面平抛 · 最高点",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第一章 抛体运动", "pages": "P4–P20", "anchor": "1.2–1.4 运动合成与平抛" },
+          "visualPlaceholder": { "diagramKind": "proj", "slotTag": "绳杆关联与斜面平抛图", "equationGlyph": "v_物 cosα = v_绳", "placeholderCaption": "教科版必修2 P4–P20 抛体合成分解" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:p3:0",
+              "nodeTier": "三级应用公式点",
+              "label": "绳杆末端关联速度“沿绳投影相等”律",
+              "formula": "v_实际 · cosθ = v_沿绳 （不可伸长轻绳/刚性杆沿轴方向速度分量处处相等）",
+              "applicationRule": "第一步找合速度（物体实际运动方向），第二步按“沿绳(杆)方向”和“垂直绳(杆)转动方向”正交分解",
+              "pitfall": "绝对不能把“绳速”当作合速度去分解——一定是把物体实际速度分解到绳方向上！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第一章 1.2 运动的合成与分解", "pages": "P8–P11", "anchor": "小船过河与拉车模型" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理选填", "小船过河", "滑轮拉物"], "questionTypes": ["选择题"], "sichuanFocus": "两物体用跨过定滑轮轻绳相连的瞬时速度比与做功分析", "linkedYears": ["2024四川模拟", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "proj", "slotTag": "实际速度沿绳投影图", "equationGlyph": "v₁cosα = v₂cosβ", "placeholderCaption": "合速度永远是物体实际轨迹切向" }
+            },
+            {
+              "id": "json:phy:p3:1",
+              "nodeTier": "三级应用公式点",
+              "label": "斜面平抛“垂直分解”与离斜面最远时刻",
+              "formula": "tanθ = ½gt / v₀ ； 离斜面最远 t_远 = v₀ tanθ / g （总飞行时间的一半！）",
+              "applicationRule": "从倾角 θ 斜面平抛落回斜面：位移偏转角=θ；若垂直斜面方向分解 g_⊥=g cosθ, v₀⊥=v₀ sinθ，则最远时刻恰好在 t_总/2",
+              "pitfall": "斜面平抛速度偏转角 α 满足 tanα = 2 tanθ（落点速度方向与初速度夹角恒定，与 v₀ 大小无关！）",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第一章 1.4 平抛运动应用", "pages": "P16–P19", "anchor": "斜面平抛拓展" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理T6", "成都二诊", "排球/滑雪斜面平抛"], "questionTypes": ["选择题", "计算题"], "sichuanFocus": "斜面平抛离斜面最远距离公式与垂直击中斜面条件", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "proj", "slotTag": "斜面平抛双角度图", "equationGlyph": "tanα=2tanθ ； t_远=t_总/2", "placeholderCaption": "速度方向与斜面平行时离面最远" }
+            },
+            {
+              "id": "json:phy:p3:2",
+              "nodeTier": "三级应用公式点",
+              "label": "任意点速度反向延长线交水平位移中点",
+              "formula": "tanα = 2 tanβ （β为位移偏转角，α为速度偏转角）",
+              "applicationRule": "平抛任意时刻速度反向延长线必交于水平位移 x/2 处；已知落点倾角和初速度可免算时间直接画三角形求解",
+              "pitfall": "该推论只适用于从抛出点计起的平抛运动（若中间截面起点速度不为水平则不成立）",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第一章 1.4 平抛轨迹性质", "pages": "P17", "anchor": "平抛速度与位移夹角" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["圆弧面平抛", "射门/投篮轨迹"], "questionTypes": ["选择题"], "sichuanFocus": "利用中点推论秒算竖直抛出高度与水平射程比例", "linkedYears": ["2024全国甲", "2021全国乙"] },
+              "visualPlaceholder": { "diagramKind": "proj", "slotTag": "平抛中点几何推论图", "equationGlyph": "反向延长交于 x/2", "placeholderCaption": "tanα=y/(x/2)=2tanβ" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "p4",
+      "lessonNo": "04",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:p4:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "功能关系矩阵与机车启动极限",
+          "subLabel": "F-x面积 · 摩擦力生热 · 恒P启动",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第四章 机械能及其守恒定律", "pages": "P70–P92", "anchor": "4.2–4.5 功率与能量守恒" },
+          "visualPlaceholder": { "diagramKind": "energy", "slotTag": "功能与机车启动图", "equationGlyph": "Q = f·Δx_相对 ； P=Fv", "placeholderCaption": "教科版必修2 P70–P92 功能能量账本" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:p4:0",
+              "nodeTier": "三级应用公式点",
+              "label": "机车恒定功率启动“三阶段与变加速位移”",
+              "formula": "v_max = P_额 / f ； 变加速位移由动能定理 Pt − fs = ½mv² − ½mv₁² 求解",
+              "applicationRule": "恒定功率下 F=P/v 随 v 增大而减小，故 a=(P/v−f)/m 不断减小到 0；恒定加速度启动的匀加速终速 v₁ = P_额/(f+ma) < v_max",
+              "pitfall": "恒加速度启动达到额定功率 P_额 时速度并不是最大速度 v_max，此后还要经历一段恒功率变加速！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第四章 4.2 功率", "pages": "P74–P77", "anchor": "汽车启动功率例题" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T5", "新能源车启动", "成都一诊"], "questionTypes": ["选择题", "计算题"], "sichuanFocus": "结合 v-t 图像判断牵引力 F 变化及额定功率到达时刻", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "energy", "slotTag": "机车双模式启动图", "equationGlyph": "v₁=P/(f+ma) < v_m=P/f", "placeholderCaption": "恒a拐点后仍需变加速到v_m" }
+            },
+            {
+              "id": "json:phy:p4:1",
+              "nodeTier": "三级应用公式点",
+              "label": "传送带生热与相对滑行距离公式",
+              "formula": "Q_热 = f · Δs_相对 ； W_电动机增量 = ΔE_k + ΔE_p + Q_热",
+              "applicationRule": "静摩擦力不做纯热耗，只有滑动摩擦力乘以相对路程 Δs_相对 才等于内能增量 Q；电动机多消耗电能永远等于物体机械能增量加摩擦热",
+              "pitfall": "滑动摩擦力对物体做功 f·s_对地，对传送带做负功 −f·s_带，二者代数和才是 −Q_热，切勿混用 s_对地 与 Δs_相对！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第四章 4.5 能量守恒", "pages": "P88–P91", "anchor": "摩擦生热能量转化" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川传送带压轴", "绵阳一诊T15"], "questionTypes": ["计算压轴题", "多选题"], "sichuanFocus": "倾斜传送带上物体共速前后摩擦力突变与全过程生热拆分", "linkedYears": ["2024全国甲", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "energy", "slotTag": "传送带相对滑移热图", "equationGlyph": "ΔE_电 = ΔE_机 + f·Δs_相", "placeholderCaption": "共速前后对地位移差得Δs_相" }
+            },
+            {
+              "id": "json:phy:p4:2",
+              "nodeTier": "三级应用公式点",
+              "label": "功能图像（E_k–x / E_机–x）斜率物理意义",
+              "formula": "dE_k / dx = F_合 ； dE_机 / dx = F_除重力弹力外",
+              "applicationRule": "动能随位移图像斜率等于合外力；机械能（E_k+E_p）随位移图像斜率等于除重力、系统内弹力以外其余力的合力",
+              "pitfall": "看清横轴是时间 t 还是位移 x：E_k–t 斜率是合外力功率 P_合，而 E_k–x 斜率才是合外力 F_合！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第四章 4.4 机械能守恒", "pages": "P83–P86", "anchor": "图像法解功能关系" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理T7", "E-x图像题", "成都二诊"], "questionTypes": ["多选题"], "sichuanFocus": "根据 E_p-x 或 E_机-x 图像斜率正负反推摩擦力、电场力方向与做功", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "energy", "slotTag": "E-x斜率判力图", "equationGlyph": "k(E_k-x)=F_合 ； k(E_机-x)=F_非保", "placeholderCaption": "能量对位移求导即为对应力" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "p5",
+      "lessonNo": "05",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:p5:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "碰撞约束三大判据与流体微元动量",
+          "subLabel": "弹性碰速公式 · 人船模型 · 流体冲击",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第一章 动量与动量守恒定律", "pages": "P2–P28", "anchor": "1.2–1.5 动量定理与碰撞" },
+          "visualPlaceholder": { "diagramKind": "collide", "slotTag": "弹性碰速与流体动量图", "equationGlyph": "v₁'=[(m₁-m₂)v₁+2m₂v₂]/(m₁+m₂)", "placeholderCaption": "教科版选必1 P2–P28 动量模型" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:p5:0",
+              "nodeTier": "三级应用公式点",
+              "label": "弹性碰撞“动碰静”二级结论速算式",
+              "formula": "v₁' = (m₁−m₂)/(m₁+m₂)·v₀ ； v₂' = 2m₁/(m₁+m₂)·v₀ ； 等质量交换速度",
+              "applicationRule": "一维完全弹性碰撞（无能量损失）联立动量守恒与动能守恒等价于：接近速度 = 远离速度（v₁−v₂ = v₂'−v₁'）",
+              "pitfall": "所有可能发生碰撞后的速度必须同时满足三条件：动量守恒、总动能不增加（ΔE_k≤0）、同向不穿模（v_后≤v_前）！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第一章 1.4 弹性与非弹性碰撞", "pages": "P18–P22", "anchor": "例题：一维弹性碰撞" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理压轴T15", "成都一诊计算"], "questionTypes": ["计算压轴题", "选择题"], "sichuanFocus": "多球连续碰撞（牛顿摆/大球撞小球）速度递推及动能分配", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "collide", "slotTag": "弹性碰撞三约束图", "equationGlyph": "v₁−v₂ = v₂'−v₁'", "placeholderCaption": "大碰小同向、小碰大反弹、等质量互换" }
+            },
+            {
+              "id": "json:phy:p5:1",
+              "nodeTier": "三级应用公式点",
+              "label": "人船模型平均动量与反冲位移比",
+              "formula": "m₁x₁ = m₂x₂ ； x₁ + x₂ = L ⇒ x₁ = m₂L / (m₁ + m₂)",
+              "applicationRule": "系统合外力某方向为零且初动量为零时，任意时刻动量守恒式 m₁v₁ = m₂v₂ 对时间积分直接得位移与质量成反比",
+              "pitfall": "x₁、x₂ 必须是两物体“对地”位移，若圆弧槽内滑块到达最低点，L 为滑块相对圆弧槽的水平半径 R！",
+              "atomKind": "model",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第一章 1.5 反冲与火箭", "pages": "P24–P26", "anchor": "反冲与人船拓展" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["光滑圆弧槽滑块", "四川多选"], "questionTypes": ["多选题", "计算题"], "sichuanFocus": "曲槽滑动结合弹簧最高点瞬间总动量水平守恒", "linkedYears": ["2024全国甲", "2023绵阳一诊"] },
+              "visualPlaceholder": { "diagramKind": "collide", "slotTag": "人船对地位移反比图", "equationGlyph": "m₁x₁=m₂x₂ (对地位移)", "placeholderCaption": "质量越大对地移动距离越小" }
+            },
+            {
+              "id": "json:phy:p5:2",
+              "nodeTier": "三级应用公式点",
+              "label": "连续流体微元冲击力动量定理",
+              "formula": "Δm = ρSvΔt ⇒ F = Δp/Δt = ρSv² （撞墙反弹需乘 2 或 (1+k)）",
+              "applicationRule": "水流、风力发电、粒子束冲击挡板问题：取 Δt 时间内柱状微元 Δm = ρSvΔt 列动量定理 FΔt = Δm·Δv",
+              "pitfall": "看清流体撞板后是“顺板流走”（末垂直速=0，F=ρSv²）还是“原速反弹”（Δv=2v，F=2ρSv²）",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第一章 1.2 动量定理", "pages": "P7–P9", "anchor": "例题：高压水枪冲击力" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["风力发电功率", "水柱托球悬停", "四川物理T3"], "questionTypes": ["选择题"], "sichuanFocus": "风力发电功率 P ∝ v³ 推演（P = ½ηρSv³）及太阳帆光压计算", "linkedYears": ["2025四川模拟", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "collide", "slotTag": "流体微元圆柱柱体图", "equationGlyph": "F=ρSv² ； P_风=½ρSv³", "placeholderCaption": "Δt微元体积V=SvΔt" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "p6",
+      "lessonNo": "06",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:p6:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "天体密度黄金代换与双星变轨",
+          "subLabel": "黄金代换 · 双星规律 · 变轨比值",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第三章 万有引力定律", "pages": "P46–P65", "anchor": "3.2–3.4 航天与双星" },
+          "visualPlaceholder": { "diagramKind": "centripetal", "slotTag": "天体双星与霍曼变轨图", "equationGlyph": "GM=gR² ； m₁r₁=m₂r₂", "placeholderCaption": "教科版必修2 P46–P65 天体万有引力" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:p6:0",
+              "nodeTier": "三级应用公式点",
+              "label": "黄金代换与中心天体密度极简式",
+              "formula": "GM = gR² ； ρ = M / (⁴⁄₃πR³) = 3πr³ / (GT²R³) （近地 r=R 则 ρ=3π/(GT²)）",
+              "applicationRule": "求中心天体质量与密度只能靠围绕它转的卫星或表面物体，绝不能把卫星自己的质量算成中心天体质量！",
+              "pitfall": "区分“星球表面半径 R”与“卫星轨道半径 r = R + h”，只有近地卫星才满足 r ≈ R 从而消去 R³",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第三章 3.3 称量地球与计算密度", "pages": "P53–P56", "anchor": "天体质量密度计算" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川天体选择T3", "探测登月", "成都一诊"], "questionTypes": ["选择题"], "sichuanFocus": "两极与赤道重力加速度差（g_极−g_赤=ω²R）及开普勒第三定律比值", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "centripetal", "slotTag": "黄金代换与轨道半径图", "equationGlyph": "ρ=3π/(GT²) (近地)", "placeholderCaption": "T只取决于轨道半长轴a³" }
+            },
+            {
+              "id": "json:phy:p6:1",
+              "nodeTier": "三级应用公式点",
+              "label": "双星系统“共轴同周期反比半径”律",
+              "formula": "ω₁=ω₂ ， T₁=T₂ ； m₁r₁ = m₂r₂ ； G(m₁+m₂) = ω²L³",
+              "applicationRule": "双星靠相互万有引力提供各自向心力，两星必绕连线上质心做共角速度圆周运动，半径 r₁=m₂L/(m₁+m₂)",
+              "pitfall": "引力分母是两星间距 L²（不是单个半径 r²！），但向心力半径是各自到质心的 r₁ 或 r₂",
+              "atomKind": "model",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第三章 3.4 宇宙航行与双星", "pages": "P60–P63", "anchor": "双星与拉格朗日点" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["双黑洞引力波", "四川物理T6"], "questionTypes": ["选择题"], "sichuanFocus": "双星总质量求法 m₁+m₂=4π²L³/(GT²) 及三星等边/共线系统", "linkedYears": ["2024全国甲", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "centripetal", "slotTag": "双星质心共周期图", "equationGlyph": "Gm₁m₂/L² = m₁ω²r₁", "placeholderCaption": "分母用间距L，右边用各自r" }
+            },
+            {
+              "id": "json:phy:p6:2",
+              "nodeTier": "三级应用公式点",
+              "label": "椭圆变轨同点加速度等、不同轨速度不等",
+              "formula": "a_P = GM/r_P² （相切点加速度相同） ； v_椭圆近 > v_圆_近 ， E_高轨 > E_低轨",
+              "applicationRule": "比较两轨道切点 P 物理量：引力 F 与加速度 a 只看位置 r，两轨相等；切点速度看点火方向（向高轨变轨必须向前喷气/点火加速，机械能增大）",
+              "pitfall": "切忌把“高轨速度小”混淆成“变轨不用加速”——从低圆到高圆经过两次点火加速，高轨总机械能更大！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第三章 3.4 卫星变轨", "pages": "P58–P60", "anchor": "天宫对接与嫦娥奔月" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["嫦娥六号变轨", "神舟交会对接"], "questionTypes": ["选择题"], "sichuanFocus": "霍曼转移轨道半长轴计算及追及对接应先降轨加速再升轨", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "centripetal", "slotTag": "椭圆切点a同v不同图", "equationGlyph": "a_切等 · v_外>v_内 · E_高>E_低", "placeholderCaption": "切点加速度只与r有关" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy8",
+      "lessonNo": "07",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy8:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "静电场三线耦合、示波偏转与电容器动态",
+          "subLabel": "φ-x斜率 · 电容器双态 · 示波偏转",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第一章 静电场", "pages": "P10–P38", "anchor": "1.3–1.6 电势、电容与示波器" },
+          "visualPlaceholder": { "diagramKind": "efield", "slotTag": "静电场图像与电容器图", "equationGlyph": "E = −Δφ/Δx ； C=εS/(4πkd)", "placeholderCaption": "教科版必修3 P10–P38 静电场核心" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy8:0",
+              "nodeTier": "三级应用公式点",
+              "label": "φ–x 与 E–x 图像微积分互推法则",
+              "formula": "E_x = −dφ / dx （φ-x斜率负值即场强）； Δφ = −∫E_x dx （E-x图像面积即电势差）",
+              "applicationRule": "φ–x 图像看斜率正负与陡缓确定场强方向与大小（拐点/极值处斜率为 0 ⇒ E=0）；E–x 图像求电势降落直接算图线与横轴围成面积",
+              "pitfall": "负电荷在电势高处电势能 E_p = qφ 反而更小！切勿把“电势降”直接等同于“负电荷电势能减小”",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第一章 1.4 电势与电势差", "pages": "P21–P26", "anchor": "电势图像题分析" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T6", "φ-x与E-x互判", "成都一诊"], "questionTypes": ["多选题", "单选题"], "sichuanFocus": "根据 E-x 或 Ep-x 图像反推电荷正负、场源电荷位置及电场力做功", "linkedYears": ["2025四川", "2024全国甲"] },
+              "visualPlaceholder": { "diagramKind": "efield", "slotTag": "φ-x与E-x互推图", "equationGlyph": "E=−k(φ-x) ； U=Area(E-x)", "placeholderCaption": "斜率看场强、面积看电势差" }
+            },
+            {
+              "id": "json:phy:phy8:1",
+              "nodeTier": "三级应用公式点",
+              "label": "平行板电容器“断电Q定 vs 接电源U定”",
+              "formula": "C = ε_rS / (4πkd) ； 断电仅改 d 时场强 E = 4πkQ / (ε_rS) 与 d 无关！",
+              "applicationRule": "第一步盯住开关 S 状态：① S 闭合 ⇒ U 恒定，E=U/d 反比于 d；② S 断开 ⇒ Q 恒定，仅上下移动极板改 d 时内部场强 E 居然完全不变！",
+              "pitfall": "在“断开电源改间距 d”情形下，油滴所受电场力 qE 不变（除非左右错开改变正对面积 S 或插入电介质 ε_r）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第一章 1.5 电容器与电容", "pages": "P28–P32", "anchor": "平行板电容器动态实验" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["静电计指针偏角", "电容触摸传感器"], "questionTypes": ["选择题"], "sichuanFocus": "结合静电计测电势差 U 及接地极板电势变化分析", "linkedYears": ["2024新课标", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "efield", "slotTag": "电容器双态动态图", "equationGlyph": "Q定改d ⇒ E不变；U定改d ⇒ E∝1/d", "placeholderCaption": "判断静态油滴先看开关是否断开" }
+            },
+            {
+              "id": "json:phy:phy8:2",
+              "nodeTier": "三级应用公式点",
+              "label": "示波管类平抛偏转角与屏幕打点偏移",
+              "formula": "tanθ = qUL / (mdv₀²) ； 屏总偏移 Y = (L/2 + L_屏)·tanθ （似从板中点射出）",
+              "applicationRule": "粒子经加速电压 U₁ 后进入偏转电压 U₂：Y ∝ U₂ / U₁，偏转距离居然与粒子电荷量 q 和质量 m 完全无关（单孔加速+同板偏转打在同一点）！",
+              "pitfall": "若各粒子初速度相同而非经过同一加速电压 U₁ 加速，则偏转量取决于比荷 q/m",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第一章 1.6 带电粒子在电场中的运动", "pages": "P34–P37", "anchor": "示波器偏转推导" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["多段组合场", "质谱加速+偏转", "绵阳一诊"], "questionTypes": ["计算题", "选择题"], "sichuanFocus": "类平抛出口速度反向延长线交偏转极板水平中点 L/2 的几何妙用", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "efield", "slotTag": "示波管中点射出图", "equationGlyph": "Y=(L/2+D)·U₂L/(2U₁d)", "placeholderCaption": "出口反向延长过偏转板中心" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy9",
+      "lessonNo": "08",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy9:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "闭合电路功率极值与含容反电动势电路",
+          "subLabel": "串反并同 · 输出功率极值 · 含容电荷量",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 恒定电流与闭合电路", "pages": "P45–P68", "anchor": "2.3–2.5 闭合欧姆定律与功率" },
+          "visualPlaceholder": { "diagramKind": "circuits", "slotTag": "闭合电路功率极值图", "equationGlyph": "P_出max = E²/(4r) (R=r)", "placeholderCaption": "教科版必修3 P45–P68 恒定电流" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy9:0",
+              "nodeTier": "三级应用公式点",
+              "label": "电源输出功率极值与“等效内阻”化简法",
+              "formula": "P_出 = I²R = E²R / (R+r)² ； 当 R_外 = r 时 P_出max = E² / (4r)",
+              "applicationRule": "求某一个可变电阻 R_x 消耗功率最大值时，把其余所有固定电阻并入电源看作“等效内阻 r_效”，令 R_x = r_效 即得最大功率",
+              "pitfall": "当 R_外 = r 时输出功率最大，但此时电源效率 η = R/(R+r) 只有 50%，并非效率最大！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 2.5 闭合电路欧姆定律", "pages": "P60–P64", "anchor": "电源功率与效率图像" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川电路选择", "光伏电池U-I交点", "成都一诊"], "questionTypes": ["选择题", "实验题"], "sichuanFocus": "电源 U-I 图线与非线性元件（小灯泡/二极管）伏安曲线交点求工作功率", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "circuits", "slotTag": "U-I交点与功率极值图", "equationGlyph": "R_x=r_等效 ⇒ P_xmax", "placeholderCaption": "工作点即两U-I线交点面积" }
+            },
+            {
+              "id": "json:phy:phy9:1",
+              "nodeTier": "三级应用公式点",
+              "label": "非纯电阻（电动机）功率守恒与卡转区分",
+              "formula": "P_总 = UI = I²R_内 + P_输出机械能 （欧姆定律 U=IR 不适用！）",
+              "applicationRule": "电动机正常转动时，反电动势做负功转化为机械能，只能用能量守恒求热功率 I²r 和机械功率；只有当转子被卡住不转时才退化为纯电阻 I=U/r",
+              "pitfall": "严禁对正常转动的电动机直接用 I = U/r 或 P_热 = U²/r 计算发热功率！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 2.4 焦耳定律与非纯电阻", "pages": "P55–P58", "anchor": "电动机能量转换例题" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["电动机卡转对比", "提升重物功率"], "questionTypes": ["选择题"], "sichuanFocus": "已知电源 E,r 与电动机内阻 r_M，求提升重物最大匀速速度", "linkedYears": ["2023全国甲", "2022绵阳二诊"] },
+              "visualPlaceholder": { "diagramKind": "circuits", "slotTag": "非纯电阻功率分流图", "equationGlyph": "UI = I²r_M + mgv", "placeholderCaption": "热功率只能用I²r，不能用U²/r" }
+            },
+            {
+              "id": "json:phy:phy9:2",
+              "nodeTier": "三级应用公式点",
+              "label": "含容电路“ΔQ 充放电正负号”与绝对值判法",
+              "formula": "Q = C·U_C ； 开关通断流过某支路电荷量 ΔQ = |Q_末 ± Q_初| （看极板电性是否反转）",
+              "applicationRule": "电路稳定时电容器所在支路相当于断路，其两端电压等于与它并联支路的电压；若电路切换前后电容器上下极板正负对调，则流过导线总电荷为 Q₁ + Q₂！",
+              "pitfall": "最易漏掉“极板电荷正负反转”时总变化量要相加而非相减，以及电源开路时电容器端电压等于电动势 E",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 2.5 含容电路动态分析", "pages": "P65", "anchor": "电路与电容器综合" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["桥式含容电路", "电桥平衡极板反转"], "questionTypes": ["选择题"], "sichuanFocus": "电键切换时两极板电势高低互换导致流过电流计的总电荷量", "linkedYears": ["2024全国甲", "2021全国乙"] },
+              "visualPlaceholder": { "diagramKind": "circuits", "slotTag": "极板电势差与电荷反转图", "equationGlyph": "ΔQ=|Q_末−Q_初| (反号相加)", "placeholderCaption": "先定各节点电势高低再算U_C" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy10",
+      "lessonNo": "09",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy10:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "洛伦兹力几何圆心角与磁聚焦/放缩",
+          "subLabel": "旋转圆 · 放缩圆 · 磁聚焦 · 质谱仪",
+          "branchKind": "model",
+          "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第一章 磁场对电流与运动电荷的作用", "pages": "P14–P34", "anchor": "1.3–1.4 洛伦兹力与磁偏转" },
+          "visualPlaceholder": { "diagramKind": "lorentz", "slotTag": "动态圆与磁聚焦图", "equationGlyph": "r=mv/(qB) ； t=αm/(qB)", "placeholderCaption": "教科版选必2 P14–P34 磁场几何模型" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy10:0",
+              "nodeTier": "三级应用公式点",
+              "label": "磁聚焦与磁发散核心等式 R_圆磁 = r_轨",
+              "formula": "当圆形有界磁场半径 R = r_轨迹 = mv/(qB) 时，平行入射粒子必汇于同一点（磁聚焦）",
+              "applicationRule": "菱形几何证明法：入射点、圆磁场中心、轨迹圆心、出射点构成全等菱形（边长均为 R），出射速度全部指向或平行于固定轴",
+              "pitfall": "磁聚焦成立的严格条件是“轨迹半径必须精确等于圆形磁场区域半径 r = R”，不等时需按弦切角几何另算",
+              "atomKind": "model",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第一章 1.3 圆形有界磁场", "pages": "P21–P24", "anchor": "圆形磁场偏转拓展" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理T15压轴", "成都二诊压轴", "绵阳一诊"], "questionTypes": ["压轴计算题", "多选题"], "sichuanFocus": "正交菱形法求圆形磁场磁聚焦汇点与最长/最短运动时间", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "lorentz", "slotTag": "磁聚焦等边菱形图", "equationGlyph": "R_磁 = r_轨 ⇒ 必过同一点", "placeholderCaption": "平行入射变同点汇聚，点源入射变平行射出" }
+            },
+            {
+              "id": "json:phy:phy10:1",
+              "nodeTier": "三级应用公式点",
+              "label": "粒子源“放缩圆与旋转圆”边界极值秒杀",
+              "formula": "定方向变速率→放缩圆（圆心共线）；定速率变方向→旋转圆（圆心在半径为 r 的圆周上）",
+              "applicationRule": "① 放缩圆：找切线定最小/最大能出界半径；② 旋转圆：以入射点为圆心作半径 2r 的包络大圆，扫过范围即所有可达区域",
+              "pitfall": "旋转圆打到直线屏上能打到的最远距离不是直线距离，而是直径 2r 弦对应位置（需核对是否先被另一边界截断）",
+              "atomKind": "derivation",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第一章 1.3 有界磁场临界", "pages": "P23–P25", "anchor": "动态圆扫掠区域" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["动态圆临界打屏", "四川大题第一/二问"], "questionTypes": ["压轴计算题"], "sichuanFocus": "利用弦长 θ 与圆心角 α 算最长滞留时间（弧长最长⇒圆心角最大）", "linkedYears": ["2024全国甲", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "lorentz", "slotTag": "放缩圆vs旋转圆包络图", "equationGlyph": "定角放缩 · 定速旋转(2r包络)", "placeholderCaption": "弧弦对称找相切临界圆心" }
+            },
+            {
+              "id": "json:phy:phy10:2",
+              "nodeTier": "三级应用公式点",
+              "label": "回旋加速器最大动能与交变频率锁定",
+              "formula": "E_km = q²B²R² / (2m) （与加速电压 U 无关！）； f_交 = qB / (2πm)",
+              "applicationRule": "加速电压 U 仅影响加速次数 n = E_km/(qU) 与总加速时间，粒子最终离开 D 形盒的最高动能只由盒半径 R 与磁感应强度 B 决定",
+              "pitfall": "若粒子速度接近光速，相对论质量 m 增大导致回旋周期变大，与固定交流周期失步而无法无限加速",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第一章 1.4 质谱仪与回旋加速器", "pages": "P27–P31", "anchor": "回旋加速器原理推导" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["回旋加速器", "速度选择器", "霍尔效应"], "questionTypes": ["选择题"], "sichuanFocus": "对比霍尔元件电压 U_H = kIB/d 与电磁流量计 U = Bdv 结论差异", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "lorentz", "slotTag": "D形盒最大半径动能图", "equationGlyph": "E_km=q²B²R²/(2m) (无关U)", "placeholderCaption": "U越大圈数越少，但最终动能相同" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy11",
+      "lessonNo": "10",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy11:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "双杆切割稳态收敛与感生电荷全量",
+          "subLabel": "双杆不等距 · 旋转切割 · 自感通断",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第二章 电磁感应及其应用", "pages": "P40–P68", "anchor": "2.2–2.5 法拉第定律与自感" },
+          "visualPlaceholder": { "diagramKind": "emind", "slotTag": "双杆切割与旋转电动势图", "equationGlyph": "E=½BωL² ； q=nΔΦ/R_总", "placeholderCaption": "教科版选必2 P40–P68 电磁感应核心" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy11:0",
+              "nodeTier": "三级应用公式点",
+              "label": "不等间距双杆稳态“电流为零、动量不守恒”",
+              "formula": "稳态 I = 0 ⇒ B L₁ v₁ = B L₂ v₂ ； 分列动量定理：m₁Δv₁ / L₁ = −m₂Δv₂ / L₂",
+              "applicationRule": "双杆处于不同宽度导轨 L₁ ≠ L₂ 时，安培力 F₁=BIL₁ ≠ F₂=BIL₂ 导致系统总动量不再守恒！但安培力冲量比严格等于 L₁:L₂，可消去 ∫Idt",
+              "pitfall": "见到双杆无外力就无脑写 m₁v₁ + m₂v₂ = m₁v₀——必须先看两杆处导轨宽度 L₁ 与 L₂ 是否相等！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第二章 2.3 电磁感应动力学", "pages": "P53–P57", "anchor": "双杆模型分类讨论" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理T15压轴", "不等宽双导轨", "成都二诊"], "questionTypes": ["压轴计算题"], "sichuanFocus": "利用微元冲量比 B·L·q = mΔv 消去未知量直接求稳态终速及总焦耳热", "linkedYears": ["2024全国甲", "2023成都二诊"] },
+              "visualPlaceholder": { "diagramKind": "emind", "slotTag": "双杆不等距冲量消元图", "equationGlyph": "L₁v₁=L₂v₂ ； Δv₁/(L₁m₂)=Δv₂/(L₂m₁)", "placeholderCaption": "安培力不等但共用同一电荷量q" }
+            },
+            {
+              "id": "json:phy:phy11:1",
+              "nodeTier": "三级应用公式点",
+              "label": "导体棒绕端点转动切割电动势与有效长度",
+              "formula": "E = ½ B ω L² ； 弯曲导线等效切割长度 L_eff = 首尾连线在垂直于 v 和 B 方向投影",
+              "applicationRule": "半径为 L 的辐条在匀强磁场中绕轴匀速转动，取中点平均线速度 v̄ = ωL/2 代入 BLv̄ 即可；注意多根辐条并联电动势不相加而内阻减小",
+              "pitfall": "圆盘（或轮辐多根导线）转动切割时各部分相当电源并联，总电动势依然只是 ½BωL² 而不是乘以根数",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第二章 2.2 动生电动势", "pages": "P48–P51", "anchor": "旋转切割与法拉第圆盘" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["法拉第圆盘发电机", "金属框转动"], "questionTypes": ["选择题"], "sichuanFocus": "判断旋转圆盘边缘与圆心电势高低（右手定则掌心迎 B，四指指向正极！）", "linkedYears": ["2025四川模拟", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "emind", "slotTag": "旋转切割与并联等效图", "equationGlyph": "E = ½BωL² (并联不叠加)", "placeholderCaption": "右手定则四指指向即电源高电势端" }
+            },
+            {
+              "id": "json:phy:phy11:2",
+              "nodeTier": "三级应用公式点",
+              "label": "通断电自感“闪亮条件”与电流连续性",
+              "formula": "断电闪亮条件：I_L原 > I_灯原 （即 R_L < R_灯 才闪亮一下再熄灭）",
+              "applicationRule": "自感线圈阻碍电流变化：① 通电瞬间线圈相当于断路，电流由零缓增；② 断电瞬间线圈相当于电源，维持原有电流 I_L 从原方向流过并联灯泡",
+              "pitfall": "若断电前流过线圈电流 I_L ≤ 灯泡电流 I_灯，断开后灯泡绝对不会“闪亮”，而是直接逐渐暗淡熄灭（但可能电流方向反转）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第二章 2.5 自感与涡流", "pages": "P62–P66", "anchor": "实验：断电自感闪亮" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["自感电流图像", "四川物理T4"], "questionTypes": ["选择题"], "sichuanFocus": "区分线圈电阻与灯泡电阻大小判断断电后灯泡亮度变化及电流方向", "linkedYears": ["2024全国甲", "2021全国乙"] },
+              "visualPlaceholder": { "diagramKind": "emind", "slotTag": "断电自感电流流向图", "equationGlyph": "闪亮 ⇔ I_L > I_灯 (R_L < R_灯)", "placeholderCaption": "断电瞬间电流方向沿原线圈流向不变" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy12",
+      "lessonNo": "11",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy12:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "交变有效值分段平方平均与高压输电链",
+          "subLabel": "有效值定义 · 输电线损 · 变压器动态",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第三章 交变电流与远距离输电", "pages": "P72–P94", "anchor": "3.1–3.4 有效值与输电线损" },
+          "visualPlaceholder": { "diagramKind": "ac", "slotTag": "非正弦有效值与输电链图", "equationGlyph": "I²RT = ∫i²Rdt ； ΔP=(P/U)²R_线", "placeholderCaption": "教科版选必2 P72–P94 交变与输电" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy12:0",
+              "nodeTier": "三级应用公式点",
+              "label": "非正弦/削波交流电有效值“分段热等效”",
+              "formula": "I_有效² R T = I₁² R t₁ + I₂² R t₂ ； 半波整流正弦波 I_有效 = I_m / 2 （不是 I_m/√2！）",
+              "applicationRule": "遇到方形波、半波（二极管削去负半周）或分段正弦交流电时，必须回退到“一个周期内焦耳热相等”列分段热功率积分方程",
+              "pitfall": "绝对禁止对只有半个周期的正弦波套用 U_m/√2（正弦半波有效值实为 U_m/2）",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第三章 3.2 交变电流描述", "pages": "P76–P79", "anchor": "例题：有效值热效应计算" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["理想二极管半波整流", "四川选择T5"], "questionTypes": ["选择题"], "sichuanFocus": "副线圈串联理想二极管后求原线圈功率及电压表示数", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "ac", "slotTag": "二极管半波削峰有效值图", "equationGlyph": "半波正弦: U_有效 = U_m / 2", "placeholderCaption": "按一个周期T总热量平均" }
+            },
+            {
+              "id": "json:phy:phy12:1",
+              "nodeTier": "三级应用公式点",
+              "label": "远距离输电“四段串联与降压比”方程链",
+              "formula": "P_损 = I_线² R_线 = (P_送 / U₂)² R_线 ； U₂ = I_线 R_线 + U₃ ； n₃/n₄ = U₃/U₄",
+              "applicationRule": "画清三回路：发电-升压(n₁:n₂) → 输电线(I_线, ΔU, ΔP) → 降压(n₃:n₄)-用户；注意用 I_线 作桥梁，若用户负载增多导致 I₄↑ ⇒ I_线↑ ⇒ ΔU↑ ⇒ U₃↓ ⇒ U₄↓！",
+              "pitfall": "算输电线损耗功率 ΔP 只能用 I_线² R_线 或 ΔU² / R_线，绝对禁止把升压端总电压 U₂ 当作 ΔU 代入 U₂²/R_线！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第三章 3.4 电能的输送", "pages": "P88–P92", "anchor": "高压输电五量关系" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T4", "特高压输电", "成都一诊"], "questionTypes": ["选择题"], "sichuanFocus": "输电电压提高 k 倍且输送功率不变时，线上损耗功率降为 1/k²", "linkedYears": ["2024新课标", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "ac", "slotTag": "远距离输电三回路框图", "equationGlyph": "P_损=(P/U₂)²R_线 ∝ 1/U₂²", "placeholderCaption": "严格区分送端U₂与线损压降ΔU" }
+            },
+            {
+              "id": "json:phy:phy12:2",
+              "nodeTier": "三级应用公式点",
+              "label": "原线圈串电阻的变压器“等效负载法”",
+              "formula": "R_等效 = (n₁ / n₂)² · R_副 （副线圈负载折算到原线圈）",
+              "applicationRule": "当原线圈串联了定值电阻 R₀ 或灯泡后接入恒压交流源 U_源 时，先把理想变压器和副线圈 R_副 整体折算成原线圈等效电阻 (n₁/n₂)²R_副 再分压",
+              "pitfall": "原线圈接有串联分压电阻时，原线圈两端电压 U₁ ≠ 电源电压 U_源（而是 U₁ = U_源 − I₁R₀），随着副线圈电阻减小 U₁ 会下降！",
+              "atomKind": "model",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第三章 3.3 变压器动态", "pages": "P84–P87", "anchor": "原线圈含阻动态分析" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理T7", "原线圈串灯泡变压器"], "questionTypes": ["多选题"], "sichuanFocus": "原线圈串联灯泡时调节副线圈滑片引起两端电压电流及亮度动态变化", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "ac", "slotTag": "原线圈串阻等效折算图", "equationGlyph": "R_等效 = (n₁/n₂)² R_副", "placeholderCaption": "副线圈负载变化直接反作用于原线圈分压" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy13",
+      "lessonNo": "12",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy13:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "气体液柱压强与绝热/变质量状态方程",
+          "subLabel": "加速水银柱 · 变质量充抽气 · 油膜法",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第一、二、三章 热学", "pages": "P2–P64", "anchor": "油膜实验、气体状态与热力学" },
+          "visualPlaceholder": { "diagramKind": "thermo", "slotTag": "水银柱压强与变质量图", "equationGlyph": "pV = nRT ； ΔU = W + Q", "placeholderCaption": "教科版选必3 P2–P64 热学高频点" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy13:0",
+              "nodeTier": "三级应用公式点",
+              "label": "加速或倾斜玻璃管内水银柱压强牛二法",
+              "formula": "p_气 S − p₀ S − mg sinθ = m·a_沿管 （向上加速 p_气 = p₀ + ρ(g+a)h）",
+              "applicationRule": "不要死背各种倾斜倒置加减号！直接以水银柱为研究对象沿管方向画受力图列牛顿第二定律（静止 a=0）一秒无错",
+              "pitfall": "玻璃管水平向右加速运动时，封闭气体压强仍需对竖直/水平方向各自投影，水平方向由 p_气S − p₀S = ρSh·a 直接得变化",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第二章 2.2 气体实验定律", "pages": "P32–P38", "anchor": "液柱封闭气体压强计算" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川热学选择/计算", "U型管水银柱"], "questionTypes": ["选择题", "热学计算题"], "sichuanFocus": "U型管两侧液面高度差与温度变化耦合（先假设液柱不动看压强趋势再判移动）", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "thermo", "slotTag": "水银柱牛二受力图", "equationGlyph": "p_气 = p₀ ± ρ(g±a)h", "placeholderCaption": "水银柱单独受力列牛二永远不出错" }
+            },
+            {
+              "id": "json:phy:phy13:1",
+              "nodeTier": "三级应用公式点",
+              "label": "打气/漏气/分装变质量气体“克拉珀龙等效”",
+              "formula": "p₁V₁/T₁ + p₂V₂/T₂ = p_末V_总/T_末 （或等温 p₀(V₀ + nΔV) = pV）",
+              "applicationRule": "遇到打气筒充气或钢瓶分装小瓶时，用“化变质量为同温度下总等效体积”（把要打入或流出的气体和原气体视为同一大整体）",
+              "pitfall": "打气筒每次压入气体在“外界压强 p₀”下体积为 ΔV，并非在容器内高压下的体积！",
+              "atomKind": "model",
+              "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第二章 2.3 理想气体状态方程", "pages": "P39–P42", "anchor": "充气漏气变质量例题" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["气胎打气", "氧气瓶分装", "四川热学大题"], "questionTypes": ["热学计算题"], "sichuanFocus": "打气或放气至压强相等时剩余气体占比与温度变化复合计算", "linkedYears": ["2024全国甲", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "thermo", "slotTag": "变质量气体整体打包图", "equationGlyph": "p₀(V+nΔV)/T₀ = pV/T", "placeholderCaption": "全部气体以同状态打包入pV/T" }
+            },
+            {
+              "id": "json:phy:phy13:2",
+              "nodeTier": "三级应用公式点",
+              "label": "油膜法测分子直径与分子力势能曲线",
+              "formula": "d = V_纯油酸 / S_单分子层 ； r = r₀ 时 F_分子=0 且 E_p 最小（负值最低点）",
+              "applicationRule": "配制溶液算纯油酸体积 V_纯 = (每滴体积 V₀)×(纯油酸体积分数)；数格子规则：超过半格算 1 格，不足半格舍去",
+              "pitfall": "分子力 F=0 的平衡位置 r=r₀ 处，分子势能 E_p 不是 0，而是极小值（负值谷底）；r<r₀ 压缩或 r>r₀ 拉伸均需克服分子力做功使 E_p 增大！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第一章 1.1–1.3 分子动理论", "pages": "P4–P14", "anchor": "实验：油膜法估测分子大小" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["油膜法误差分析", "分子势能曲线"], "questionTypes": ["选择题", "实验题"], "sichuanFocus": "撒痱子粉过多、水未完全散开或酒精挥发对 d 测量结果偏大偏小分析", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "thermo", "slotTag": "分子力与势能谷底对照图", "equationGlyph": "r=r₀ ⇒ F=0 且 E_p最小", "placeholderCaption": "油膜只取纯油酸体积除面积" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy14",
+      "lessonNo": "13",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy14:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "简谐对称周期性与双波图多解干涉",
+          "subLabel": "周期半/四分路程 · 双向波多解 · 干涉加强",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第二、三章 机械振动与机械波", "pages": "P30–P72", "anchor": "2.2–3.5 单摆、波图与干涉" },
+          "visualPlaceholder": { "diagramKind": "wave", "slotTag": "双波图与多解干涉图", "equationGlyph": "Δx = (n+Δt/T)λ ； Δr = nλ", "placeholderCaption": "教科版选必1 P30–P72 振动与波" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy14:0",
+              "nodeTier": "三级应用公式点",
+              "label": "简谐运动路程与对称时刻“特殊时间窗口”",
+              "formula": "任意起点 t=T ⇒ s=4A ； t=T/2 ⇒ s=2A ； t=T/4 只有从平衡或端点出发才等于 A！",
+              "applicationRule": "若质点从平衡位置附近向端点外移，T/4 内路程 < A；若经过平衡位置，平均速度大，T/4 内路程 > A（最大可达 √2 A）",
+              "pitfall": "绝对不能无条件认为 T/4 时间内简谐振动路程一定是 A！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第二章 2.2 简谐运动描述", "pages": "P36–P40", "anchor": "简谐周期与路程讨论" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T4/T5", "振动波图联动"], "questionTypes": ["选择题"], "sichuanFocus": "单摆周期公式 T=2π√(L/g_等效) 在加速电梯、倾斜光滑槽及电场中的等效 g", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "wave", "slotTag": "简谐T/4路程极值图", "equationGlyph": "s(T/2)=2A ； s(T/4)∈[(2-√2)A, √2A]", "placeholderCaption": "半周期必2A，四分一周期看起点" }
+            },
+            {
+              "id": "json:phy:phy14:1",
+              "nodeTier": "三级应用公式点",
+              "label": "波动图像双向传播与 Δt 周期性多解通式",
+              "formula": "向右：Δx = (n + Δx₀/λ)λ ； 向左：Δx = (n + 1 − Δx₀/λ)λ （n=0,1,2…）",
+              "applicationRule": "已知 t₁ 与 t₂ 两时刻波形求波速，先判断 Δt 与 T 关系（有无给出 Δt<T 或波速范围），再分 +x 与 −x 两个传播方向写出 n 通项",
+              "pitfall": "题目仅说“经过 Δt 波形如图所示”而未限定传播方向和 Δt<T 时，波速必须带整数 n 的两组通解！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第三章 3.2 波的图像", "pages": "P55–P59", "anchor": "波图周期性多解问题" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["振动图+波形图联动", "四川多选"], "questionTypes": ["多选题"], "sichuanFocus": "由振动图判出指定时刻质点运动方向，再用“同侧法”锁定波形唯一传播方向", "linkedYears": ["2024全国甲", "2023绵阳二诊"] },
+              "visualPlaceholder": { "diagramKind": "wave", "slotTag": "双向传播通解波形图", "equationGlyph": "v = (nλ + Δx₀) / Δt", "placeholderCaption": "振动图定方向消去传播多解" }
+            },
+            {
+              "id": "json:phy:phy14:2",
+              "nodeTier": "三级应用公式点",
+              "label": "波的干涉加强/减弱点“振幅与位移”区分",
+              "formula": "同相波源：Δr = kλ 加强（A=A₁+A₂）；Δr = (2k+1)λ/2 减弱（A=|A₁−A₂|）",
+              "applicationRule": "① 加强点不是时刻都在波峰，它仍在平衡位置上下振动（振幅最大），任意时刻位移可为 0；② 满足条件的前提是两波源振动步调完全相同（反相则加减条件对调！）",
+              "pitfall": "误以为“振动加强点位移永远比减弱点大”——加强点经过平衡位置时位移为 0！且看清两波源是否反相",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第三章 3.4 波的干涉与衍射", "pages": "P64–P68", "anchor": "波程差与干涉条纹数" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["波干涉加强点数目", "多普勒效应"], "questionTypes": ["选择题"], "sichuanFocus": "两波源连线上加强点个数（|Δr|<d）及反相波源加强减弱条件反转", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "wave", "slotTag": "波程差干涉条纹图", "equationGlyph": "同相: Δr=nλ 强 ； 反相: Δr=nλ 弱", "placeholderCaption": "振幅最大≠位移时刻最大" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy15",
+      "lessonNo": "14",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy15:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "光电图像截距斜率、能级组合与核衰变动量",
+          "subLabel": "Uc-ν图像 · 组合跃迁 · 磁场衰变8字",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第四、五章 原子与核物理", "pages": "P68–P115", "anchor": "光电效应、玻尔能级与核反应" },
+          "visualPlaceholder": { "diagramKind": "atom", "slotTag": "光电遏止图像与衰变图", "equationGlyph": "U_c=(h/e)ν − W₀/e ； E_k∝1/m", "placeholderCaption": "教科版选必3 P68–P115 原子核物理" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy15:0",
+              "nodeTier": "三级应用公式点",
+              "label": "遏止电压 U_c–ν 图像“同斜率平行线”规律",
+              "formula": "eU_c = hν − W₀ ⇒ U_c = (h/e)ν − W₀/e ； 斜率恒为 h/e",
+              "applicationRule": "所有金属的 U_c–ν（或 E_km–ν）图线斜率全部严格平行（h/e 或 h），横轴截距为极限频率 ν₀ = W₀/h，纵轴截距负值为 −W₀/e",
+              "pitfall": "照射光强增大只增加单位时间光电子数（饱和光电流增大），绝不改变遏止电压 U_c 与最大初动能 E_km！",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第四章 4.1 光电效应", "pages": "P70–P75", "anchor": "爱因斯坦光电方程图像" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T1", "光电效应双图", "成都一诊"], "questionTypes": ["单选题"], "sichuanFocus": "根据遏止电压 U_c 与饱和电流 I_m 曲线同时判断光子频率与光强大小", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "atom", "slotTag": "U_c-ν与I-U双图像", "equationGlyph": "斜率=h/e (通用) ； 饱和电流∝光强", "placeholderCaption": "不同金属的U_c-ν图线必定平行" }
+            },
+            {
+              "id": "json:phy:phy15:1",
+              "nodeTier": "三级应用公式点",
+              "label": "能级跃迁“一群 vs 一个”原子发射光谱数",
+              "formula": "一群处于第 n 态：N = C(n,2) = n(n−1)/2 种； 一个氢原子最多发 n−1 种！",
+              "applicationRule": "吸收光子必须精确等于 ΔE（电离除外，只要 E_光 ≥ |E_n| 即可使电子电离且多余能量变为自由电子动能）；实物粒子碰撞只要 E_粒 ≥ ΔE 即可激发",
+              "pitfall": "看清题目是“大量(一群)氢原子”还是“单个(一个)氢原子”，以及“吸收光子”还是“电子碰撞激发”！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第四章 4.3 玻尔氢原子模型", "pages": "P82–P86", "anchor": "氢原子能级跃迁" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["玻尔能级跃迁", "光电联合跃迁", "四川T2"], "questionTypes": ["选择题"], "sichuanFocus": "氢原子跃迁发出的多种光子照射特定金属产生光电效应的组合计数", "linkedYears": ["2024全国甲", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "atom", "slotTag": "一群vs单个跃迁对比图", "equationGlyph": "一群: n(n-1)/2 ； 单个: ≤ n-1", "placeholderCaption": "吸收光子需精等ΔE，电离≥|E_n|" }
+            },
+            {
+              "id": "json:phy:phy15:2",
+              "nodeTier": "三级应用公式点",
+              "label": "磁场中 α/β 核衰变“内切 vs 外切”圆轨迹",
+              "formula": "静止核衰变 p₁=p₂ ⇒ r = mv/(qB) ∝ 1/q ； E_k1 / E_k2 = m₂ / m₁",
+              "applicationRule": "静止核在匀强磁场衰变释放两粒子动量等大反向：① α 衰变（两正电荷）洛伦兹力反向 ⇒ 外切两圆；② β 衰变（新核正、电子负）洛伦兹力同向 ⇒ 内切两圆！小圆为新核(q大)，大圆为 α/β 粒子",
+              "pitfall": "新核电荷数远大于 α 粒子（2e）或电子（1e），根据 r=p/(qB) 小圆永远是反冲新核、大圆永远是 α/β 射线！",
+              "atomKind": "model",
+              "textbookRef": { "book": "教科版 物理 选择性必修第三册", "section": "第五章 5.2–5.4 衰变与核能", "pages": "P98–P110", "anchor": "云室径迹与核能动量分配" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["核反应方程配平", "结合能/比结合能", "衰变8字轨"], "questionTypes": ["选择题"], "sichuanFocus": "由内切/外切判 α 还是 β 衰变，并结合 1u=931.5MeV 算核反应释放能量按质量反比分配", "linkedYears": ["2025四川", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "atom", "slotTag": "衰变内切外切双圆图", "equationGlyph": "外切=α ； 内切=β (小圆新核)", "placeholderCaption": "r∝1/q 决定大小圆，电性同异决定内外切" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy16",
+      "lessonNo": "15",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy16:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "几何光路全反射与双缝干涉/薄膜偏振",
+          "subLabel": "全反射临界 · 双缝间距 · 薄膜等厚",
+          "branchKind": "formula",
+          "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第四章 光及其应用", "pages": "P78–P110", "anchor": "4.1–4.6 折射、干涉与衍射" },
+          "visualPlaceholder": { "diagramKind": "optics", "slotTag": "全反射与双缝条纹图", "equationGlyph": "sinC=1/n ； Δx=(L/d)λ", "placeholderCaption": "教科版选必1 P78–P110 光学" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy16:0",
+              "nodeTier": "三级应用公式点",
+              "label": "三棱镜/半圆柱光学多界面的全反射追踪",
+              "formula": "n = sinθ₁ / sinθ₂ = c / v = λ₀ / λ_介 ； sinC = 1 / n",
+              "applicationRule": "光从光密到光疏才可能发生全反射；在玻璃砖或光纤问题中，画法线标出每次入射角，先计算 C = arcsin(1/n) 逐面比对是否 ≥ C",
+              "pitfall": "平行玻璃砖两面平行，故入射角=最终出射角，不管入射角多大，在第二面“绝对不可能”发生全反射（只产生侧移）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第四章 4.2 全反射与光导纤维", "pages": "P84–P88", "anchor": "全反射光路计算" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理光学大题", "成都一诊T14", "绵阳计算"], "questionTypes": ["计算题", "选择题"], "sichuanFocus": "半圆柱/三棱镜光线传播时间 t = s/(c/n) 与全反射临界半径计算", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "optics", "slotTag": "玻璃砖vs三棱镜全反射", "equationGlyph": "平行砖不发生全反射；t=ns/c", "placeholderCaption": "在介质中光速降为c/n、波长缩短" }
+            },
+            {
+              "id": "json:phy:phy16:1",
+              "nodeTier": "三级应用公式点",
+              "label": "双缝干涉条纹间距与测波长读数规则",
+              "formula": "Δx = (L / d)·λ （L缝屏距，d双缝距）； 分划板测 n 条亮纹间距 Δx = (a_n − a₁)/(n−1)",
+              "applicationRule": "① 记清测量头读出第 1 条与第 n 条亮纹中心间距要除以 (n−1)；② 空气中换水后波长变短 λ_水 = λ/n ⇒ 条纹变密！",
+              "pitfall": "最易错把数出的亮纹条数 n 直接作分母（应为 n−1 个间隔），以及混淆单缝到双缝距离与双缝到屏距离 L",
+              "atomKind": "lab",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第四章 4.3–4.4 实验：双缝干涉测波长", "pages": "P92–P97", "anchor": "实验原理与测量头读数" },
+              "highFreqExams": { "frequencyTier": "常考易错", "examTags": ["双缝干涉实验", "红紫光条纹对比"], "questionTypes": ["选择题", "实验题"], "sichuanFocus": "红光波长长⇒单色条纹最宽、折射率最小、全反射临界角最大、光速最大", "linkedYears": ["2024全国甲", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "optics", "slotTag": "双缝干涉条纹间隔图", "equationGlyph": "Δx=(a_n−a₁)/(n−1) = Lλ/d", "placeholderCaption": "红光条纹最宽、水下条纹变窄" }
+            },
+            {
+              "id": "json:phy:phy16:2",
+              "nodeTier": "三级应用公式点",
+              "label": "薄膜干涉检查平面度与增透膜厚度",
+              "formula": "等厚干涉条纹由前后表面两反射光程差 2d_膜 = kλ_介 决定； 最小增透膜厚度 d_min = λ_膜 / 4",
+              "applicationRule": "劈尖薄膜干涉条纹沿平行于棱边方向分布（厚度相同处同亮或同暗）；若条纹向棱边弯折，说明该处下凹（为达到同样厚度需向厚处偏移）",
+              "pitfall": "记住增透膜光程差算介质中波长 λ_膜 = λ₀/n，最小厚度是 ¼ λ_膜（往返刚好半波长消去反射）",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 选择性必修第一册", "section": "第四章 4.4 薄膜干涉", "pages": "P96–P98", "anchor": "劈尖检验平整度" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["薄膜干涉凸凹判断", "牛顿环"], "questionTypes": ["选择题"], "sichuanFocus": "劈尖条纹弯曲方向判凹凸（左偏凹、右偏凸，靠近劈尖方向即凹陷）", "linkedYears": ["2023全国甲", "2021全国甲"] },
+              "visualPlaceholder": { "diagramKind": "optics", "slotTag": "劈尖等厚条纹凹凸判图", "equationGlyph": "向劈尖弯=凹 ； 增透d=λ₀/(4n)", "placeholderCaption": "同一条纹对应空气膜厚度相等" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy17",
+      "lessonNo": "16",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy17:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "四川实验系统误差修正与图像截距推演",
+          "subLabel": "测E,r补偿 · 伏安等效表 · 纸带验证",
+          "branchKind": "lab",
+          "textbookRef": { "book": "教科版 物理 跨册实验探究", "section": "必考力学与电学实验汇编", "pages": "跨册实验专题", "anchor": "系统误差与等效法" },
+          "visualPlaceholder": { "diagramKind": "lab_phy", "slotTag": "电学实验系统误差图", "equationGlyph": "E_测<E_真(外接) ； r_测=r+R_A(内接)", "placeholderCaption": "教科版跨册 必考实验误差精确修正" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy17:0",
+              "nodeTier": "三级应用公式点",
+              "label": "测电源 E, r 两种接法系统误差“等效电源”秒判",
+              "formula": "电压表分流(电流表外接): E_测<E_真, r_测<r_真 ； 电流表分压(电流表内接): E_测=E_真, r_测=r_真+R_A",
+              "applicationRule": "把电流表看作电源内阻一部分（内接）：电动势绝对准确，仅 r 偏大 R_A；把电压表并联在电源两端看作等效电源（外接）：E_测 = E·R_V/(r+R_V) 偏小，r_测 = r//R_V 偏小",
+              "pitfall": "测水果电池或内阻极大电源时，一定要用电流表内接电源法（消除电压表分流）或已知 R_A 减掉修正！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 实验：测电源电动势和内阻", "pages": "P62–P65", "anchor": "系统误差图像分析" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T12电学实验", "成都一诊实验"], "questionTypes": ["实验题"], "sichuanFocus": "利用辅助电源/双表法或 1/U–1/R 线性截距斜率彻底消除电表内阻系统误差", "linkedYears": ["2025四川", "2024新课标"] },
+              "visualPlaceholder": { "diagramKind": "lab_phy", "slotTag": "测E,r双接法U-I图", "equationGlyph": "外接双偏小 · 内接E准r偏大", "placeholderCaption": "等效电源思想一图秒判U-I偏移" }
+            },
+            {
+              "id": "json:phy:phy17:1",
+              "nodeTier": "三级应用公式点",
+              "label": "安阻法（1/I–R）与伏阻法（1/U–1/R）线性化",
+              "formula": "安阻法: 1/I = (1/E)·R + (r+R_0)/E ； 伏阻法: 1/U = (r/E)·(1/R) + 1/E",
+              "applicationRule": "缺电压表用安阻法（1/I 作纵轴，R 作横轴）；缺电流表用伏阻法（1/U 作纵轴，1/R 作横轴），再用斜率 k 和截距 b 反解 E, r",
+              "pitfall": "伏阻法纵轴是 1/U 横轴是 1/R，切勿误写反了；读截距 1/E 直接取倒数得电动势 E",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 实验拓展：电阻箱法测 E,r", "pages": "P65", "anchor": "无表缺表替代方案" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["四川物理电学创新实验", "绵阳一诊T12"], "questionTypes": ["实验设计题"], "sichuanFocus": "给出保护电阻 R₀ 后写出截距、斜率包含 R₀ 的精确代数表达式", "linkedYears": ["2024全国甲", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "lab_phy", "slotTag": "安阻法与伏阻法斜截图", "equationGlyph": "1/I=R/E+r/E ； 1/U=(r/E)(1/R)+1/E", "placeholderCaption": "斜率截距比值消去未知量" }
+            },
+            {
+              "id": "json:phy:phy17:2",
+              "nodeTier": "三级应用公式点",
+              "label": "游标卡尺与螺旋测微器零误差及读数铁律",
+              "formula": "20分度精度 0.05mm（末位 0/5，不估读）；50分度精度 0.02mm；螺旋测微器 0.01mm（必须估读到千分位 0.001mm）",
+              "applicationRule": "游标卡尺 = 主尺整毫米（游标零刻线左侧最近整 mm） + 对齐格数 × 精度，注意 10/20/50 分度全部不估读！螺旋测微器看半毫米刻线是否露出",
+              "pitfall": "最易在螺旋测微器漏看“0.5mm 半毫米刻线”，以及把 20 分度游标卡尺多估读一位！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "教科版 物理 必修第一/三册", "section": "力学与电学长度测量", "pages": "跨册附录", "anchor": "基本仪器读数规范" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["四川物理T11", "基本仪器读数"], "questionTypes": ["实验填空题"], "sichuanFocus": "测量金属丝直径时螺旋测微器三位数小数位（如 0.680 mm）有效数字判分", "linkedYears": ["2025四川", "2024全国甲"] },
+              "visualPlaceholder": { "diagramKind": "lab_phy", "slotTag": "卡尺不估读vs螺旋必估读", "equationGlyph": "卡尺:0.05/0.02mm · 螺旋:0.001mm", "placeholderCaption": "螺旋半毫米露线检查口诀" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy18",
+      "lessonNo": "17",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy18:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "半偏法测表头内阻与多用电表欧姆档",
+          "subLabel": "半偏法误差 · 欧姆中值 · 敏感电阻",
+          "branchKind": "lab",
+          "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第五章 传感器 / 跨册电表改装", "pages": "P102–P122", "anchor": "5.1–5.3 与多用电表" },
+          "visualPlaceholder": { "diagramKind": "sensor", "slotTag": "半偏法与欧姆中值图", "equationGlyph": "R_g测 < R_g真 ； R_中 = R_内", "placeholderCaption": "教科版选必2 P102–P122 电表与传感器" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy18:0",
+              "nodeTier": "三级应用公式点",
+              "label": "半偏法测电流表内阻“串联 R₁ 远大于 R_g”误差",
+              "formula": "闭合 S₂ 并联 R₂ 调至半偏 ⇒ R_g测 = R₂ < R_g真 （要求 R₁ ≫ R_g 且 E 尽量大）",
+              "applicationRule": "闭合 S₂ 后总电阻略减小 ⇒ 干路总电流比满偏 I_g 略大 ⇒ 流过 R₂ 电流 > ½I_g ⇒ R₂ < R_g 真，故测量值偏小！",
+              "pitfall": "若改用串联半偏法测电压表内阻（V 与 R₂ 串联，调至半偏），则支路总压略增 ⇒ R_V测 > R_V真（偏大）！",
+              "atomKind": "trap",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 2.6 半偏法与电表改装", "pages": "P66–P68", "anchor": "电表改装与内阻测量" },
+              "highFreqExams": { "frequencyTier": "高频压轴", "examTags": ["电表改装", "四川实验T12", "成都二诊"], "questionTypes": ["实验题"], "sichuanFocus": "改装大量程电流表（并联小电阻 R=I_gR_g/(I−I_g)）及电压表（串联大电阻）倍率校验", "linkedYears": ["2024新课标", "2023全国甲"] },
+              "visualPlaceholder": { "diagramKind": "sensor", "slotTag": "并联半偏偏小vs串联偏大图", "equationGlyph": "测R_g: 并联半偏(偏小) · 测R_V: 串联半偏(偏大)", "placeholderCaption": "干路电流微增导致R₂分流偏多" }
+            },
+            {
+              "id": "json:phy:phy18:1",
+              "nodeTier": "三级应用公式点",
+              "label": "多用电表欧姆档中值电阻与二极管极性判",
+              "formula": "I_g = E / R_内 ； 半偏对应外阻 R_x = R_内 = R_中值 ； 红正黑负但内电池正极连黑表笔！",
+              "applicationRule": "指针偏转太小（左偏电阻过大）→ 换更大倍率档再重新欧姆调零；测二极管正向电阻时，因电流从黑表笔流出，阻值小时黑表笔接二极管正极！",
+              "pitfall": "欧姆表“左大右小”不均匀刻度（偏角越小阻值越大）；测电池老化（E 变小、r 变大）调零后内阻减小 ⇒ 同阻值偏角变小 ⇒ 欧姆表读数偏大！",
+              "atomKind": "lab",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第二章 2.7 多用电表", "pages": "P69–P74", "anchor": "欧姆表原理与二极管检测" },
+              "highFreqExams": { "frequencyTier": "必考核心", "examTags": ["多用电表实操", "黑箱探测", "四川实验"], "questionTypes": ["实验题"], "sichuanFocus": "红进黑出普适口诀及电池电动势下降后欧姆测阻偏大推导", "linkedYears": ["2025四川", "2022全国甲"] },
+              "visualPlaceholder": { "diagramKind": "sensor", "slotTag": "欧姆表红进黑出与电池极图", "equationGlyph": "黑表笔接内部正极 · 读数偏角∈[1/3,2/3]", "placeholderCaption": "换挡必须重新短接欧姆调零" }
+            },
+            {
+              "id": "json:phy:phy18:2",
+              "nodeTier": "三级应用公式点",
+              "label": "NTC 热敏电阻与光敏电阻控制电路阈值分析",
+              "formula": "NTC 升温 R↓ · 光敏照度↑ R↓ ； 结合“串反并同”秒判继电器吸合动作",
+              "applicationRule": "温度/光照升高→敏感电阻阻值下降→利用“串反并同”（与敏感电阻串联的支路电压电流功率变大，并联的变小）或干路电流直接确定报警触发方向",
+              "pitfall": "PTC（正温度系数）热敏电阻与常见 NTC（负温度系数）变化趋势完全相反，审题先看清楚 R–T 曲线斜率！",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第五章 5.1–5.3 传感器应用", "pages": "P103–P114", "anchor": "热敏光敏控制电路" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["智能温控电路", "光控路灯", "四川实验创新"], "questionTypes": ["实验题", "选择题"], "sichuanFocus": "用敏感电阻替代 R_x 构成报警器，计算启动报警时的阈值温度或阻值", "linkedYears": ["2024新课标", "2023绵阳一诊"] },
+              "visualPlaceholder": { "diagramKind": "sensor", "slotTag": "NTC/光敏串联分压触发图", "equationGlyph": "U_定 = E·R_0/(R_0+R_敏+r)", "placeholderCaption": "调节可变电阻R_0改变触发报警阈值" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lessonId": "phy19",
+      "lessonNo": "18",
+      "secondaryAtoms": [
+        {
+          "id": "json:phy:phy19:sec0",
+          "nodeTier": "二级原子知识点",
+          "label": "相对论时空效应、LC电磁振荡与能源转化",
+          "subLabel": "尺缩钟慢 · LC周期 · 电磁波谱",
+          "branchKind": "concept",
+          "textbookRef": { "book": "教科版 物理 必修2/3 & 选必2", "section": "相对论 · 电磁振荡 · 能源", "pages": "选必2 P95–P101 / 必修3 P80–P105", "anchor": "低频保底考点" },
+          "visualPlaceholder": { "diagramKind": "relativity", "slotTag": "LC振荡与电磁波谱图", "equationGlyph": "T=2π√(LC) ； c=λf", "placeholderCaption": "教科版 相对论/LC振荡/电磁波谱" },
+          "tertiaryFormulas": [
+            {
+              "id": "json:phy:phy19:0",
+              "nodeTier": "三级应用公式点",
+              "label": "LC 电磁振荡“电场能 vs 磁场能”四分之一周期律",
+              "formula": "T = 2π√(LC) ； q 最大时 i=0（电场能最大），i 最大时 q=0（磁场能最大）",
+              "applicationRule": "电容器放电过程（q↓, i↑, 电场能→磁场能）；充电过程（q↑, i↓, 磁场能→电场能）。注意电磁波频率等于振荡频率，能量往返周期是 T/2！",
+              "pitfall": "改变电容器板间距或插入电介质改变 C 时，先算 C=εS/(4πkd) 再代入 T=2π√(LC) 看振荡周期及辐射电磁波波长 λ=cT 变化",
+              "atomKind": "formula",
+              "textbookRef": { "book": "教科版 物理 选择性必修第二册", "section": "第四章 4.1–4.3 电磁振荡与电磁波", "pages": "P95–P101", "anchor": "LC振荡电路能量转换" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["LC振荡图像", "无线电波调谐"], "questionTypes": ["选择题"], "sichuanFocus": "根据极板电荷量 q-t 或电流 i-t 曲线判断某时刻正在充电还是放电及自感电动势方向", "linkedYears": ["2024新课标", "2022全国乙"] },
+              "visualPlaceholder": { "diagramKind": "relativity", "slotTag": "LC充放电能量相位图", "equationGlyph": "q_max ↔ E_电max ； i_max ↔ E_磁max", "placeholderCaption": "电流最大瞬间电感自感电动势为0" }
+            },
+            {
+              "id": "json:phy:phy19:1",
+              "nodeTier": "三级应用公式点",
+              "label": "狭义相对论“动钟变慢、动尺沿运动缩短”",
+              "formula": "l = l₀ √(1−v²/c²) ； Δt = Δτ / √(1−v²/c²) ； 所有惯性系光速 c 恒定",
+              "applicationRule": "长度收缩只发生在平行于相对运动速度的方向，垂直方向高度/宽度完全不变；“同时”具有相对性",
+              "pitfall": "飞船上宇航员看自己飞船里的时钟和尺子都是正常的（固有时/固有长度），只有地面观测高速飞船时才测得动尺变短、动钟变慢",
+              "atomKind": "concept",
+              "textbookRef": { "book": "教科版 物理 必修第二册", "section": "第五章 5.2–5.3 狭义相对论初步", "pages": "P102–P108", "anchor": "同时相对性与时空观" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["相对论基本概念", "物理史与前沿"], "questionTypes": ["选择题"], "sichuanFocus": "宇宙射线 μ 子到达地面寿命延长的相对论解释与激光测距光速不变原理", "linkedYears": ["2023全国甲", "2021四川模拟"] },
+              "visualPlaceholder": { "diagramKind": "relativity", "slotTag": "尺缩钟慢相对论图", "equationGlyph": "v⊥方向长度不变 · c恒定", "placeholderCaption": "只缩沿速度方向长度" }
+            },
+            {
+              "id": "json:phy:phy19:2",
+              "nodeTier": "三级应用公式点",
+              "label": "电磁波谱波长/频率排序与各自产生机理",
+              "formula": "λ递减、ν递增：无线电波 > 红外线 > 可见光 > 紫外线 > X射线 > γ射线",
+              "applicationRule": "产生机理区分：无线电波(LC振荡电路) · 红外/可见/紫外(原子的外层电子跃迁) · X射线(内层电子跃迁/高速电子撞靶) · γ射线(原子核内部能级跃迁)",
+              "pitfall": "X 射线是原子内层电子受激产生，γ 射线才来自原子核！波长越长越易衍射，频率越高粒子性/穿透力越强",
+              "atomKind": "criterion",
+              "textbookRef": { "book": "教科版 物理 必修第三册", "section": "第三章 3.4 电磁波谱", "pages": "P86–P91", "anchor": "电磁波谱应用对比表" },
+              "highFreqExams": { "frequencyTier": "选填稳分", "examTags": ["四川物理科技常识", "医疗CT/杀菌应用"], "questionTypes": ["选择题"], "sichuanFocus": "红外线热效应(遥感)、紫外线荧光杀菌、X射线透视、γ射线探伤及核磁共振", "linkedYears": ["2025四川", "2023全国乙"] },
+              "visualPlaceholder": { "diagramKind": "relativity", "slotTag": "电磁波谱机理排序图", "equationGlyph": "无线→红→可→紫→X(内层)→γ(核)", "placeholderCaption": "波长越大越易衍射、频率越高穿透越强" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
