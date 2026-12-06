@@ -525,10 +525,29 @@ export function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+export const DEFAULT_ENGINE_CONFIG = {
+  roiEmaAlpha: 0.3,
+  roiMCap: 0.84,
+  twinColdStartN: 50,
+  twinLuckyGuessRatio: 0.3,
+  immunityCleanStreakTarget: 3,
+  strategyStopLossMult: 1.5,
+  fsrsTargetRetention: 0.9,
+  preExamTwoWeekMode: 'auto' as const,
+};
+
+export const DEFAULT_PRIVACY_CONFIG = {
+  teacherCanViewErrors: true,
+  teacherCanViewScoreBand: true,
+  teacherCanAssign: true,
+  parentMode: 'trend_only' as const,
+  peerShowRank: false,
+};
+
 export function createDefaultState(): WorkbenchState {
   const initialTpl = generateSichuanExamTemplates({ mode: 'fill_gaps' });
   return {
-    v: 5,
+    v: 6,
     base: { chinese: 100, math: 100, english: 100, phy: 50, chem: 45, bio: 45 },
     stageTarget: { ...STAGE_TARGET_600 },
     target: { ...TOTAL_TARGET_750 },
@@ -552,6 +571,15 @@ export function createDefaultState(): WorkbenchState {
       totalInjected: initialTpl.generatedCount,
       coveredYears: initialTpl.coveredYears,
     },
+    engineConfig: { ...DEFAULT_ENGINE_CONFIG },
+    rubricLossLogs: [],
+    resolvedTwinAlerts: [],
+    pinnedRoiIds: [],
+    trendFeedback: {},
+    savedMaterialSnippets: [],
+    coachCheckIns: {},
+    assignedTasks: [],
+    privacyConfig: { ...DEFAULT_PRIVACY_CONFIG },
     settings: { pomoMin: 25 },
   };
 }

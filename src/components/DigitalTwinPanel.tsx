@@ -35,6 +35,7 @@ interface DigitalTwinPanelProps {
   onSetPointMastery?: (chapId: string, ptIdx: number, val: 0 | 1 | 2) => void;
   onOpenLesson?: (lessonId: string) => void;
   onOpenPractice?: (lessonId: string) => void;
+  onResolveAlert?: (alertId: string) => void;
 }
 
 type QuadFilter = 'all' | CognitiveMasteryClass;
@@ -74,6 +75,7 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
   onSetPointMastery,
   onOpenLesson,
   onOpenPractice,
+  onResolveAlert,
 }) => {
   const snapshot = useMemo(() => computeDigitalTwinSnapshot(state), [state]);
   const [quadFilter, setQuadFilter] = useState<QuadFilter>('all');
@@ -81,6 +83,7 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
   const [verdictFilter, setVerdictFilter] = useState<VerdictFilter>('all');
   const [showVolatilityBand, setShowVolatilityBand] = useState(true);
   const [selectedDayIdx, setSelectedDayIdx] = useState<number>(7);
+  const [showObservedCandidates, setShowObservedCandidates] = useState(false);
 
   const filteredVulnerabilities = useMemo(() => {
     return snapshot.vulnerabilities.filter((v) => {
@@ -254,7 +257,9 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
             <span className="text-xs font-medium text-rose-900">分考场易失守敞口</span>
           </div>
           <p className="text-[11px] text-rose-800/90 leading-relaxed font-mono-num">
-            假会警报 {filteredVulnerabilities.length} 项 · 假会 {snapshot.classCounts.pseudo_mastery} · 蒙对 {snapshot.classCounts.lucky_guess}
+            {snapshot.isColdStartObservedOnly
+              ? `前 ${snapshot.coldStartThreshold} 题仅观察 (${snapshot.totalAssessedCount}/${snapshot.coldStartThreshold})`
+              : `警报 ${filteredVulnerabilities.length} 项 · 漏洞关闭率 ${snapshot.closureRatePct}%`}
           </p>
         </div>
 
@@ -463,10 +468,48 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
               按 5 项硬判据揪出伪掌握：原题对变式错 · 30秒口述不清 · 间隔提取失败 · 换情境就崩 · 用时极短+变式失守蒙对
             </p>
           </div>
-          <span className="font-mono-num text-xs font-bold text-rose-700">
-            总潜在失分风险 {filteredVulnerabilities.reduce((a, b) => a + b.scoreAtRisk, 0).toFixed(1)} 分
-          </span>
+          <div className="flex flex-wrap items-center gap-3 font-mono-num text-xs">
+            <span className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800">
+              漏洞关闭率 {snapshot.closureRatePct}%（已消警 {snapshot.resolvedAlertsCount} 项）
+            </span>
+            <span className="font-bold text-rose-700">
+              总潜在失分风险 {filteredVulnerabilities.reduce((a, b) => a + b.scoreAtRisk, 0).toFixed(1)} 分
+            </span>
+          </div>
         </div>
+
+        {snapshot.isColdStartObservedOnly && (
+          <div className="rounded-lg border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-950 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">
+                冷启动期「待观察」策略生效中（当前累计已评估 {snapshot.totalAssessedCount}/{snapshot.coldStartThreshold} 题 · 前 {snapshot.coldStartThreshold} 题只静默观察，不拉红色假会警报）
+              </span>
+              {snapshot.observedVulnerabilities.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowObservedCandidates((v) => !v)}
+                  className="rounded border border-blue-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-800 hover:bg-blue-50 cursor-pointer whitespace-nowrap"
+                >
+                  {showObservedCandidates
+                    ? '隐藏待观察候选'
+                    : `静默观察候选 (${snapshot.observedVulnerabilities.length})`}
+                </button>
+              )}
+            </div>
+            {showObservedCandidates && snapshot.observedVulnerabilities.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+                {snapshot.observedVulnerabilities.slice(0, 6).map((ov) => (
+                  <div
+                    key={ov.id}
+                    className="rounded border border-blue-200 bg-white px-3 py-2 text-[11px] text-slate-700"
+                  >
+                    <span className="font-bold text-slate-900">{ov.subjName}·{ov.chapName}</span> · {ov.kindLabel}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Criterion filter tabs */}
         <div className="flex flex-wrap gap-1.5 text-xs">
@@ -504,10 +547,12 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
         {filteredVulnerabilities.length === 0 ? (
           <div className="rounded-lg border border-dashed border-rose-200 bg-white/80 p-5 text-xs text-slate-600 space-y-1.5">
             <div className="font-bold text-rose-900">
-              当前筛选下暂无「假会 / 蒙对 / 迁移失败」警报
+              {snapshot.isColdStartObservedOnly
+                ? `冷启动安全观察中（已记录 ${snapshot.totalAssessedCount}/${snapshot.coldStartThreshold} 题），暂不发出红色误报`
+                : '当前筛选下暂无「假会 / 蒙对 / 迁移失败」警报'}
             </div>
             <p className="leading-relaxed">
-              系统交叉监测随堂自测、30 秒合书口述、跨天 FSRS/错题回炉与新情境题表现：一旦触发「用时极短蒙对」「原题对变式错」「30s口述卡壳」「间隔后忘回」或「换情境崩溃」，这里会立即拉响红色警报。
+              系统交叉监测随堂自测、30 秒合书口述、跨天 FSRS/错题回炉与新情境题表现：达到校准阈值后，一旦触发「用时极短蒙对」「原题对变式错」「30s口述卡壳」「间隔后忘回」或「换情境崩溃」，这里会立即拉响红色警报。
             </p>
           </div>
         ) : (
@@ -669,6 +714,16 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
                         >
                           <Crosshair className="h-3.5 w-3.5" />
                           <span>重刷变式/迁移题</span>
+                        </button>
+                      )}
+                      {onResolveAlert && (
+                        <button
+                          type="button"
+                          onClick={() => onResolveAlert(v.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer whitespace-nowrap"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>变式已通过 · 消警</span>
                         </button>
                       )}
                     </div>

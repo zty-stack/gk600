@@ -379,35 +379,43 @@ export interface PrincipleCoverageStat {
   compressionRatioText: string;
 }
 
+const FP_CHAP_MAP = new Map(ALL_CHAPTERS.map((c) => [c.id, c]));
+const FP_LINK_SETS = FIRST_PRINCIPLES.map((fp) => {
+  const chapIds = new Set<string>();
+  const geneIds = new Set<string>();
+  const lessonIds = new Set<string>();
+  fp.subjectNodes.forEach((n) => {
+    n.linkedChapIds.forEach((cid) => chapIds.add(cid));
+    n.linkedGeneIds.forEach((gid) => geneIds.add(gid));
+    n.linkedLessonIds.forEach((lid) => lessonIds.add(lid));
+  });
+  return { fp, chapIds, geneIds, lessonIds };
+});
+const FIRST_PRINCIPLE_STATS_CACHE = new WeakMap<WorkbenchState, PrincipleCoverageStat[]>();
+
 export function computeFirstPrincipleNetworkStats(
   state: WorkbenchState
 ): PrincipleCoverageStat[] {
+  const cached = FIRST_PRINCIPLE_STATS_CACHE.get(state);
+  if (cached) return cached;
+
   const mergedReal = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
   const allRealItems = Object.values(mergedReal).flatMap((p) => p.items);
-  const chapMap = new Map(ALL_CHAPTERS.map((c) => [c.id, c]));
 
-  return FIRST_PRINCIPLES.map((fp) => {
-    const chapIds = new Set<string>();
-    const geneIds = new Set<string>();
-    const lessonIds = new Set<string>();
-
-    fp.subjectNodes.forEach((n) => {
-      n.linkedChapIds.forEach((cid) => chapIds.add(cid));
-      n.linkedGeneIds.forEach((gid) => geneIds.add(gid));
-      n.linkedLessonIds.forEach((lid) => lessonIds.add(lid));
-    });
-
-    const realExamHits = allRealItems.filter(
-      (it) =>
-        (it.chapId && chapIds.has(it.chapId)) ||
-        (it.lesson && lessonIds.has(it.lesson))
-    ).length;
+  const result = FP_LINK_SETS.map(({ fp, chapIds, geneIds, lessonIds }) => {
+    let realExamHits = 0;
+    for (let i = 0; i < allRealItems.length; i++) {
+      const it = allRealItems[i];
+      if ((it.chapId && chapIds.has(it.chapId)) || (it.lesson && lessonIds.has(it.lesson))) {
+        realExamHits += 1;
+      }
+    }
 
     // Estimate student mastery across all covered chapters & lessons
     let totalPts = 0;
     let earnedPts = 0;
     chapIds.forEach((cid) => {
-      const ch = chapMap.get(cid);
+      const ch = FP_CHAP_MAP.get(cid);
       if (!ch) return;
       ch.pts.forEach((_, pi) => {
         totalPts += 2;
@@ -425,6 +433,9 @@ export function computeFirstPrincipleNetworkStats(
       compressionRatioText: `1 套公理 → 覆盖 ${chapIds.size} 章考纲 / ${geneIds.size} 母题基因 / ${realExamHits} 道历年真题`,
     };
   });
+
+  FIRST_PRINCIPLE_STATS_CACHE.set(state, result);
+  return result;
 }
 
 export function getCrossLinksForPrinciple(fp: FirstPrincipleModel) {

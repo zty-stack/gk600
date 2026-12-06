@@ -660,6 +660,18 @@ function buildOpenTemplateItem(
 /**
  * 审计当前题库（或合并注入状态后的题库）在 2011-2026 年各科各题型上的数量矩阵
  */
+const AUDIT_MATRIX_CACHE = new WeakMap<
+  Record<string, RealExamPaper>,
+  {
+    matrix: CoverageRow[];
+    coveredLessonCount: number;
+    totalLessons: number;
+    coveredChapterCount: number;
+    totalChapters: number;
+    missingSlots: { year: string; subj: SubjectKey; type: 'single' | 'multi' | 'open' }[];
+  }
+>();
+
 export function auditExamCoverageMatrix(
   papers: Record<string, RealExamPaper>
 ): {
@@ -670,6 +682,8 @@ export function auditExamCoverageMatrix(
   totalChapters: number;
   missingSlots: { year: string; subj: SubjectKey; type: 'single' | 'multi' | 'open' }[];
 } {
+  const cached = AUDIT_MATRIX_CACHE.get(papers);
+  if (cached) return cached;
   const chapMap = getAllChaptersMap();
   const lessonHits = new Set<string>();
   const chapHits = new Set<string>();
@@ -708,7 +722,7 @@ export function auditExamCoverageMatrix(
     };
   });
 
-  return {
+  const res = {
     matrix,
     coveredLessonCount: lessonHits.size,
     totalLessons: LESSONS_LIST.length,
@@ -716,6 +730,8 @@ export function auditExamCoverageMatrix(
     totalChapters: Object.keys(chapMap).length,
     missingSlots,
   };
+  AUDIT_MATRIX_CACHE.set(papers, res);
+  return res;
 }
 
 /**
@@ -874,10 +890,25 @@ function subjLessonsForGapCheck(
 /**
  * 将基础真题库与注入到应用状态 state.injectedExams 中的数据模板无缝合并
  */
+const MERGE_REAL_CACHE = new WeakMap<
+  Record<string, RealExamPaper>,
+  WeakMap<Record<string, RealExamPaper>, Record<string, RealExamPaper>>
+>();
+const NO_INJECTED_SENTINEL: Record<string, RealExamPaper> = {};
+
 export function mergeRealExamsWithInjected(
   baseMap: Record<string, RealExamPaper>,
   injected?: Record<string, RealExamPaper>
 ): Record<string, RealExamPaper> {
+  const injKey = injected || NO_INJECTED_SENTINEL;
+  let inner = MERGE_REAL_CACHE.get(baseMap);
+  if (!inner) {
+    inner = new WeakMap();
+    MERGE_REAL_CACHE.set(baseMap, inner);
+  }
+  const hit = inner.get(injKey);
+  if (hit) return hit;
+
   const out: Record<string, RealExamPaper> = {};
   Object.entries(baseMap).forEach(([yr, paper]) => {
     out[yr] = {
@@ -887,7 +918,10 @@ export function mergeRealExamsWithInjected(
     };
   });
 
-  if (!injected) return out;
+  if (!injected) {
+    inner.set(injKey, out);
+    return out;
+  }
 
   Object.entries(injected).forEach(([yr, tplPaper]) => {
     if (!tplPaper || !Array.isArray(tplPaper.items)) return;
@@ -905,5 +939,6 @@ export function mergeRealExamsWithInjected(
     }
   });
 
+  inner.set(injKey, out);
   return out;
 }

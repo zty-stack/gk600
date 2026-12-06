@@ -1,6 +1,8 @@
 import {
   DailyTaskItem,
+  SPRINT_END,
   clamp,
+  diffDays,
   getSprintDayMeta,
   todayIso,
 } from '../data/curriculum';
@@ -25,6 +27,52 @@ export interface EnergyAdaptedTaskItem extends DailyTaskItem {
   energyAdvice: string;
   isDeferred?: boolean;
   flowProtected?: boolean;
+}
+
+export function computeBehaviorFatigueInference(state: WorkbenchState): {
+  behaviorFatigueScore: number;
+  behaviorSignals: string[];
+} {
+  const recent = (state.telemetryStream || []).slice(-12);
+  if (recent.length === 0) {
+    return { behaviorFatigueScore: 0, behaviorSignals: ['暂无近期作答遥测，按基础节律护航'] };
+  }
+
+  const avgTime = recent.reduce((a, b) => a + (b.timeSec || 0), 0) / recent.length;
+  const avgPauses = recent.reduce((a, b) => a + (b.pauseCount || 0), 0) / recent.length;
+  const avgSwitches = recent.reduce((a, b) => a + (b.answerSwitches || 0), 0) / recent.length;
+  const recentAcc = recent.filter((r) => r.ok).length / recent.length;
+
+  let score = 0;
+  const signals: string[] = [];
+
+  if (avgTime >= 52) {
+    score += Math.min(32, Math.round((avgTime - 40) * 0.9));
+    signals.push(`近 ${recent.length} 题均耗时走高 (${Math.round(avgTime)}s/题)`);
+  }
+  if (avgPauses >= 1.5) {
+    score += Math.min(28, Math.round(avgPauses * 12));
+    signals.push(`答题中途停顿频次升高 (均 ${avgPauses.toFixed(1)} 次/题)`);
+  }
+  if (avgSwitches >= 1.0) {
+    score += Math.min(20, Math.round(avgSwitches * 14));
+    signals.push(`犹豫改选偏多 (均 ${avgSwitches.toFixed(1)} 次/题)`);
+  }
+  if (recentAcc < 0.58 && recent.length >= 4) {
+    score += 24;
+    signals.push(`近期正确率回落至 ${Math.round(recentAcc * 100)}%（建议转轻量稳分）`);
+  }
+
+  if (signals.length === 0) {
+    signals.push(
+      `近 ${recent.length} 题行为平稳（均 ${Math.round(avgTime)}s · 正确率 ${Math.round(recentAcc * 100)}%）`
+    );
+  }
+
+  return {
+    behaviorFatigueScore: clamp(score, 0, 100),
+    behaviorSignals: signals,
+  };
 }
 
 export function buildDefaultEnergyCheckIn(
@@ -73,18 +121,28 @@ export function computeEnergyScheduleAdaptation(
 ): EnergyScheduleAdaptation {
   const checkIn = getEnergyCheckInForDate(state, dateStr);
   const dayMeta = getSprintDayMeta(dateStr);
+  const behavior = computeBehaviorFatigueInference(state);
+  const leftDays = Math.max(0, diffDays(dateStr, SPRINT_END));
+  const twoWeekSetting = state.engineConfig?.preExamTwoWeekMode ?? 'auto';
+  const isPreExamTwoWeekMode =
+    twoWeekSetting === 'on' || (twoWeekSetting === 'auto' && leftDays <= 14);
 
-  // Physiological readiness index (0 - 100)
-  // Sleep target is 7.5h; deficit penalizes prefrontal executive function heavily
+  // Physiological + Behavior-First readiness index (0 - 100)
   const sleepScore = clamp(((checkIn.sleepHours - 4.5) / 3.5) * 35, 0, 35);
   const sleepQualScore = ((checkIn.sleepQuality - 1) / 4) * 15; // 0..15
   const energyRawScore = ((checkIn.energyLevel - 1) / 4) * 35; // 0..35
   const anxietyClearScore = ((10 - checkIn.anxietyScore) / 10) * 15; // 0..15
   const recoveryPenalty = dayMeta.isRecoveryDay ? 6 : 0;
+  const behaviorPenalty = Math.round(behavior.behaviorFatigueScore * 0.25);
 
   const readinessScore = Math.round(
     clamp(
-      sleepScore + sleepQualScore + energyRawScore + anxietyClearScore - recoveryPenalty,
+      sleepScore +
+        sleepQualScore +
+        energyRawScore +
+        anxietyClearScore -
+        recoveryPenalty -
+        behaviorPenalty,
       12,
       98
     )
@@ -95,14 +153,18 @@ export function computeEnergyScheduleAdaptation(
   const anxietyRisk = checkIn.anxietyScore * 4.8;
   const lowEnergyRisk = (5 - checkIn.energyLevel) * 7;
   const burnoutRiskPct = Math.round(
-    clamp(sleepDeficitRisk + anxietyRisk + lowEnergyRisk, 6, 96)
+    clamp(
+      sleepDeficitRisk + anxietyRisk + lowEnergyRisk + behavior.behaviorFatigueScore * 0.35,
+      6,
+      96
+    )
   );
 
   let regime: EnergyRegimeId = 'steady_focus';
   let difficultyCeiling: DifficultyCeiling = 'medium_steady';
   let regimeTitle = '稳态推进区 · 常规难度预算';
   let regimeSummary =
-    '当前睡眠与精力处于可维持水平，按标准 45m 专注块推进高频中档与错题闭环。';
+    '当前睡眠、作答遥测速度与精力处于可维持水平，按标准 45m 专注块推进高频中档与错题闭环。';
   let difficultyLabel = '允许中档高频 + 1 项核心突破';
   let recommendedBlockMins = 45;
   let recommendedBreakMins = 10;
@@ -137,13 +199,17 @@ export function computeEnergyScheduleAdaptation(
     checkIn.sleepHours < 6.5 ||
     checkIn.energyLevel <= 2 ||
     readinessScore < 52 ||
+    behavior.behaviorFatigueScore >= 60 ||
     checkIn.mood === 'tired'
   ) {
     regime = 'fatigue_repair';
     difficultyCeiling = 'foundation_only';
-    regimeTitle = '低电防枯竭态 · 自动降难拆块';
+    regimeTitle =
+      behavior.behaviorFatigueScore >= 60
+        ? '行为遥测侦测疲劳 · 自动降难拆块'
+        : '低电防枯竭态 · 自动降难拆块';
     regimeSummary =
-      '睡眠不足或大脑疲劳时强啃高难计算极易产生“虚假失误”与习得性无助。已自动将任务降级为「记忆卡片提取 + 教材结论 + 错题温习」，并把块长压缩到 25 分钟。';
+      '睡眠不足或近期答题遥测出现显著停顿/降速/改选升高：继续硬啃高难计算极易引发习得性无助。已自动降级为「记忆卡片提取 + 教材结论 + 错题温习」，块长压至 25 分钟。';
     difficultyLabel = '自动降难：暂停高压新题，转攻低耗提取与修复';
     recommendedBlockMins = 25;
     recommendedBreakMins = 8;
@@ -160,7 +226,8 @@ export function computeEnergyScheduleAdaptation(
     readinessScore >= 78 &&
     checkIn.energyLevel >= 4 &&
     checkIn.sleepHours >= 7.2 &&
-    !dayMeta.isRecoveryDay
+    !dayMeta.isRecoveryDay &&
+    !isPreExamTwoWeekMode
   ) {
     regime = 'peak_flow';
     difficultyCeiling = 'hard_allowed';
@@ -194,6 +261,18 @@ export function computeEnergyScheduleAdaptation(
     anxietyProtocolRequired = false;
   }
 
+  // Apply 考前两周「减量提频、保底防崩溃」模式
+  if (isPreExamTwoWeekMode) {
+    recommendedBlockMins = Math.min(recommendedBlockMins, 30);
+    recommendedBreakMins = Math.max(recommendedBreakMins, 10);
+    dailyLoadRatioPct = Math.min(dailyLoadRatioPct, 74);
+    if (difficultyCeiling === 'hard_allowed') {
+      difficultyCeiling = 'medium_steady';
+      difficultyLabel = '考前两周减量提频：锁定中档稳分 + 易错母题高频短练';
+    }
+    regimeTitle = `${regimeTitle} · 考前两周减量提频`;
+  }
+
   return {
     checkIn,
     readinessScore,
@@ -210,6 +289,9 @@ export function computeEnergyScheduleAdaptation(
     anxietyProtocolRequired,
     interventionTitle,
     interventionSteps,
+    behaviorFatigueScore: behavior.behaviorFatigueScore,
+    behaviorSignals: behavior.behaviorSignals,
+    isPreExamTwoWeekMode,
   };
 }
 

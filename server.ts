@@ -29,9 +29,10 @@ async function startServer() {
       });
     }
 
-    const { imageBase64, mimeType } = req.body as {
+    const { imageBase64, mimeType, mode } = req.body as {
       imageBase64?: string;
       mimeType?: string;
+      mode?: 'question' | 'answer';
     };
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
@@ -54,6 +55,57 @@ async function startServer() {
           },
         },
       });
+
+      if (mode === 'answer') {
+        const response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: safeMime,
+                    data: cleanBase64,
+                  },
+                },
+                {
+                  text: '请原封不动地逐行转录这张学生手写答题卡/草稿图片中的作答内容。关键要求：不要替学生补全或纠正错误（如学生漏写单位、未配平、跳步只写结果、未写适用条件或用了合并公式，请如实转录原貌；化学离子请用 MnO4-、Fe2+、NH3 等易读文本格式，数学分式用 a/b）。',
+                },
+              ],
+            },
+          ],
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                text: {
+                  type: Type.STRING,
+                  description: '按行原样转录的学生作答文本（保留跳步、漏单位、未配平等原始写法）',
+                },
+                subj: {
+                  type: Type.STRING,
+                  description: '推测学科代号：仅限 chinese, math, english, phy, chem, bio 之一',
+                },
+              },
+              required: ['text'],
+            },
+          },
+        });
+
+        const parsed = JSON.parse(response.text || '{}') as Record<string, string>;
+        return res.json({
+          ok: true,
+          result: {
+            text: String(parsed.text || ''),
+            subj: parsed.subj || 'phy',
+            trap: '推导跳步',
+            keyFormula: '',
+            sourceHint: '学生作答拍照 OCR 转录',
+          },
+        });
+      }
 
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',

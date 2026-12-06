@@ -131,7 +131,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
   const [subjFilter, setSubjFilter] = useState<'all' | SubjectKey>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'single' | 'multi' | 'open'>('all');
   const [year, setYear] = useState<string>(initialYear || availableYears[0] || '2025');
-  const [visibleLimit, setVisibleLimit] = useState<number>(60);
+  const [visibleLimit, setVisibleLimit] = useState<number>(24);
   const [blindMode, setBlindMode] = useState<boolean>(true);
   const [crossYearLessonOnly, setCrossYearLessonOnly] = useState<boolean>(false);
   const [openMaterials, setOpenMaterials] = useState<Record<string, boolean>>({});
@@ -1467,6 +1467,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                       {openGraderVisible[item.id] && openRubric && (
                         <ExaminerGraderPanel
                           rubricKey={`real-open-${item.id}`}
+                          subj={item.subj}
                           steps={openRubric.steps}
                           sampleFlawedAnswer={openRubric.sampleFlawed}
                           sampleStandardAnswer={openRubric.sampleStandard}
@@ -1812,6 +1813,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                           )}
                           <ExaminerGraderPanel
                             rubricKey={`mun-open-${item.id}`}
+                            subj={item.subj}
                             steps={munRubric.steps}
                             sampleFlawedAnswer={munRubric.sampleFlawed}
                             sampleStandardAnswer={munRubric.sampleStandard}

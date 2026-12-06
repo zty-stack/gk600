@@ -1,4 +1,4 @@
-import { ALL_CARDS, addDays, diffDays, todayIso } from '../data/curriculum';
+import { ALL_CARDS, SICHUAN_DRILLS, addDays, diffDays, todayIso } from '../data/curriculum';
 import {
   CardFsrsState,
   Flashcard,
@@ -97,14 +97,15 @@ export function computeNextFsrsState(
   prev: CardFsrsState | undefined,
   rating: FsrsRating,
   today = todayIso(),
-  retrievalPct?: number
+  retrievalPct?: number,
+  targetRetention = W.targetRetention
 ): CardFsrsState {
   const clampD = (d: number) => Math.max(1, Math.min(10, Number(d.toFixed(2))));
 
   if (!prev || prev.reps === 0) {
     const s0 = W.s0[rating - 1];
     const d0 = clampD(W.d0_4 - (rating - 3) * W.dSlope);
-    const interval = rating === 1 ? 0 : nextIntervalFromStability(s0);
+    const interval = rating === 1 ? 0 : nextIntervalFromStability(s0, targetRetention);
     return {
       box: rating === 1 ? 0 : Math.min(4, rating - 1),
       due: addDays(today, interval),
@@ -152,7 +153,7 @@ export function computeNextFsrsState(
     nextS = Math.max(0.5, Math.min(180, nextS));
   }
 
-  const interval = rating === 1 ? 0 : nextIntervalFromStability(nextS);
+  const interval = rating === 1 ? 0 : nextIntervalFromStability(nextS, targetRetention);
   const nextBox =
     rating === 1
       ? 0
@@ -175,11 +176,12 @@ export function computeNextFsrsState(
 
 export function previewFsrsIntervals(
   prev: CardFsrsState | undefined,
-  today = todayIso()
+  today = todayIso(),
+  targetRetention = W.targetRetention
 ): Record<FsrsRating, { days: number; nextStability: number }> {
   const out = {} as Record<FsrsRating, { days: number; nextStability: number }>;
   ([1, 2, 3, 4] as FsrsRating[]).forEach((r) => {
-    const next = computeNextFsrsState(prev, r, today);
+    const next = computeNextFsrsState(prev, r, today, undefined, targetRetention);
     const days = Math.max(0, diffDays(today, next.due));
     out[r] = { days, nextStability: next.stability || 0.4 };
   });
@@ -481,26 +483,65 @@ export function buildScientificCardSchedule(
   }
 
   if (strategy === 'interference') {
-    return [...enriched].sort((a, b) => {
+    // Prioritize cards in high-interference clusters, while strictly enforcing NO two consecutive cards from the same interference cluster or same chapter
+    const pool = [...enriched].sort((a, b) => {
       const aInt = a.interference ? 1 : 0;
       const bInt = b.interference ? 1 : 0;
       if (bInt !== aInt) return bInt - aInt;
       return b.priorityScore - a.priorityScore;
     });
+    const result: ScheduledCardEntry[] = [];
+    let lastClusterId: string | null = null;
+    let lastChap: string | null = null;
+
+    while (pool.length > 0) {
+      let pickIdx = pool.findIndex((item) => {
+        const clId = item.interference?.cluster.id || null;
+        return (!clId || clId !== lastClusterId) && item.card.c !== lastChap;
+      });
+      if (pickIdx === -1) {
+        pickIdx = pool.findIndex((item) => {
+          const clId = item.interference?.cluster.id || null;
+          return !clId || clId !== lastClusterId;
+        });
+      }
+      if (pickIdx === -1) pickIdx = 0;
+
+      const chosen = pool.splice(pickIdx, 1)[0];
+      result.push(chosen);
+      lastClusterId = chosen.interference?.cluster.id || null;
+      lastChap = chosen.card.c;
+    }
+    return result;
   }
 
-  // Scientific Interleaving: greedily select highest-priority item whose subject & chapter differ from immediately preceding card
+  // Scientific Interleaving: greedily select highest-priority item whose subject, chapter, and interference cluster all differ from preceding card
   const pool = [...enriched].sort((a, b) => b.priorityScore - a.priorityScore);
   const result: ScheduledCardEntry[] = [];
   let lastSubj: SubjectKey | null = null;
   let lastChap: string | null = null;
+  let lastClusterId: string | null = null;
 
   while (pool.length > 0) {
-    let pickIdx = pool.findIndex(
-      (item) => item.card.s !== lastSubj && item.card.c !== lastChap
-    );
+    let pickIdx = pool.findIndex((item) => {
+      const clId = item.interference?.cluster.id || null;
+      return (
+        item.card.s !== lastSubj &&
+        item.card.c !== lastChap &&
+        (!clId || clId !== lastClusterId)
+      );
+    });
     if (pickIdx === -1) {
-      pickIdx = pool.findIndex((item) => item.card.c !== lastChap);
+      pickIdx = pool.findIndex((item) => {
+        const clId = item.interference?.cluster.id || null;
+        return item.card.c !== lastChap && (!clId || clId !== lastClusterId);
+      });
+    }
+    if (pickIdx === -1) {
+      pickIdx = pool.findIndex((item) => {
+        const clId = item.interference?.cluster.id || null;
+        return !clId || clId !== lastClusterId;
+      });
     }
     if (pickIdx === -1) pickIdx = 0;
 
@@ -508,9 +549,78 @@ export function buildScientificCardSchedule(
     result.push(chosen);
     lastSubj = chosen.card.s;
     lastChap = chosen.card.c;
+    lastClusterId = chosen.interference?.cluster.id || null;
   }
 
   return result;
+}
+
+export interface CardVariantVerification {
+  id: string;
+  sourceLabel: string;
+  stem: string;
+  opts: string[];
+  correctIdx: number;
+  why: string;
+}
+
+export function buildVariantCheckForCard(
+  card: Flashcard,
+  interference: CardInterferenceLink | null
+): CardVariantVerification {
+  const cardTokens = `${card.q} ${card.c} ${card.a}`
+    .replace(/[（）()【】《》：:，,。？?；;、·\d]+/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
+
+  let bestDrill = SICHUAN_DRILLS.find((d) => {
+    if (d.subj !== card.s) return false;
+    const text = `${d.tag} ${d.q} ${d.why}`;
+    return cardTokens.some((tok) => text.includes(tok));
+  });
+  if (!bestDrill) {
+    bestDrill = SICHUAN_DRILLS.find((d) => d.subj === card.s);
+  }
+  if (bestDrill) {
+    return {
+      id: `card-var-${bestDrill.id}`,
+      sourceLabel: `即学即变式检验 · ${bestDrill.tag}`,
+      stem: bestDrill.q,
+      opts: bestDrill.opts,
+      correctIdx: bestDrill.a,
+      why: bestDrill.why,
+    };
+  }
+
+  if (interference) {
+    return {
+      id: `card-int-${interference.cluster.id}`,
+      sourceLabel: `易混双生变式校验 · ${interference.cluster.title}`,
+      stem: `辨析迁移校验：关于「${interference.cluster.conceptA}」与「${interference.cluster.conceptB}」的高考高频易混设问，下列判据最严密的是哪一项？`,
+      opts: [
+        interference.cluster.contrastRule,
+        `只要题干出现“${interference.cluster.keywordsA[0] || interference.cluster.conceptA}”，可不检验前提直接套用简化结论`,
+        `考场中“${interference.cluster.conceptA}”与“${interference.cluster.conceptB}”结果完全等价，可互换使用`,
+        interference.cluster.examPitfall,
+      ],
+      correctIdx: 0,
+      why: `防混淆铁律：${interference.cluster.contrastRule}（常见失分陷阱：${interference.cluster.examPitfall}）`,
+    };
+  }
+
+  return {
+    id: `card-self-var-${card.s}-${card.c.slice(0, 6)}`,
+    sourceLabel: `即刻迁移辨析 · ${card.c}`,
+    stem: `情景微变式检验：在考查「${card.q.slice(0, 28)}${card.q.length > 28 ? '…' : ''}」时，最能避免“背口诀不看边界”失分的规范判断是？`,
+    opts: [
+      `先核验成立条件与适用范围，再落地核心结论：${card.a.slice(0, 52)}${card.a.length > 52 ? '…' : ''}`,
+      '忽略题干限定词（如恒温/理想/标准状况），直接按常规默认数值代入',
+      '跳过原始推导公式或关键中间量，仅凭主观直觉二选一',
+      '遇到情境换壳后只套用熟悉关键词，不做边界反例验证',
+    ],
+    correctIdx: 0,
+    why: `标准核心结论与边界：${card.a}`,
+  };
 }
 
 export function evaluateActiveRetrieval(

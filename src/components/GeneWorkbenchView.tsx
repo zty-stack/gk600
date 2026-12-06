@@ -29,6 +29,7 @@ import {
 } from '../data/questionGenes';
 import {
   GeneClusterMethod,
+  RubricLossLogEntry,
   SixAxisSliderValues,
   SubjectKey,
   WorkbenchState,
@@ -39,6 +40,7 @@ import {
   synthesizeVerifiedVariant,
 } from '../utils/motherVariantEngine';
 import { SciText } from '../utils/sciText';
+import { SUBJECT_RUBRIC_PRESETS } from '../utils/rubricGrader';
 import { ExaminerGraderPanel } from './ExaminerGraderPanel';
 
 interface GeneWorkbenchViewProps {
@@ -46,9 +48,10 @@ interface GeneWorkbenchViewProps {
   initialGeneId?: string | null;
   onOpenLesson?: (lessonId: string) => void;
   onOpenRealDrill?: (subj?: SubjectKey) => void;
+  onRecordRubricLoss?: (entries: RubricLossLogEntry[]) => void;
 }
 
-type WorkbenchSubTab = 'genes' | 'deductions';
+type WorkbenchSubTab = 'genes' | 'grader' | 'deductions';
 
 const CLUSTER_METHOD_LABEL: Record<GeneClusterMethod, string> = {
   manual_seed: '人工种子',
@@ -61,8 +64,10 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
   initialGeneId,
   onOpenLesson,
   onOpenRealDrill,
+  onRecordRubricLoss,
 }) => {
   const [subTab, setSubTab] = useState<WorkbenchSubTab>('genes');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(SUBJECT_RUBRIC_PRESETS[0].id);
   const [subjFilter, setSubjFilter] = useState<'all' | SubjectKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGeneId, setSelectedGeneId] = useState<string>(
@@ -72,6 +77,13 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
   const [pickedOptionLetter, setPickedOptionLetter] = useState<string | null>(null);
   const [showSolution, setShowSolution] = useState(false);
   const [showDiscardedLog, setShowDiscardedLog] = useState(false);
+
+  const activePreset = useMemo(
+    () =>
+      SUBJECT_RUBRIC_PRESETS.find((p) => p.id === selectedPresetId) ||
+      SUBJECT_RUBRIC_PRESETS[0],
+    [selectedPresetId]
+  );
 
   useEffect(() => {
     if (initialGeneId && QUESTION_GENES.some((g) => g.id === initialGeneId)) {
@@ -133,6 +145,47 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
     () => synthesizeVerifiedVariant(activeGene, sliders),
     [activeGene, sliders]
   );
+
+  // Batch hard-validation audit across representative 6-axis permutations (acceptance gate >= 95%)
+  const batchValidationAudit = useMemo(() => {
+    const probes: SixAxisSliderValues[] = [
+      DEFAULT_SIX_AXIS_SLIDERS,
+      { ...DEFAULT_SIX_AXIS_SLIDERS, numericPerturb: 1 },
+      { ...DEFAULT_SIX_AXIS_SLIDERS, numericPerturb: -1 },
+      { ...DEFAULT_SIX_AXIS_SLIDERS, conditionToggle: 1 },
+      { ...DEFAULT_SIX_AXIS_SLIDERS, questionFlip: 1 },
+      { ...DEFAULT_SIX_AXIS_SLIDERS, contextSwap: 1 },
+      { ...DEFAULT_SIX_AXIS_SLIDERS, distractorIntensity: 3 },
+      { ...DEFAULT_SIX_AXIS_SLIDERS, multiSolutionLevel: 1 },
+      {
+        numericPerturb: 1,
+        conditionToggle: 1,
+        questionFlip: 1,
+        contextSwap: 1,
+        distractorIntensity: 3,
+        multiSolutionLevel: 1,
+      },
+      {
+        numericPerturb: 2,
+        conditionToggle: 1,
+        questionFlip: 0,
+        contextSwap: 1,
+        distractorIntensity: 2,
+        multiSolutionLevel: 1,
+      },
+    ];
+    let passed = 0;
+    let rejectedDrafts = 0;
+    probes.forEach((p) => {
+      const res = synthesizeVerifiedVariant(activeGene, p);
+      rejectedDrafts += res.validation.discardedCandidates.length;
+      if (res.validation.checks.every((c) => !c.applicable || c.passed)) {
+        passed += 1;
+      }
+    });
+    const passRatePct = Math.round((passed / probes.length) * 100);
+    return { total: probes.length, passed, passRatePct, rejectedDrafts };
+  }, [activeGene]);
 
   const filteredDeductions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -218,7 +271,7 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#F8F6F1] p-1 rounded-lg border border-[#E2DDD4]">
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#F8F6F1] p-1 rounded-lg border border-[#E2DDD4]">
             <button
               type="button"
               onClick={() => setSubTab('genes')}
@@ -230,6 +283,18 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
             >
               <Layers className="w-3.5 h-3.5" />
               母题卡与六轴滑块变式
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('grader')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                subTab === 'grader'
+                  ? 'bg-[#26231F] text-white'
+                  : 'text-[#5C564E] hover:text-[#26231F]'
+              }`}
+            >
+              <Scale className="w-3.5 h-3.5" />
+              采分点气泡阅卷台
             </button>
             <button
               type="button"
@@ -247,51 +312,53 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
         </div>
 
         {/* Subject Filter & Search */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2DDD4]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSubjFilter('all')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer font-mono-num whitespace-nowrap shrink-0 ${
-                subjFilter === 'all'
-                  ? 'bg-[#26231F] text-white border-[#26231F]'
-                  : 'bg-[#F8F6F1] text-[#5C564E] border-[#E2DDD4] hover:text-[#26231F]'
-              }`}
-            >
-              全科 ({subjectCounts.all})
-            </button>
-            {SUBJECT_ORDER.map((s) => {
-              const active = subjFilter === s;
-              const ink = SUBJECT_INK[s];
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSubjFilter(s)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer font-mono-num whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'text-white border-transparent'
-                      : 'bg-[#FFFFFF] text-[#5C564E] border-[#E2DDD4] hover:text-[#26231F]'
-                  }`}
-                  style={active ? { backgroundColor: ink } : undefined}
-                >
-                  {SUBJECTS[s].name} ({subjectCounts[s]})
-                </button>
-              );
-            })}
-          </div>
+        {subTab !== 'grader' && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2DDD4]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSubjFilter('all')}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer font-mono-num whitespace-nowrap shrink-0 ${
+                  subjFilter === 'all'
+                    ? 'bg-[#26231F] text-white border-[#26231F]'
+                    : 'bg-[#F8F6F1] text-[#5C564E] border-[#E2DDD4] hover:text-[#26231F]'
+                }`}
+              >
+                全科 ({subjectCounts.all})
+              </button>
+              {SUBJECT_ORDER.map((s) => {
+                const active = subjFilter === s;
+                const ink = SUBJECT_INK[s];
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSubjFilter(s)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer font-mono-num whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'text-white border-transparent'
+                        : 'bg-[#FFFFFF] text-[#5C564E] border-[#E2DDD4] hover:text-[#26231F]'
+                    }`}
+                    style={active ? { backgroundColor: ink } : undefined}
+                  >
+                    {SUBJECTS[s].name} ({subjectCounts[s]})
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#7C756A] absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="搜核心模型/基因号（如 动量守恒、分离比）"
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-[#E2DDD4] bg-[#FDFBF7] text-[#26231F] focus:outline-none focus:border-[#1D4ED8]"
-            />
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#7C756A] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="搜核心模型/基因号（如 动量守恒、分离比）"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-[#E2DDD4] bg-[#FDFBF7] text-[#26231F] focus:outline-none focus:border-[#1D4ED8]"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Main Content */}
@@ -748,10 +815,19 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
                 {/* Hard Validation Gate Panel (5 Hard Scientific Rules + Discarded Log) */}
                 <div className="pt-2.5 border-t border-[#E2DDD4] space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#26231F]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#26231F]">
                       <ShieldCheck className="w-4 h-4 text-emerald-700" />
                       <span>
                         硬校验门槛（不合格直接丢）：当前变式已通过全部适用物理/化/数/生硬校验
+                      </span>
+                      <span
+                        className={`rounded border px-2 py-0.5 font-mono-num text-[11px] font-bold whitespace-nowrap ${
+                          batchValidationAudit.passRatePct >= 95
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                            : 'border-rose-300 bg-rose-50 text-rose-800'
+                        }`}
+                      >
+                        抽检合格率 {batchValidationAudit.passRatePct}% ({batchValidationAudit.passed}/{batchValidationAudit.total}) · 准入闸门 ≥95% · 已拦截废稿 {batchValidationAudit.rejectedDrafts} 条
                       </span>
                     </div>
                     <button
@@ -828,9 +904,12 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
             {/* Embedded Examiner Grader & Diff Panel */}
             <ExaminerGraderPanel
               rubricKey={`${activeGene.id}-${activeVariant.axisSummaryLabel}`}
+              subj={activeGene.subj}
               steps={activeVariant.rubricSteps}
               sampleFlawedAnswer={activeVariant.sampleFlawedAnswer}
               sampleStandardAnswer={activeVariant.sampleStandardAnswer}
+              rubricLossLogs={state.rubricLossLogs}
+              onRecordRubricLoss={onRecordRubricLoss}
             />
 
             {/* Clustered Real & Municipal Exam Mapping */}
@@ -918,6 +997,61 @@ export const GeneWorkbenchView: React.FC<GeneWorkbenchViewProps> = ({
               )}
             </div>
           </div>
+        </div>
+      ) : subTab === 'grader' ? (
+        /* Standalone Subject Rubric & Tri-Color Bubble Grader Sandbox */
+        <div className="space-y-4">
+          <div className="bg-[#FFFFFF] border border-[#E2DDD4] rounded-xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-[#26231F]">
+                  分学科标答拆解与三色采分气泡阅卷沙盒
+                </h3>
+                <p className="text-xs text-[#5C564E] mt-0.5">
+                  切换物理/化学/生物/语文典型大题示范，或点击下方「拆解自定义标答」输入任意题目标答与学生手写/OCR作答。
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {SUBJECT_RUBRIC_PRESETS.map((preset) => {
+                  const active = preset.id === activePreset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setSelectedPresetId(preset.id)}
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[#26231F] text-white border-[#26231F]'
+                          : 'bg-[#F8F6F1] text-[#26231F] border-[#E2DDD4] hover:border-[#9E978D]'
+                      }`}
+                    >
+                      {SUBJECTS[preset.subj].name}示范
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-[#E2DDD4] bg-[#FDFBF7] p-3 space-y-1.5 text-xs">
+              <div className="font-semibold text-[#1D4ED8]">{activePreset.label}</div>
+              <p className="text-[#26231F] leading-relaxed">
+                <span className="font-semibold">示例题干：</span>
+                <SciText text={activePreset.questionStem} />
+              </p>
+            </div>
+          </div>
+
+          <ExaminerGraderPanel
+            rubricKey={`sandbox-${activePreset.id}`}
+            subj={activePreset.subj}
+            steps={activePreset.steps}
+            sampleSkippedAnswer={activePreset.sampleSkippedAnswer}
+            sampleFlawedAnswer={activePreset.sampleFlawedAnswer}
+            sampleStandardAnswer={activePreset.sampleStandardAnswer}
+            initialStudentAnswer={activePreset.sampleSkippedAnswer}
+            rubricLossLogs={state.rubricLossLogs}
+            onRecordRubricLoss={onRecordRubricLoss}
+          />
         </div>
       ) : (
         /* Deduction Phrase Library Tab */

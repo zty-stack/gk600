@@ -54,9 +54,15 @@ export interface KcGraphIndex {
   byDrillId: Record<string, string>;
 }
 
+const KC_GRAPH_CACHE = new WeakMap<Record<string, RealExamPaper>, KcGraphIndex>();
+const DEFAULT_KC_GRAPH_SENTINEL: Record<string, RealExamPaper> = {};
+
 export function buildKcGraphIndex(
   injectedExams?: Record<string, RealExamPaper>
 ): KcGraphIndex {
+  const cacheKey = injectedExams || DEFAULT_KC_GRAPH_SENTINEL;
+  const cached = KC_GRAPH_CACHE.get(cacheKey);
+  if (cached) return cached;
   const nodes: KcNode[] = [];
   const byKcId: Record<string, KcNode> = {};
   const byChapId: Record<string, KcNode> = {};
@@ -235,7 +241,7 @@ export function buildKcGraphIndex(
     }
   });
 
-  return {
+  const graph: KcGraphIndex = {
     nodes,
     byKcId,
     byChapId,
@@ -243,6 +249,8 @@ export function buildKcGraphIndex(
     byRealId,
     byDrillId,
   };
+  KC_GRAPH_CACHE.set(cacheKey, graph);
+  return graph;
 }
 
 export const BASE_KC_GRAPH = buildKcGraphIndex();

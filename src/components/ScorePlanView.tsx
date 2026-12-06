@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, HeartPulse, Plus, ShieldCheck } from 'lucide-react';
 import {
   ALL_CARDS,
@@ -51,7 +51,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
   onAddExam,
   onOpenTwin,
 }) => {
-  const twin = computeDigitalTwinSnapshot(state);
+  const twin = useMemo(() => computeDigitalTwinSnapshot(state), [state]);
   const [name, setName] = useState('');
   const [date, setDate] = useState(todayIso());
   const [scores, setScores] = useState<Record<SubjectKey, number>>({ ...state.base });
@@ -61,21 +61,30 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
   const stageTotal = stageTargetTotalScore(state);
   const tgtTotal = targetTotalScore(state);
 
-  const realCount = Object.values(REAL_EXAMS).reduce((acc, p) => acc + p.items.length, 0);
-  const quizCount = LESSONS.reduce((acc, l) => acc + l.quiz.length, 0);
+  const realCount = useMemo(
+    () => Object.values(REAL_EXAMS).reduce((acc, p) => acc + p.items.length, 0),
+    []
+  );
+  const quizCount = useMemo(
+    () => LESSONS.reduce((acc, l) => acc + l.quiz.length, 0),
+    []
+  );
 
-  const points: { x: string; y: number; label: string }[] = [
-    {
-      x: SPRINT_START,
-      y: SUBJECT_ORDER.reduce((a, k) => a + (Number(state.base[k]) || 0), 0),
-      label: '基线',
-    },
-    ...state.exams.map((ex) => ({
-      x: ex.date,
-      y: SUBJECT_ORDER.reduce((a, k) => a + (Number(ex.scores[k]) || 0), 0),
-      label: ex.name,
-    })),
-  ];
+  const points: { x: string; y: number; label: string }[] = useMemo(
+    () => [
+      {
+        x: SPRINT_START,
+        y: SUBJECT_ORDER.reduce((a, k) => a + (Number(state.base[k]) || 0), 0),
+        label: '基线',
+      },
+      ...state.exams.map((ex) => ({
+        x: ex.date,
+        y: SUBJECT_ORDER.reduce((a, k) => a + (Number(ex.scores[k]) || 0), 0),
+        label: ex.name,
+      })),
+    ],
+    [state.base, state.exams]
+  );
 
   // SVG Chart geometry
   const W = 640;

@@ -35,8 +35,17 @@ function extractTokens(q: string): string[] {
   return Array.from(new Set(bigrams));
 }
 
-export function buildAllSearchDocs(wrongs: MistakeRecord[] = []): LocalSearchDoc[] {
-  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+let staticDocsCache: LocalSearchDoc[] | null = null;
+let staticLowerCache: { doc: LocalSearchDoc; titleLow: string; subLow: string; bodyLow: string }[] | null = null;
+let warmTimerId: number | null = null;
+
+function buildStaticSearchDocs(): {
+  docs: LocalSearchDoc[];
+  lower: { doc: LocalSearchDoc; titleLow: string; subLow: string; bodyLow: string }[];
+} {
+  if (staticDocsCache && staticLowerCache) {
+    return { docs: staticDocsCache, lower: staticLowerCache };
+  }
   const docs: LocalSearchDoc[] = [];
 
   for (const l of LESSONS) {
@@ -118,29 +127,43 @@ export function buildAllSearchDocs(wrongs: MistakeRecord[] = []): LocalSearchDoc
     }
   });
 
-  for (const w of wrongs) {
-    docs.push({
-      id: `mistake:${w.id}`,
-      kind: 'mistake',
-      subj: w.subj,
-      title: `错题本：${w.q.slice(0, 64)}`,
-      subtitle: `${SUBJECTS[w.subj].name} · ${w.trap} · ${w.source}`,
-      body: `${w.correctChoice} ${w.why}`,
-      navTarget: { tab: 'cards' },
-    });
-  }
-
-  cachedDocs = docs;
-  cachedLower = docs.map((doc) => ({
+  staticDocsCache = docs;
+  staticLowerCache = docs.map((doc) => ({
     doc,
     titleLow: doc.title.toLowerCase(),
     subLow: doc.subtitle.toLowerCase(),
     bodyLow: doc.body.toLowerCase(),
   }));
+  return { docs: staticDocsCache, lower: staticLowerCache };
+}
+
+export function buildAllSearchDocs(wrongs: MistakeRecord[] = []): LocalSearchDoc[] {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const base = buildStaticSearchDocs();
+  const wrongDocs: LocalSearchDoc[] = wrongs.map((w) => ({
+    id: `mistake:${w.id}`,
+    kind: 'mistake',
+    subj: w.subj,
+    title: `错题本：${w.q.slice(0, 64)}`,
+    subtitle: `${SUBJECTS[w.subj].name} · ${w.trap} · ${w.source}`,
+    body: `${w.correctChoice} ${w.why}`,
+    navTarget: { tab: 'cards' },
+  }));
+
+  cachedDocs = [...base.docs, ...wrongDocs];
+  cachedLower = [
+    ...base.lower,
+    ...wrongDocs.map((doc) => ({
+      doc,
+      titleLow: doc.title.toLowerCase(),
+      subLow: doc.subtitle.toLowerCase(),
+      bodyLow: doc.body.toLowerCase(),
+    })),
+  ];
 
   const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   indexingMs = Math.max(1, Math.round(t1 - t0));
-  return docs;
+  return cachedDocs;
 }
 
 export async function persistSearchDocsToIndexedDb(docs: LocalSearchDoc[]): Promise<boolean> {
@@ -194,17 +217,27 @@ export async function persistSearchDocsToIndexedDb(docs: LocalSearchDoc[]): Prom
 }
 
 export function warmLocalSearchIndex(wrongs: MistakeRecord[] = []): void {
-  const docs = buildAllSearchDocs(wrongs);
-  const runPersist = () => {
+  if (typeof window === 'undefined') return;
+  if (warmTimerId !== null) {
+    window.clearTimeout(warmTimerId);
+    warmTimerId = null;
+  }
+  const runWarm = () => {
+    const docs = buildAllSearchDocs(wrongs);
     void persistSearchDocsToIndexedDb(docs);
   };
-  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-    (window as Window & { requestIdleCallback: (cb: () => void) => number }).requestIdleCallback(
-      runPersist
-    );
-  } else {
-    setTimeout(runPersist, 80);
-  }
+  warmTimerId = window.setTimeout(() => {
+    warmTimerId = null;
+    if ('requestIdleCallback' in window) {
+      (
+        window as Window & {
+          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback(runWarm, { timeout: 2500 });
+    } else {
+      runWarm();
+    }
+  }, 900);
 }
 
 export function queryLocalSearch(

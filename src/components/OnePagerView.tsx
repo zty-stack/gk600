@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { LESSONS, LESSON_BY_NO, ONEPAGER, SUBJECTS, SUBJECT_INK, SUBJECT_ORDER } from '../data/curriculum';
 import { SubjectKey, WorkbenchState } from '../types/workbench';
@@ -14,7 +14,18 @@ export const OnePagerView: React.FC<OnePagerViewProps> = ({ state, onOpenLesson 
   const [query, setQuery] = useState('');
 
   const q = query.trim().toLowerCase();
-  const keys = subj === 'all' ? SUBJECT_ORDER : [subj];
+  const filteredGroups = useMemo(() => {
+    const keys = subj === 'all' ? SUBJECT_ORDER : [subj];
+    return keys
+      .map((sk) => ({
+        sk,
+        items: (ONEPAGER[sk] || []).filter((item) => {
+          if (!q) return true;
+          return `${item.title} ${item.nail} ${item.warn}`.toLowerCase().includes(q);
+        }),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [subj, q]);
 
   return (
     <div className="space-y-5">
@@ -60,12 +71,7 @@ export const OnePagerView: React.FC<OnePagerViewProps> = ({ state, onOpenLesson 
       </div>
 
       <div className="space-y-6">
-        {keys.map((sk) => {
-          const items = (ONEPAGER[sk] || []).filter((item) => {
-            if (!q) return true;
-            return `${item.title} ${item.nail} ${item.warn}`.toLowerCase().includes(q);
-          });
-          if (!items.length) return null;
+        {filteredGroups.map(({ sk, items }) => {
           const ink = SUBJECT_INK[sk];
           return (
             <div key={sk} className="space-y-3">

@@ -257,9 +257,16 @@ function isRealPickCorrect(item: RealExamItem, picked: number | number[]): boole
   );
 }
 
+const UNIFIED_SNAPSHOT_CACHE = new WeakMap<
+  WorkbenchState,
+  UnifiedKnowledgeTelemetrySnapshot
+>();
+
 export function buildUnifiedKnowledgeTelemetrySnapshot(
   state: WorkbenchState
 ): UnifiedKnowledgeTelemetrySnapshot {
+  const cached = UNIFIED_SNAPSHOT_CACHE.get(state);
+  if (cached) return cached;
   const kcGraph = buildKcGraphIndex(state.injectedExams);
   const events: TelemetryEventRecord[] = [];
   const seenQKeys = new Set<string>();
@@ -780,8 +787,16 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
       kcMistakes.filter((m) => !m.mastered && isTransferStemText(`${m.source} ${m.q}`)).length;
     const routineCorrectCount = kcEvents.filter((e) => e.ok && !e.isTransferContext).length;
     const origRightCount = kcEvents.filter((e) => e.ok && !e.isVariant).length;
+    const luckyRatio = clamp(state.engineConfig?.twinLuckyGuessRatio ?? 0.3, 0.15, 0.5);
+    const liveTimes = kcEvents
+      .filter((e) => !e.isNormalizedLegacy && e.timeSec > 0)
+      .map((e) => e.timeSec)
+      .sort((a, b) => a - b);
+    const medianTimeSec =
+      liveTimes.length > 0 ? liveTimes[Math.floor(liveTimes.length / 2)] : 36;
+    const rushCutoffSec = Math.max(4, Math.round(medianTimeSec * luckyRatio));
     const rushCorrectCount = kcEvents.filter(
-      (e) => e.ok && !e.isNormalizedLegacy && e.timeSec <= 11
+      (e) => e.ok && !e.isNormalizedLegacy && e.timeSec > 0 && e.timeSec <= rushCutoffSec
     ).length;
 
     const triggeredCriteria: PseudoCriterionId[] = [];
@@ -1082,7 +1097,7 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
     (n) => byKcId[n.kcId].attempts > 0 || byKcId[n.kcId].mistakes.length > 0
   ).length;
 
-  return {
+  const snapshot: UnifiedKnowledgeTelemetrySnapshot = {
     kcGraph,
     events,
     byKcId,
@@ -1106,6 +1121,8 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
       affectedKcCount: kcErrorBank.length,
     },
   };
+  UNIFIED_SNAPSHOT_CACHE.set(state, snapshot);
+  return snapshot;
 }
 
 export function getKcBreadcrumbLabel(kcId?: string, subj?: SubjectKey): string {

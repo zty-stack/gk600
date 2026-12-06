@@ -70,6 +70,7 @@ export interface RoiTargetItem {
   reasonTag: string;
   kcId?: string;
   textbookPages?: string;
+  isPinnedFromTrend?: boolean;
 }
 
 export interface RoiScheduleComparison {
@@ -278,10 +279,23 @@ function inferPointItemProfile(
   };
 }
 
+const POINT_ROI_CACHE = new WeakMap<WorkbenchState, Map<string, RoiTargetItem[]>>();
+
 export function computeAllPointRoi(
   state: WorkbenchState,
   subjFilter?: SubjectKey
 ): RoiTargetItem[] {
+  const filterKey = subjFilter || '__all__';
+  let byFilter = POINT_ROI_CACHE.get(state);
+  if (!byFilter) {
+    byFilter = new Map();
+    POINT_ROI_CACHE.set(state, byFilter);
+  }
+  const cached = byFilter.get(filterKey);
+  if (cached) return cached;
+
+  const mCap = clamp(state.engineConfig?.roiMCap ?? 0.84, 0.55, 0.96);
+  const pinnedSet = new Set(state.pinnedRoiIds || []);
   const unified = buildUnifiedKnowledgeTelemetrySnapshot(state);
   const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
   const allPapers = Object.values(mergedExams);
@@ -642,16 +656,19 @@ export function computeAllPointRoi(
       const costHours = Math.round((costMins / 60) * 100) / 100;
 
       // 5) 边际递减与按 KC 上限 + 核心公式: 每分钟期望增分 = f * e * s * (1 - m) / t * marginalFactor
+      const midCap = Math.max(0.5, mCap - 0.14);
+      const lowCap = Math.max(0.4, mCap - 0.29);
       const masteryDiminishing =
-        masteryRatio >= 0.84
-          ? 0.16
-          : masteryRatio >= 0.70
+        masteryRatio >= mCap
+          ? 0.14
+          : masteryRatio >= midCap
           ? 0.44
-          : masteryRatio >= 0.55
+          : masteryRatio >= lowCap
           ? 0.75
           : 1.0;
       const rawExpectedGain = examFreq * errorRate * profile.itemScore * (1 - masteryRatio);
       const rawGainPerMin = rawExpectedGain / Math.max(1, costMins);
+      const isPinnedFromTrend = pinnedSet.has(ptKey) || pinnedSet.has(kcId);
 
       draftResults.push({
         id: ptKey,
@@ -684,9 +701,9 @@ export function computeAllPointRoi(
         marginalFactor: masteryDiminishing,
         kcMarginalCapPerMin: profile.kcCapPerMin,
         marginalStatus:
-          masteryRatio >= 0.84
-            ? '高熟触及边际上限(防无效重复)'
-            : masteryRatio >= 0.70
+          masteryRatio >= mCap
+            ? `高熟触及上限 m≥${Math.round(mCap * 100)}%(防无效重复)`
+            : masteryRatio >= midCap
             ? '中熟边际递减(×0.44)'
             : '正常提分释放(100%)',
         expectedGain: Math.round(rawExpectedGain * masteryDiminishing * 100) / 100,
@@ -701,7 +718,9 @@ export function computeAllPointRoi(
         matchedRealCount: matchedReal.length || chapRealItems.length,
         matchedDrillCount: matchedDrills.length || chapDrills.length,
         reasonTag:
-          wrongCountForPoint > 0 || empWrongs > 0
+          isPinnedFromTrend
+            ? '趋势预测汇入靶点'
+            : wrongCountForPoint > 0 || empWrongs > 0
             ? '错题高发急补'
             : kcMetrics && kcMetrics.pseudoMasteryCount > 0
             ? '遥测假会修补'
@@ -714,6 +733,7 @@ export function computeAllPointRoi(
             : '考纲必保得分点',
         kcId,
         textbookPages: kcNode?.textbookPages,
+        isPinnedFromTrend,
         _uncappedRawGainPerMin: rawGainPerMin,
       });
     });
@@ -745,14 +765,15 @@ export function computeAllPointRoi(
         Math.round(cappedPerMin * item.costMins * 100) / 100;
       const roi = Math.round(gainPerMin * 60 * 10) / 10;
 
+      const midCap = Math.max(0.5, mCap - 0.14);
       const marginalStatus =
-        item.masteryRatio >= 0.84
-          ? '高熟限流(防刷已会)'
+        item.masteryRatio >= mCap
+          ? `高熟限流 m≥${Math.round(mCap * 100)}%(防刷已会)`
           : wasCapped
           ? `触及 KC 上限(${item.kcMarginalCapPerMin.toFixed(2)}分/分)`
           : rankInKc > 0
           ? `同 KC 第${rankInKc + 1}点边际递减(×${effectiveMarginalFactor.toFixed(2)})`
-          : item.masteryRatio >= 0.70
+          : item.masteryRatio >= midCap
           ? '中熟边际递减(×0.44)'
           : '100% 全额释放';
 
@@ -769,11 +790,17 @@ export function computeAllPointRoi(
     });
   });
 
-  return finalResults.sort((a, b) => {
-    if (b.gainPerMin !== a.gainPerMin) return b.gainPerMin - a.gainPerMin;
+  const sortedResults = finalResults.sort((a, b) => {
+    const aPin = a.isPinnedFromTrend && a.masteryRatio < mCap ? 0.025 : 0;
+    const bPin = b.isPinnedFromTrend && b.masteryRatio < mCap ? 0.025 : 0;
+    const aScore = a.gainPerMin + aPin;
+    const bScore = b.gainPerMin + bPin;
+    if (bScore !== aScore) return bScore - aScore;
     if (b.roi !== a.roi) return b.roi - a.roi;
     return b.expectedGain - a.expectedGain;
   });
+  byFilter.set(filterKey, sortedResults);
+  return sortedResults;
 }
 
 /**
@@ -956,8 +983,12 @@ export function computeClosedLoopCalibration(params: {
   quizCorrect: number;
   elapsedMins: number;
   today: string;
+  emaAlpha?: number;
+  mCap?: number;
 }): ClosedLoopCalibrationResult {
   const { target, existing, quizTotal, quizCorrect, today } = params;
+  const alpha = clamp(params.emaAlpha ?? 0.3, 0.1, 0.6);
+  const mCap = clamp(params.mCap ?? 0.84, 0.55, 0.96);
   const safeTotal = Math.max(1, quizTotal);
   const safeCorrect = clamp(quizCorrect, 0, safeTotal);
   const safeElapsed = Math.round(clamp(params.elapsedMins, 3, 90));
@@ -970,15 +1001,15 @@ export function computeClosedLoopCalibration(params: {
   const observedErr = (safeTotal - safeCorrect) / safeTotal;
   const passRatio = safeCorrect / safeTotal;
 
-  // Bayesian Beta-Binomial + Exponential Smoothing update on e
+  // Exponential smoothing α (default 0.30) blended with Beta-Binomial posterior
   const K = 4;
   const alphaPrior = prevErr * K;
   const betaPrior = (1 - prevErr) * K;
   const bayesErr = (alphaPrior + (safeTotal - safeCorrect)) / (alphaPrior + betaPrior + safeTotal);
-  const ewmaErr = 0.55 * prevErr + 0.45 * observedErr;
-  const nextErr = Math.round(clamp(0.5 * bayesErr + 0.5 * ewmaErr, 0.03, 0.94) * 100) / 100;
+  const ewmaErr = (1 - alpha) * prevErr + alpha * observedErr;
+  const nextErr = Math.round(clamp(0.35 * bayesErr + 0.65 * ewmaErr, 0.03, 0.94) * 100) / 100;
 
-  // Update "unmastered -> stably correct" duration history and take smoothed median for t
+  // Update "unmastered -> stably correct" duration history and take α-smoothed median for t
   const effectiveMasteryRunMins =
     passRatio >= 0.67 ? safeElapsed : Math.min(75, Math.round(safeElapsed * 1.45));
   const nextHistory = [
@@ -988,34 +1019,36 @@ export function computeClosedLoopCalibration(params: {
   const medMins = computeMedian(nextHistory);
   const nextTimeMins = Math.round(
     clamp(
-      nextHistory.length >= 2 ? medMins : 0.65 * medMins + 0.35 * prevTimeMins,
+      (1 - alpha) * prevTimeMins + alpha * medMins,
       8,
       75
     )
   );
 
-  // Update mastery m & point mastery flag
+  // Update mastery m & point mastery flag via exponential smoothing + pass check
   let nextMastery: number;
   let nextPointMastery: 0 | 1 | 2;
   if (passRatio >= 0.99) {
-    nextMastery = clamp(Math.max(prevMastery + 0.3, 0.85), 0.1, 0.95);
+    nextMastery = clamp(Math.max((1 - alpha) * prevMastery + alpha * 0.95, 0.85), 0.1, 0.95);
     nextPointMastery = 2;
   } else if (passRatio >= 0.5) {
-    nextMastery = clamp(Math.max(prevMastery + 0.16, 0.58), 0.1, 0.8);
+    nextMastery = clamp(Math.max((1 - alpha) * prevMastery + alpha * passRatio, 0.56), 0.1, 0.82);
     nextPointMastery = 1;
   } else {
-    nextMastery = clamp(Math.min(prevMastery, 0.32), 0.06, 0.45);
+    nextMastery = clamp((1 - alpha) * prevMastery + alpha * passRatio, 0.06, 0.48);
     nextPointMastery = target.masteryLevel === 2 ? 1 : 0;
   }
   nextMastery = Math.round(nextMastery * 100) / 100;
 
   // Compute updated gainPerMin under marginal cap
+  const midCap = Math.max(0.5, mCap - 0.14);
+  const lowCap = Math.max(0.4, mCap - 0.29);
   const nextDiminishing =
-    nextMastery >= 0.84
-      ? 0.16
-      : nextMastery >= 0.70
+    nextMastery >= mCap
+      ? 0.14
+      : nextMastery >= midCap
       ? 0.44
-      : nextMastery >= 0.55
+      : nextMastery >= lowCap
       ? 0.75
       : 1.0;
   const nextRawGainPerMin =

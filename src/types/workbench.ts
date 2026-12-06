@@ -336,20 +336,42 @@ export interface WorkbenchState {
   roiCalibration?: Record<string, KcRoiCalibration>;
   oralExplain30?: Record<string, OralExplain30Record>;
   kcDimensions?: Record<string, KcMemoryDimensions>;
+  engineConfig?: EngineConfig;
+  rubricLossLogs?: RubricLossLogEntry[];
+  resolvedTwinAlerts?: string[];
+  pinnedRoiIds?: string[];
+  trendFeedback?: Record<string, TrendFeedbackRecord>;
+  savedMaterialSnippets?: SavedMaterialSnippet[];
+  coachCheckIns?: Record<string, CoachCheckInRecord>;
+  assignedTasks?: AssignedTaskRecord[];
+  privacyConfig?: PrivacySharingConfig;
   settings: { pomoMin: number };
 }
 
 export type VariantAxis = 'mother' | 'condition' | 'question' | 'context';
 
+export type ScoringPointDiagnosisType =
+  | 'hit'
+  | 'missing_condition'
+  | 'format_flaw'
+  | 'skip_step';
+
+export type ScoringBubbleTone = 'green' | 'yellow' | 'red';
+
 export interface ScoringPointStep {
   id: string;
   order: number;
   title: string;
+  stageLabel?: string; // e.g. 建模/受力分析、原始方程、代入求解、结论含单位
   points: number;
   standardExpression: string;
   keywordGroups: string[][]; // Each inner array is OR-synonyms; student hits >= threshold groups
   minGroupsToFull?: number;
   numericOrFormulaCue?: string[]; // Optional strict token like '= 15' or '↑' or 'kJ/mol'
+  conditionCues?: string[]; // Required applicability/reaction/gamete/text-evidence cues
+  mergedShortcutPatterns?: string[]; // Patterns indicating skipped raw formula (e.g. merged/secondary shortcut)
+  strictRule?: string; // Mandatory redline rule, e.g. "必须写原始公式，合并式不给过程分"
+  upgradeTip?: string; // Concrete standard-answer upgrade advice for this step
   deductionNote: string; // Why graders deduct points here
 }
 
@@ -489,16 +511,34 @@ export interface DeductionPhraseEntry {
   studentFlawedPhrase: string;
   examinerStandardPhrase: string;
   gradingRule: string;
+  diagnosisType?: ScoringPointDiagnosisType;
+  strictRedline?: string;
 }
 
 export interface StepGradeResult {
   step: ScoringPointStep;
   status: 'full' | 'partial' | 'zero';
+  diagnosis: ScoringPointDiagnosisType;
+  diagnosisLabel: '命中' | '缺条件' | '书写不规范' | '跳步';
+  bubbleTone: ScoringBubbleTone;
   earnedPoints: number;
   lostPoints: number;
   matchedTokens: string[];
   missingHints: string[];
   reason: string;
+  whyDeducted: string;
+  upgradeSuggestion: string;
+  matchedLineHint?: number;
+}
+
+export interface RubricUpgradeSuggestion {
+  stepId: string;
+  stepOrder: number;
+  stageLabel: string;
+  diagnosisLabel: '命中' | '缺条件' | '书写不规范' | '跳步';
+  currentGap: string;
+  upgradedExpression: string;
+  ruleRef: string;
 }
 
 export interface GraderEvaluationResult {
@@ -507,8 +547,10 @@ export interface GraderEvaluationResult {
   deductedScore: number;
   scoreRatioPct: number;
   stepResults: StepGradeResult[];
-  studentHighlights: { text: string; matched: boolean }[];
+  studentHighlights: { text: string; matched: boolean; tone?: ScoringBubbleTone }[];
   triggeredDeductions: string[];
+  upgradeSuggestions: RubricUpgradeSuggestion[];
+  overallUpgradeAdvice: string;
   summaryVerdict: string;
 }
 
@@ -688,11 +730,100 @@ export interface ErrorImmunitySnapshot {
   singleOffFilteredCount: number;
   overallImmunityPct: number;
   totalLeakScoreAtRisk: number;
+  cleanStreakTarget?: number;
   priorityTargets: CausalNodeStats[];
   branches: CausalBranchSummary[];
 }
 
-export type PaperStrategyId = 'math' | 'phy' | 'chem' | 'bio' | 'lizong150';
+export type PaperStrategyId =
+  | 'chinese'
+  | 'math'
+  | 'english'
+  | 'phy'
+  | 'chem'
+  | 'bio'
+  | 'lizong150';
+
+export interface NationalBaselineStatItem {
+  id: string;
+  category: string;
+  questionTypeLabel: string;
+  countInPaper: number;
+  bankSampleCount: number;
+  fullPoints: number;
+  avgMinPerQuestion: number;
+  allocatedMinutes: number;
+  pointsPerMin: number;
+}
+
+export interface SpeedCurvePoint {
+  minute: number;
+  label: string;
+  baselineRate: number;
+  personalRate: number;
+  cumulativeBaseline: number;
+  cumulativePersonal: number;
+  isBlackHole: boolean;
+}
+
+export interface TimeoutBlackHoleItem {
+  id: string;
+  title: string;
+  subj: SubjectKey;
+  categoryLabel: string;
+  avgMinutesSpent: number;
+  baselineMinutes: number;
+  scorePerMin: number;
+  baselineScorePerMin: number;
+  lostPointsEstimate: number;
+  remedy: string;
+}
+
+export interface PersonalSpeedProfile {
+  points: SpeedCurvePoint[];
+  avgPersonalRate: number;
+  avgBaselineRate: number;
+  dataSourceLabel: string;
+  sampleCount: number;
+  blackHoles: TimeoutBlackHoleItem[];
+}
+
+export interface BattleSheetSummary {
+  timeByCategory: {
+    category: string;
+    questionRange: string;
+    minutes: number;
+    points: number;
+    stopLossMin: number;
+    note: string;
+  }[];
+  customOrder: string;
+  orderRationale: string;
+  subjectStrengthRanking: {
+    subj: SubjectKey;
+    label: string;
+    ratioPct: number;
+    score: number;
+    full: number;
+  }[];
+  abandonRules: {
+    target: string;
+    budgetOverMin: number;
+    action: string;
+  }[];
+  prioritizedChecks: {
+    rank: number;
+    trap: string;
+    incidentCount: number;
+    sharePct: number;
+    checkAction: string;
+  }[];
+  cardFillMarks: {
+    minuteMark: string;
+    scope: string;
+    note: string;
+  }[];
+}
 
 export interface ExamStrategySegment {
   id: string;
@@ -720,6 +851,10 @@ export interface ExamStrategyPlan {
   simulatedScore: number;
   targetBracketLabel: string;
   predictedExecutionBonus: number;
+  stopLossMultiplier?: number;
+  nationalBaselineStats: NationalBaselineStatItem[];
+  speedProfile: PersonalSpeedProfile;
+  battleSheet: BattleSheetSummary;
   questionOrderPlan: {
     recommendedOrder: string;
     reason: string;
@@ -916,6 +1051,8 @@ export interface FullSimulationRecord {
   accuracyPct?: number;
   scoreDeltaVsPrev?: number;
   wrongQuestionCount: number;
+  stuckDrillsTriggered?: number;
+  stuckDrillsPassed?: number;
 }
 
 export type FirstPrincipleId =
@@ -995,6 +1132,9 @@ export interface EnergyScheduleAdaptation {
   anxietyProtocolRequired: boolean;
   interventionTitle: string;
   interventionSteps: string[];
+  behaviorFatigueScore?: number;
+  behaviorSignals?: string[];
+  isPreExamTwoWeekMode?: boolean;
 }
 
 export interface KcNode {
@@ -1131,5 +1271,76 @@ export interface KcMemoryDimensions {
   transferFailureCount: number;
   rushCorrectCount: number;
 }
+
+export interface EngineConfig {
+  roiEmaAlpha: number; // 默认 0.30，练习后指数平滑速率
+  roiMCap: number; // 默认 0.84，单 KC 掌握度边际上限
+  twinColdStartN: number; // 默认 50，冷启动只观察不报警题数阈值
+  twinLuckyGuessRatio: number; // 默认 0.30，蒙对短时阈值比例
+  immunityCleanStreakTarget: number; // 默认 3，连续不犯次数达成免疫
+  strategyStopLossMult: number; // 默认 1.5，超时止损倍数
+  fsrsTargetRetention: number; // 默认 0.90，记忆保留目标
+  preExamTwoWeekMode: 'auto' | 'on' | 'off'; // 考前两周减量提频保底模式
+}
+
+export interface RubricLossLogEntry {
+  id: string;
+  date: string;
+  subj: SubjectKey;
+  rubricTitle: string;
+  stageLabel: string;
+  stepTitle: string;
+  lostPoints: number;
+  totalPoints: number;
+  diagnosisLabel: string;
+  reason: string;
+}
+
+export interface SavedMaterialSnippet {
+  id: string;
+  subj: SubjectKey;
+  title: string;
+  content: string;
+  category: string;
+  savedAt: string;
+}
+
+export interface TrendFeedbackRecord {
+  id: string;
+  predictionId: string;
+  status: 'pending' | 'hit' | 'miss';
+  note?: string;
+  updatedAt: string;
+}
+
+export interface CoachCheckInRecord {
+  date: string;
+  focusAnswer: string;
+  blockAnswer: string;
+  commitmentAnswer: string;
+  coachFeedback: string;
+}
+
+export interface AssignedTaskRecord {
+  id: string;
+  title: string;
+  subj: SubjectKey;
+  chapId?: string;
+  lessonId?: string;
+  assignedBy: string;
+  dueLabel: string;
+  note: string;
+  completed: boolean;
+  createdAt: string;
+}
+
+export interface PrivacySharingConfig {
+  teacherCanViewErrors: boolean;
+  teacherCanViewScoreBand: boolean;
+  teacherCanAssign: boolean;
+  parentMode: 'trend_only' | 'trend_plus_focus' | 'full_readonly';
+  peerShowRank: boolean;
+}
+
 
 

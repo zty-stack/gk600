@@ -323,13 +323,46 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
         {/* Right: Real-time Cognitive Bandwidth & Dynamic Difficulty Scheduling Result */}
         <div className={`lg:col-span-6 rounded-xl border p-4 space-y-3.5 ${regimeColor}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-2.5">
-            <div className="text-sm font-bold">{adaptation.regimeTitle}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-bold">{adaptation.regimeTitle}</span>
+              {adaptation.isPreExamTwoWeekMode && (
+                <span className="rounded border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-900">
+                  考前两周减量提频保底
+                </span>
+              )}
+            </div>
             <div className="font-mono-num text-xs font-bold">
               认知带宽 {adaptation.readinessScore}/100 · 透支风险 {adaptation.burnoutRiskPct}%
             </div>
           </div>
 
           <p className="text-xs leading-relaxed opacity-90">{adaptation.regimeSummary}</p>
+
+          {(adaptation.behaviorFatigueScore !== undefined ||
+            (adaptation.behaviorSignals && adaptation.behaviorSignals.length > 0)) && (
+            <div className="rounded-lg border border-black/10 bg-white/80 p-2.5 text-[11px] space-y-1">
+              <div className="flex items-center justify-between font-bold text-slate-800">
+                <span>行为遥测先于自评推断</span>
+                <span className="font-mono-num">
+                  行为疲劳度 {adaptation.behaviorFatigueScore ?? 0}/100
+                </span>
+              </div>
+              {adaptation.behaviorSignals && adaptation.behaviorSignals.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {adaptation.behaviorSignals.map((sig, idx) => (
+                    <span
+                      key={idx}
+                      className="rounded border border-slate-200 bg-[#F8F6F1] px-2 py-0.5 text-[10px] text-slate-700"
+                    >
+                      {sig}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-slate-500">当前做题停顿与改选节律平稳，无隐性疲劳异常。</div>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-3 gap-2 rounded-lg border border-black/10 bg-white/80 p-3 text-center font-mono-num">
             <div>

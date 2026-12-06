@@ -12,6 +12,7 @@ import {
   Flag,
   Play,
   ShieldAlert,
+  Zap,
 } from 'lucide-react';
 import { SUBJECTS, SUBJECT_BG, SUBJECT_INK } from '../data/curriculum';
 import {
@@ -19,6 +20,7 @@ import {
   FullSimPaper,
   FullSimPresetId,
   FullSimulationRecord,
+  PaperStrategyId,
   SubjectKey,
   WorkbenchState,
 } from '../types/workbench';
@@ -27,10 +29,12 @@ import {
   buildFullSimulationPaper,
   gradeFullSimulationPaper,
 } from '../utils/fullExamEngine';
+import { buildExamStrategyPlan } from '../utils/examStrategyEngine';
 import { SciText } from '../utils/sciText';
 
 interface FullExamSimViewProps {
   state: WorkbenchState;
+  initialPresetId?: FullSimPresetId | null;
   onFinishSimulation: (
     record: FullSimulationRecord,
     mistakePayloads: {
@@ -47,6 +51,7 @@ interface FullExamSimViewProps {
   ) => void;
   onOpenLesson: (lessonId: string) => void;
   onOpenImmunity: () => void;
+  onOpenTimeMachine?: () => void;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -64,14 +69,25 @@ function formatCountdown(sec: number): string {
 
 export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
   state,
+  initialPresetId,
   onFinishSimulation,
   onOpenLesson,
   onOpenImmunity,
+  onOpenTimeMachine,
 }) => {
   const [phase, setPhase] = useState<'lobby' | 'exam' | 'report'>('lobby');
-  const [selectedPreset, setSelectedPreset] = useState<FullSimPresetId>('phy-sc2026');
+  const [selectedPreset, setSelectedPreset] = useState<FullSimPresetId>(
+    initialPresetId || 'phy-sc2026'
+  );
   const [clockSpeed, setClockSpeed] = useState<1 | 10>(1);
   const [stressTestMode, setStressTestMode] = useState(true);
+  const [stuckDrillEnabled, setStuckDrillEnabled] = useState(true);
+
+  useEffect(() => {
+    if (initialPresetId && phase === 'lobby') {
+      setSelectedPreset(initialPresetId);
+    }
+  }, [initialPresetId, phase]);
 
   // Active exam state
   const [paper, setPaper] = useState<FullSimPaper | null>(null);
@@ -85,6 +101,14 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
   const [showMaterial, setShowMaterial] = useState(true);
   const [omrFilterPending, setOmrFilterPending] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+
+  // Mid-exam stuck-question drill state
+  const [stuckDrillOpen, setStuckDrillOpen] = useState(false);
+  const [stuckDrillSec, setStuckDrillSec] = useState(15);
+  const [stuckDrillFeedback, setStuckDrillFeedback] = useState<string | null>(null);
+  const [stuckDrillsTriggered, setStuckDrillsTriggered] = useState(0);
+  const [stuckDrillsPassed, setStuckDrillsPassed] = useState(0);
+  const [stuckDrillAutoFiredQs, setStuckDrillAutoFiredQs] = useState<Record<string, boolean>>({});
 
   // Report state
   const [reportData, setReportData] = useState<{
@@ -109,7 +133,8 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
       timeByQ,
       switchesByQ,
       elapsedMin,
-      state
+      state,
+      { triggered: stuckDrillsTriggered, passed: stuckDrillsPassed }
     );
     onFinishSimulation(graded.record, graded.mistakePayloads);
     setReportData({
@@ -119,6 +144,7 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
     });
     setReportFilter(graded.mistakePayloads.length > 0 ? 'wrong_only' : 'all');
     setConfirmSubmitOpen(false);
+    setStuckDrillOpen(false);
     setPhase('report');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -165,8 +191,62 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
     setSwitchesByQ({});
     setConfirmSubmitOpen(false);
     setOmrFilterPending(false);
+    setStuckDrillOpen(false);
+    setStuckDrillFeedback(null);
+    setStuckDrillsTriggered(0);
+    setStuckDrillsPassed(0);
+    setStuckDrillAutoFiredQs({});
     setPhase('exam');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const triggerStuckQuestionDrill = () => {
+    if (!activeQuestion) return;
+    setStuckDrillSec(15);
+    setStuckDrillFeedback(null);
+    setStuckDrillsTriggered((c) => c + 1);
+    setStuckDrillAutoFiredQs((prev) => ({ ...prev, [activeQuestion.id]: true }));
+    setStuckDrillOpen(true);
+  };
+
+  const handleStuckDrillChoice = (choice: 'grind' | 'protocol' | 'blind_skip') => {
+    if (!paper || !activeQuestion) return;
+    if (choice === 'grind') {
+      setStuckDrillFeedback(
+        '【心态塌方警报】继续死磕将再烧掉 4 分钟并引发后面 2 道中档稳分题来不及审题！考场遇到卡壳超过止损线，必须“呼吸归零 + 写下框架/保底项 + 标 △ 撤退”。请重选正确脱敏动作。'
+      );
+      return;
+    }
+    if (choice === 'blind_skip') {
+      setStuckDrillFeedback(
+        '【回防漏题风险】不标 △ 直接跳过极易在最后 5 分钟忘掉回补，且主观题留白比写上原始公式少拿 2–4 分过程分！请执行标准止损协议。'
+      );
+      return;
+    }
+    // protocol passed
+    setStuckDrillsPassed((p) => p + 1);
+    setFlaggedIds((prev) => ({ ...prev, [activeQuestion.id]: true }));
+    if (activeQuestion.type === 'open') {
+      setOpenDrafts((prev) => {
+        const cur = (prev[activeQuestion.id] || '').trim();
+        if (cur.length > 0) return prev;
+        const cue = activeQuestion.rubricKeywords?.[0] || '基本定律与已知边界条件';
+        return {
+          ...prev,
+          [activeQuestion.id]: `（已按止损协议先写出核心切入式/采分关键词：${cue}，标△后待余时回补）`,
+        };
+      });
+    } else if (!isQuestionAnswered(activeQuestion.id, activeQuestion.type)) {
+      setObjectiveAnswers((prev) => ({
+        ...prev,
+        [activeQuestion.id]: activeQuestion.type === 'multi' ? [0] : 1,
+      }));
+    }
+    setStuckDrillOpen(false);
+    setStuckDrillFeedback(null);
+    if (curIdx < paper.questions.length - 1) {
+      setCurIdx(curIdx + 1);
+    }
   };
 
   const toggleObjectiveOption = (qId: string, qType: 'single' | 'multi', optIdx: number) => {
@@ -212,6 +292,34 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
     : 0;
 
   const activeQuestionTime = activeQuestion ? timeByQ[activeQuestion.id] || 0 : 0;
+
+  // Auto-trigger Mid-Exam Stuck-Question Drill once when stalling on a question
+  useEffect(() => {
+    if (
+      phase !== 'exam' ||
+      !stuckDrillEnabled ||
+      !stressTestMode ||
+      stuckDrillOpen ||
+      !activeQuestion ||
+      stuckDrillsTriggered >= 2 ||
+      stuckDrillAutoFiredQs[activeQuestion.id]
+    ) {
+      return;
+    }
+    if (activeQuestionTime >= 45) {
+      triggerStuckQuestionDrill();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, activeQuestionTime, stuckDrillEnabled, stressTestMode, stuckDrillOpen, activeQuestion?.id]);
+
+  // 15-second decision timer inside stuck-question drill
+  useEffect(() => {
+    if (!stuckDrillOpen) return;
+    const t = window.setInterval(() => {
+      setStuckDrillSec((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [stuckDrillOpen]);
 
   const activeStressWarning = useMemo(() => {
     if (!stressTestMode || !paper) return null;
@@ -301,12 +409,12 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
             </div>
 
             {/* Simulation Settings Bar */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
               <div className="rounded-lg border border-slate-200 bg-[#F8F6F1] p-3.5 flex items-center justify-between gap-3">
                 <div>
                   <div className="text-xs font-bold text-slate-900">应激脱敏计时倍速</div>
                   <div className="text-[11px] text-slate-500">
-                    10× 加压模式适合快速体验时间流逝与考场紧迫感脱敏
+                    10× 加压模式快速模拟时间流逝与紧迫感脱敏
                   </div>
                 </div>
                 <div className="inline-flex rounded-md border border-slate-200 bg-white p-0.5 text-xs shrink-0">
@@ -335,7 +443,7 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                 <div>
                   <div className="text-xs font-bold text-slate-900">考场应急止损提示</div>
                   <div className="text-[11px] text-slate-500">
-                    单题超 90 秒 / 临场节奏节点 / 8 分钟涂卡红线自动弹窗预警
+                    单题超 90 秒 / 检查节点 / 8 分钟涂卡红线预警
                   </div>
                 </div>
                 <button
@@ -347,7 +455,30 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                       : 'border-slate-300 bg-white text-slate-600'
                   }`}
                 >
-                  {stressTestMode ? '已开启脱敏护航' : '纯净无提示考场'}
+                  {stressTestMode ? '已开启护航' : '纯净考场'}
+                </button>
+              </div>
+
+              <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-1">
+                    <Zap className="h-3.5 w-3.5 text-amber-700" />
+                    <span>中途「卡题」压力脱敏演练</span>
+                  </div>
+                  <div className="text-[11px] text-slate-600">
+                    滞留自动或手动触发 15s 断片止损决策训练
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStuckDrillEnabled((v) => !v)}
+                  className={`rounded-md border px-3 py-1.5 text-xs font-bold cursor-pointer shrink-0 ${
+                    stuckDrillEnabled
+                      ? 'border-amber-400 bg-amber-100 text-amber-950'
+                      : 'border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {stuckDrillEnabled ? '演练开启' : '已关闭'}
                 </button>
               </div>
             </div>
@@ -451,7 +582,16 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={triggerStuckQuestionDrill}
+                  className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                >
+                  <Zap className="h-3.5 w-3.5 text-amber-700" />
+                  <span>触发中途卡题演练</span>
+                </button>
+
                 <div
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono-num text-sm font-bold ${
                     remainingSec <= 8 * 60
@@ -468,7 +608,7 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmSubmitOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
                 >
                   <FileCheck2 className="h-3.5 w-3.5" />
                   <span>交卷并自动批改</span>
@@ -506,6 +646,78 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
               <div className="rounded-lg border border-red-200 bg-red-50/80 px-3.5 py-2 flex items-center gap-2 text-xs text-red-950 font-medium">
                 <ShieldAlert className="h-4 w-4 text-red-700 shrink-0" />
                 <span>{activeStressWarning}</span>
+              </div>
+            )}
+
+            {/* Mid-Exam Stuck-Question Desensitization Drill Modal/Panel */}
+            {stuckDrillOpen && activeQuestion && (
+              <div className="rounded-xl border-2 border-amber-400 bg-[#FFFDF7] p-4 space-y-3 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-amber-950">
+                    <Zap className="h-4 w-4 text-amber-700 shrink-0" />
+                    <span>
+                      考场突发「卡题」压力脱敏演练 · {activeQuestion.noLabel}（已耗时{' '}
+                      {activeQuestionTime}s）
+                    </span>
+                  </div>
+                  <div className="font-mono-num rounded bg-slate-900 px-2.5 py-0.5 text-xs font-bold text-white">
+                    决策倒计时 {stuckDrillSec}s
+                  </div>
+                </div>
+
+                <div className="text-xs text-slate-700 leading-relaxed">
+                  <b>高压情景：</b>
+                  思路突然卡死/关键转换算不顺，身后还有{' '}
+                  <b className="font-mono-num text-slate-900">
+                    {Math.max(0, paper.questions.length - curIdx - 1)}
+                  </b>{' '}
+                  道待答题目！请先深呼吸 3 秒稳住心率，并在 15 秒内做出正确止损决策：
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => handleStuckDrillChoice('grind')}
+                    className="rounded-lg border border-slate-200 bg-white p-3 text-left hover:border-red-300 cursor-pointer space-y-1"
+                  >
+                    <div className="font-bold text-slate-900">A. 继续死磕 4 分钟</div>
+                    <div className="text-[11px] text-slate-600">
+                      这题好像练过原题，赌一口气一定能算出来。
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleStuckDrillChoice('protocol')}
+                    className="rounded-lg border border-emerald-300 bg-emerald-50/70 p-3 text-left hover:bg-emerald-100/70 cursor-pointer space-y-1"
+                  >
+                    <div className="font-bold text-emerald-950">
+                      B. 留框架/保底项 + 标 △ 撤退
+                    </div>
+                    <div className="text-[11px] text-emerald-900">
+                      {activeQuestion.type === 'open'
+                        ? '写下原始定理与已知式保过程分，立刻标 △ 跳下一题！'
+                        : '排除绝对错项后选保底项，立刻标 △ 转入下一题！'}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleStuckDrillChoice('blind_skip')}
+                    className="rounded-lg border border-slate-200 bg-white p-3 text-left hover:border-amber-300 cursor-pointer space-y-1"
+                  >
+                    <div className="font-bold text-slate-900">C. 空白直接翻页</div>
+                    <div className="text-[11px] text-slate-600">
+                      什么都不写、也不标 △，留待最后再说。
+                    </div>
+                  </button>
+                </div>
+
+                {stuckDrillFeedback && (
+                  <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+                    {stuckDrillFeedback}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -840,10 +1052,20 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                {onOpenTimeMachine && (
+                  <button
+                    type="button"
+                    onClick={onOpenTimeMachine}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100 cursor-pointer whitespace-nowrap"
+                  >
+                    <Clock className="h-3.5 w-3.5 text-blue-700" />
+                    <span>去 18 学习时间机器回放</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenImmunity}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
                 >
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
                   <span>排查本次错因免疫树</span>
@@ -851,15 +1073,15 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPhase('lobby')}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
                 >
                   返回仿真大厅
                 </button>
               </div>
             </div>
 
-            {/* 5 Scorecard Metrics */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 font-mono-num">
+            {/* 6 Scorecard Metrics */}
+            <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 font-mono-num">
               <div className="rounded-xl border border-slate-200 bg-[#F8F6F1] p-4">
                 <div className="text-[11px] font-sans text-slate-500">原始卷面得分</div>
                 <div className="mt-1 text-2xl font-bold text-slate-900">
@@ -900,7 +1122,7 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                 </div>
                 <div className="text-[11px] text-blue-800">客观+主观实得比例</div>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 col-span-2 lg:col-span-1">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
                 <div className="text-[11px] font-sans text-emerald-900 font-semibold">
                   总分较上次进退
                 </div>
@@ -914,7 +1136,127 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                   距 750 目标差 {Math.max(0, 750 - reportData.record.projectedTotal750)} 分
                 </div>
               </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                <div className="text-[11px] font-sans text-amber-900 font-semibold">
+                  卡题止损脱敏率
+                </div>
+                <div className="mt-1 text-2xl font-bold text-amber-950">
+                  {reportData.record.stuckDrillsTriggered
+                    ? `${reportData.record.stuckDrillsPassed || 0}/${reportData.record.stuckDrillsTriggered}`
+                    : '未触发'}
+                </div>
+                <div className="text-[11px] text-amber-800">
+                  {reportData.record.stuckDrillsTriggered
+                    ? '中途断片止损达标数'
+                    : '考中可随时按需触发'}
+                </div>
+              </div>
             </div>
+
+            {/* Plan vs Actual Comparison against 09 Battle Sheet */}
+            {(() => {
+              const presetToStrategy: Record<FullSimPresetId, PaperStrategyId> = {
+                'phy-sc2026': 'phy',
+                'chem-sc2026': 'chem',
+                'bio-sc2026': 'bio',
+                'math-sc2025': 'math',
+                'lizong-2025': 'lizong150',
+                'cd-y1-mix': 'lizong150',
+                'chinese-2025': 'chinese',
+                'english-2025': 'english',
+              };
+              const strategyPlan = buildExamStrategyPlan(
+                presetToStrategy[paper.presetId] || 'phy',
+                state
+              );
+              const objGrades = reportData.itemGrades.filter((g) => {
+                const q = paper.questions.find((qq) => qq.id === g.questionId);
+                return q && q.type !== 'open';
+              });
+              const openGrades = reportData.itemGrades.filter((g) => {
+                const q = paper.questions.find((qq) => qq.id === g.questionId);
+                return q && q.type === 'open';
+              });
+              const objActualMins = Math.max(
+                1,
+                Math.round(objGrades.reduce((s, g) => s + g.timeSpentSec, 0) / 60)
+              );
+              const openActualMins = Math.max(
+                1,
+                Math.round(openGrades.reduce((s, g) => s + g.timeSpentSec, 0) / 60)
+              );
+              const objPlannedMins = strategyPlan.battleSheet.timeByCategory
+                .filter((b) => /选择|客观|听力|阅读/.test(b.category))
+                .reduce((s, b) => s + b.minutes, 0) || Math.round(strategyPlan.totalMinutes * 0.4);
+              const openPlannedMins = Math.max(10, strategyPlan.totalMinutes - objPlannedMins);
+
+              return (
+                <div className="rounded-xl border border-slate-200 bg-[#FDFBF7] p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">
+                      与 09 考场作战表「计划 vs 实际」复盘对比
+                    </span>
+                    <span className="font-mono-num text-[11px] text-slate-500">
+                      止损红线系数 ×{(strategyPlan.stopLossMultiplier ?? 1.5).toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse font-mono-num text-[11px]">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500 font-sans">
+                          <th className="py-1.5 pr-3">维度</th>
+                          <th className="py-1.5 px-3">09 作战表计划</th>
+                          <th className="py-1.5 px-3">本次仿真实际</th>
+                          <th className="py-1.5 pl-3">偏差判定</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr>
+                          <td className="py-1.5 pr-3 font-sans font-semibold text-slate-800">总用时</td>
+                          <td className="py-1.5 px-3">{paper.totalMinutes} 分钟</td>
+                          <td className="py-1.5 px-3">{reportData.record.elapsedMinutes} 分钟</td>
+                          <td className="py-1.5 pl-3 font-sans">
+                            {reportData.record.elapsedMinutes <= paper.totalMinutes
+                              ? '节奏可控（未超时）'
+                              : '超预算，需提速止损'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="py-1.5 pr-3 font-sans font-semibold text-slate-800">客观选择段</td>
+                          <td className="py-1.5 px-3">{objPlannedMins} 分钟</td>
+                          <td className="py-1.5 px-3">{objActualMins} 分钟</td>
+                          <td className="py-1.5 pl-3 font-sans">
+                            {objActualMins > objPlannedMins ? '前段偏慢，挤压大题时间' : '稳健推进'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="py-1.5 pr-3 font-sans font-semibold text-slate-800">主观大题段</td>
+                          <td className="py-1.5 px-3">{openPlannedMins} 分钟</td>
+                          <td className="py-1.5 px-3">{openActualMins} 分钟</td>
+                          <td className="py-1.5 pl-3 font-sans">
+                            {openGrades.some((g) => g.timeSpentSec >= 90)
+                              ? '存在单题超时黑洞'
+                              : '耗时均衡'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="py-1.5 pr-3 font-sans font-semibold text-slate-800">折算学科分</td>
+                          <td className="py-1.5 px-3">{strategyPlan.simulatedScore} 分</td>
+                          <td className="py-1.5 px-3 text-blue-800 font-bold">
+                            {reportData.record.scaledSubjectScore} 分
+                          </td>
+                          <td className="py-1.5 pl-3 font-sans">
+                            {reportData.record.scaledSubjectScore >= strategyPlan.simulatedScore
+                              ? '达到作战目标'
+                              : `差 ${strategyPlan.simulatedScore - reportData.record.scaledSubjectScore} 分`}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Item-by-Item Diagnostic Review */}
@@ -992,7 +1334,9 @@ export const FullExamSimView: React.FC<FullExamSimViewProps> = ({
                           <span>
                             得分 <b className="text-slate-900">{g.earnedPoints}</b>/{g.maxPoints}
                           </span>
-                          <span>耗时 {g.timeSpentSec}s</span>
+                          <span className={g.timeSpentSec >= 90 ? 'font-bold text-red-700' : ''}>
+                            耗时 {g.timeSpentSec}s{g.timeSpentSec >= 90 ? '（超时黑洞）' : ''}
+                          </span>
                           {g.answerSwitches > 0 && (
                             <span className="text-amber-800">改选 {g.answerSwitches} 次</span>
                           )}

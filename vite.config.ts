@@ -88,8 +88,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -97,9 +97,53 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      chunkSizeWarningLimit: 950,
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('react') || id.includes('scheduler')) return 'vendor-react';
+              if (id.includes('d3') || id.includes('lucide-react') || id.includes('motion')) {
+                return 'vendor-viz';
+              }
+              return 'vendor-misc';
+            }
+            if (id.includes('realExams2020_2026') || id.includes('extracted/real_exams')) {
+              return 'data-exams-recent';
+            }
+            if (id.includes('sichuanRealExams') || id.includes('gaokao1Exams')) {
+              return 'data-exams-archive';
+            }
+            if (id.includes('municipalMocks') || id.includes('exam_templates_2020_2026')) {
+              return 'data-exams-templates';
+            }
+            if (
+              id.includes('extracted/lessons') ||
+              id.includes('mastery750') ||
+              id.includes('lessonEnrichment')
+            ) {
+              return 'data-lessons';
+            }
+            if (id.includes('questionGenesPhy')) return 'data-genes-phy';
+            if (id.includes('questionGenesChem')) return 'data-genes-chem';
+            if (id.includes('questionGenesBio')) return 'data-genes-bio';
+            if (id.includes('questionGenesMath')) return 'data-genes-math';
+            if (id.includes('questionGenesHumanities')) return 'data-genes-hum';
+            if (id.includes('questionGenes') || id.includes('motherStructureRegistry')) {
+              return 'data-genes-core';
+            }
+            if (id.includes('src/data/topology') || id.includes('atomic_topology')) {
+              return 'data-topology';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
       dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
     },

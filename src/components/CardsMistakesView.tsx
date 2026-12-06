@@ -32,6 +32,7 @@ import {
 import {
   ScheduleStrategy,
   buildScientificCardSchedule,
+  buildVariantCheckForCard,
   computeRetrievability,
   evaluateActiveRetrieval,
   getCardMetrics,
@@ -215,11 +216,12 @@ export const CardsMistakesView: React.FC<CardsMistakesViewProps> = ({
   const [cursor, setCursor] = useState(0);
   const [pinnedIdx, setPinnedIdx] = useState<number | null>(null);
 
-  // Active Retrieval state before flipping
+  // Active Retrieval state before flipping + Post-review 1-question variant verification
   const [recallInput, setRecallInput] = useState('');
   const [recallEval, setRecallEval] = useState<ReturnType<typeof evaluateActiveRetrieval> | null>(
     null
   );
+  const [variantPick, setVariantPick] = useState<number | null>(null);
 
   // Mistakes filters & manual add
   const [trapFilter, setTrapFilter] = useState<string>('all');
@@ -300,10 +302,21 @@ export const CardsMistakesView: React.FC<CardsMistakesViewProps> = ({
     return cardQueue.length ? cardQueue[cursor % cardQueue.length] : null;
   }, [pinnedIdx, cardQueue, cursor, state, today]);
 
+  const targetRetention = state.engineConfig?.fsrsTargetRetention ?? 0.9;
+
   const intervalPreviews = useMemo(() => {
     if (!activeEntry) return null;
-    return previewFsrsIntervals(state.cardState[String(activeEntry.idx)], today);
-  }, [activeEntry, state.cardState, today]);
+    return previewFsrsIntervals(
+      state.cardState[String(activeEntry.idx)],
+      today,
+      targetRetention
+    );
+  }, [activeEntry, state.cardState, today, targetRetention]);
+
+  const inlineVariant = useMemo(() => {
+    if (!activeEntry) return null;
+    return buildVariantCheckForCard(activeEntry.card, activeEntry.interference);
+  }, [activeEntry]);
 
   const trapOptions = useMemo(() => {
     const base = Object.keys(TRAP_ADVICE);
@@ -395,6 +408,7 @@ export const CardsMistakesView: React.FC<CardsMistakesViewProps> = ({
     setFlipped(false);
     setRecallInput('');
     setRecallEval(null);
+    setVariantPick(null);
   };
 
   const handleSelectSubjFilter = (next: SubjectFilter) => {
@@ -695,6 +709,65 @@ export const CardsMistakesView: React.FC<CardsMistakesViewProps> = ({
                       <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-sm leading-relaxed text-slate-800">
                         <SciText text={activeEntry.card.a} />
                       </div>
+
+                      {inlineVariant && (
+                        <div className="rounded-xl border border-slate-200 bg-[#FDFBF7] p-3.5 space-y-2.5 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-slate-900">
+                              第③步：一屏即时变式校验（{inlineVariant.sourceLabel}）
+                            </span>
+                            <span className="font-mono-num text-[11px] text-slate-500">
+                              目标保留率 {Math.round(targetRetention * 100)}%
+                            </span>
+                          </div>
+                          <div className="font-medium text-slate-800 leading-relaxed">
+                            <SciText text={inlineVariant.stem} />
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            {inlineVariant.opts.map((opt, oi) => {
+                              const picked = variantPick === oi;
+                              const isAns = oi === inlineVariant.correctIdx;
+                              let cls = 'border-slate-200 bg-white text-slate-700 hover:border-blue-400';
+                              if (variantPick !== null) {
+                                if (isAns) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                                else if (picked) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                                else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+                              }
+                              return (
+                                <button
+                                  key={oi}
+                                  type="button"
+                                  onClick={() => setVariantPick(oi)}
+                                  className={`text-left rounded-lg border px-2.5 py-2 transition-colors cursor-pointer ${cls}`}
+                                >
+                                  <span className="font-mono-num font-bold mr-1">
+                                    {String.fromCharCode(65 + oi)}.
+                                  </span>
+                                  <SciText text={opt} />
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {variantPick !== null && (
+                            <div
+                              className={`rounded-lg border px-3 py-2 text-[11px] leading-relaxed ${
+                                variantPick === inlineVariant.correctIdx
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                                  : 'border-rose-200 bg-rose-50 text-rose-900'
+                              }`}
+                            >
+                              <b>
+                                {variantPick === inlineVariant.correctIdx
+                                  ? '变式过关 ✓：可放心点下方「3·记住」或「4·秒杀」'
+                                  : '变式掉坑 ✕：建议点下方「1·重来」或「2·困难」加固'}
+                              </b>
+                              <div className="mt-0.5 text-slate-700">
+                                <SciText text={inlineVariant.why} />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

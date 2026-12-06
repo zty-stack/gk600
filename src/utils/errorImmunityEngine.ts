@@ -258,9 +258,16 @@ export function inferCausalRootFromMistake(m: MistakeRecord): CausalRootId {
   return inferCausalRootIdFromMistakeRecord(m);
 }
 
+const IMMUNITY_CACHE = new WeakMap<
+  WorkbenchState,
+  ErrorImmunitySnapshot & { kcErrorBank: KcErrorBankEntry[] }
+>();
+
 export function computeErrorImmunitySnapshot(
   state: WorkbenchState
 ): ErrorImmunitySnapshot & { kcErrorBank: KcErrorBankEntry[] } {
+  const cached = IMMUNITY_CACHE.get(state);
+  if (cached) return cached;
   const unified = buildUnifiedKnowledgeTelemetrySnapshot(state);
   const incidentsByRoot = new Map<CausalRootId, CausalIncidentRecord[]>();
   CAUSAL_ROOT_DEFS.forEach((d) => incidentsByRoot.set(d.id, []));
@@ -334,6 +341,11 @@ export function computeErrorImmunitySnapshot(
   });
 
   const checksMap = state.immunityChecks || {};
+  const cleanStreakTarget = clamp(
+    state.engineConfig?.immunityCleanStreakTarget ?? 3,
+    2,
+    5
+  );
 
   // Build node stats
   const nodeStats: CausalNodeStats[] = CAUSAL_ROOT_DEFS.map((def) => {
@@ -361,13 +373,13 @@ export function computeErrorImmunitySnapshot(
     let status: ImmunityStatus = 'untouched';
     if (incidentCount === 0) {
       status = 'untouched';
+    } else if (verifiedCleanCount >= cleanStreakTarget && recurrenceRatePct < 36) {
+      status = 'immunized';
     } else if (
       incidentCount >= 2 &&
       (recurrenceRatePct >= 40 || unmasteredCount >= 2)
     ) {
       status = 'recurring_critical';
-    } else if (verifiedCleanCount >= 2 && recurrenceRatePct < 30) {
-      status = 'immunized';
     } else {
       status = 'watching';
     }
@@ -495,16 +507,19 @@ export function computeErrorImmunitySnapshot(
       ? Math.round(touched.reduce((a, n) => a + n.immunityScorePct, 0) / touched.length)
       : 100;
 
-  return {
+  const res = {
     totalIncidents,
     activeRecurringNodesCount,
     singleOffFilteredCount,
     overallImmunityPct,
     totalLeakScoreAtRisk,
+    cleanStreakTarget,
     priorityTargets: fallbackTargets,
     branches,
     kcErrorBank: unified.kcErrorBank,
   };
+  IMMUNITY_CACHE.set(state, res);
+  return res;
 }
 
 export function getBranchLabel(branchId: CausalBranchId): string {

@@ -74,6 +74,7 @@ interface TodayViewProps {
   onNavigate: (tab: string) => void;
   onOpenCapture?: () => void;
   onOpenCommandPalette?: () => void;
+  onToggleAssignedTask?: (taskId: string) => void;
 }
 
 export const TodayView: React.FC<TodayViewProps> = ({
@@ -93,6 +94,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onNavigate,
   onOpenCapture,
   onOpenCommandPalette,
+  onToggleAssignedTask,
 }) => {
   const today = todayIso();
   const [selectedDate, setSelectedDate] = useState(
@@ -121,12 +123,19 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const doneIds = state.done[selectedDate] || [];
   const doneCount = tasks.filter((t) => doneIds.includes(t.id)).length;
 
-  const dueCardsCount = ALL_CARDS.filter((_, i) => {
-    const st = state.cardState[String(i)];
-    return !st || st.due <= today;
-  }).length;
+  const dueCardsCount = useMemo(
+    () =>
+      ALL_CARDS.filter((_, i) => {
+        const st = state.cardState[String(i)];
+        return !st || st.due <= today;
+      }).length,
+    [state.cardState, today]
+  );
 
-  const dueWrongsCount = state.wrongs.filter((w) => !w.mastered && w.nextReviewAt <= today).length;
+  const dueWrongsCount = useMemo(
+    () => state.wrongs.filter((w) => !w.mastered && w.nextReviewAt <= today).length,
+    [state.wrongs, today]
+  );
 
   const top5Roi = useMemo(() => getTop5RoiTargets(state), [state]);
   const twinSnapshot = useMemo(() => computeDigitalTwinSnapshot(state), [state]);
@@ -220,12 +229,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
               实测 <b className="text-slate-900">{nowScore} 分</b>
             </span>
             <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="font-mono-num text-emerald-800 font-semibold">
+              区间 {twinSnapshot.effectiveBandNow[0]}–{twinSnapshot.effectiveBandNow[1]} 分
+              （7日 {twinSnapshot.correctedGain7Day >= 0 ? '↗ +' : '↘ '}
+              {twinSnapshot.correctedGain7Day.toFixed(1)}）
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
             <span className="font-mono-num text-blue-700 font-semibold">
               阶段目标 {stageTgtScore} / 总目标 {tgtScore} 分
             </span>
             <span aria-hidden="true" className="text-slate-300">·</span>
             <span className="font-mono-num text-slate-500">
-              距满分总计划还差 {gapToTarget} 分
+              还差 {gapToTarget} 分
             </span>
           </div>
           <span className="font-mono-num text-slate-500">
@@ -252,6 +267,22 @@ export const TodayView: React.FC<TodayViewProps> = ({
             <span className="font-bold text-blue-800">
               带宽 {adaptation.readinessScore}/100 ({adaptation.recommendedBlockMins}m 节拍)
             </span>
+            {adaptation.isPreExamTwoWeekMode && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="rounded border border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-emerald-800 whitespace-nowrap">
+                  考前两周减量提频保底
+                </span>
+              </>
+            )}
+            {(adaptation.behaviorFatigueScore ?? 0) >= 40 && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-amber-900 whitespace-nowrap">
+                  行为疲劳分 {adaptation.behaviorFatigueScore}
+                </span>
+              </>
+            )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -422,6 +453,71 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Teacher-Assigned Tasks Strip (from 16 Relationship Layer, respects teacherCanAssign permission) */}
+        {(state.privacyConfig?.teacherCanAssign !== false) &&
+          (state.assignedTasks || []).filter((t) => !t.completed).length > 0 && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-blue-950">
+                  老师协同布置靶向任务（{(state.assignedTasks || []).filter((t) => !t.completed).length} 项待办）
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('review:network')}
+                  className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  管理权限与协同 →
+                </button>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {(state.assignedTasks || [])
+                  .filter((t) => !t.completed)
+                  .slice(0, 3)
+                  .map((task) => (
+                    <div
+                      key={task.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-white px-3 py-1.5"
+                    >
+                      <div className="min-w-0 flex flex-wrap items-center gap-2">
+                        <span
+                          className="font-bold"
+                          style={{ color: SUBJECT_INK[task.subj] }}
+                        >
+                          {SUBJECTS[task.subj].short}
+                        </span>
+                        <span className="font-semibold text-slate-900 truncate">
+                          {task.title}
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          {task.assignedBy} · {task.dueLabel}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {task.lessonId && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLesson(task.lessonId!)}
+                            className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer whitespace-nowrap"
+                          >
+                            去完成
+                          </button>
+                        )}
+                        {onToggleAssignedTask && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleAssignedTask(task.id)}
+                            className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer whitespace-nowrap"
+                          >
+                            标已完成
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
 
         {/* Minimalist Collapse / Expand Bar for Secondary Dashboards */}
         <div className="pt-2 border-t border-slate-100 flex items-center justify-between">

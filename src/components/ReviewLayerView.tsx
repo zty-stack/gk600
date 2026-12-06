@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -12,17 +12,27 @@ import {
   Flame,
   GitBranch,
   HelpCircle,
+  History,
   Layers,
+  Lock,
+  MessageSquare,
   Network,
+  Pause,
   PauseCircle,
   PenTool,
+  Play,
   RefreshCw,
   Search,
   ShieldAlert,
+  ShieldCheck,
+  Users,
 } from 'lucide-react';
-import { SUBJECTS, SUBJECT_INK, SUBJECT_ORDER } from '../data/curriculum';
+import { DEFAULT_PRIVACY_CONFIG, SUBJECTS, SUBJECT_INK, SUBJECT_ORDER, todayIso } from '../data/curriculum';
 import {
+  AssignedTaskRecord,
+  CoachCheckInRecord,
   CognitiveMasteryClass,
+  PrivacySharingConfig,
   SubjectKey,
   TelemetryEventRecord,
   WorkbenchState,
@@ -31,14 +41,16 @@ import {
   CAUSAL_ROOT_LABELS,
   buildUnifiedKnowledgeTelemetrySnapshot,
 } from '../utils/unifiedDataLayer';
+import { computeDigitalTwinSnapshot } from '../utils/digitalTwinEngine';
 import { MASTERY_CLASS_META, ScratchpadMiniPreview } from '../utils/questionTelemetry';
 import { SciText } from '../utils/sciText';
 
-type ReviewSubTab = 'graph' | 'stream' | 'error_bank';
+type ReviewSubTab = 'graph' | 'stream' | 'error_bank' | 'playback' | 'network';
 type StreamFilter = 'all' | 'paused' | 'helped' | 'explained' | 'scratchpad' | 'risk';
 
 interface ReviewLayerViewProps {
   state: WorkbenchState;
+  initialSubTab?: ReviewSubTab;
   onOpenLesson: (lessonId: string) => void;
   onOpenGenes: (geneId?: string) => void;
   onOpenRoi: () => void;
@@ -46,6 +58,20 @@ interface ReviewLayerViewProps {
   onOpenImmunity: () => void;
   onReviewMistake: (id: string, markMastered: boolean) => void;
   onSetPointMastery?: (chapId: string, ptIdx: number, val: 0 | 1 | 2) => void;
+  onSaveCoachCheckIn?: (record: CoachCheckInRecord) => void;
+  onAssignTask?: (task: AssignedTaskRecord) => void;
+  onToggleAssignedTask?: (taskId: string) => void;
+  onUpdatePrivacyConfig?: (patch: Partial<PrivacySharingConfig>) => void;
+  onExtractCausalRoot?: (payload: {
+    subj: SubjectKey;
+    chapId?: string;
+    lessonId?: string;
+    source: string;
+    q: string;
+    correctChoice: string;
+    why: string;
+    trap: string;
+  }) => void;
 }
 
 const PAUSE_PHASE_LABEL: Record<string, string> = {
@@ -56,6 +82,7 @@ const PAUSE_PHASE_LABEL: Record<string, string> = {
 
 export const ReviewLayerView: React.FC<ReviewLayerViewProps> = ({
   state,
+  initialSubTab = 'graph',
   onOpenLesson,
   onOpenGenes,
   onOpenRoi,
@@ -63,13 +90,101 @@ export const ReviewLayerView: React.FC<ReviewLayerViewProps> = ({
   onOpenImmunity,
   onReviewMistake,
   onSetPointMastery,
+  onSaveCoachCheckIn,
+  onAssignTask,
+  onToggleAssignedTask,
+  onUpdatePrivacyConfig,
+  onExtractCausalRoot,
 }) => {
   const snapshot = useMemo(() => buildUnifiedKnowledgeTelemetrySnapshot(state), [state]);
+  const twinSnapshot = useMemo(() => computeDigitalTwinSnapshot(state), [state]);
+  const privacy: PrivacySharingConfig = {
+    ...DEFAULT_PRIVACY_CONFIG,
+    ...(state.privacyConfig || {}),
+  };
 
-  const [subTab, setSubTab] = useState<ReviewSubTab>('graph');
+  const [subTab, setSubTab] = useState<ReviewSubTab>(initialSubTab);
+  useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab]);
+
   const [subjFilter, setSubjFilter] = useState<'all' | SubjectKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [streamFilter, setStreamFilter] = useState<StreamFilter>('all');
+
+  // Module 18: Time Machine state
+  const playbackPool: TelemetryEventRecord[] = useMemo(() => {
+    if (snapshot.events.length > 0) return snapshot.events;
+    return [
+      {
+        id: 'demo-pb-1',
+        qKey: 'demo:phy:p4',
+        kcId: 'KC-PHY-04',
+        subj: 'phy',
+        chapId: 'phy4',
+        lessonId: 'p4',
+        sourceKind: 'drill',
+        label: '动量守恒临界碰撞示例回放（待真实做题后自动替换为你的过程流）',
+        ok: false,
+        timeSec: 78,
+        pausePoints: [
+          { atSec: 22, durationSec: 9, phase: 'reading' },
+          { atSec: 51, durationSec: 12, phase: 'option_compare' },
+        ],
+        pauseCount: 2,
+        longestPauseSec: 12,
+        hesitationCount: 2,
+        answerSwitches: 2,
+        viewedExplanation: true,
+        explanationViewSec: 18,
+        helpRequested: true,
+        helpCount: 1,
+        helpTypes: ['step_hint'],
+        hasScratchpad: true,
+        scratchpadStrokeCount: 3,
+        scratchpadNote: '先列 m1v1=m1v1\'+m2v2\'，卡在是否弹性碰撞能量守恒',
+        confidence: 'unsure',
+        trap: '隐含条件漏掉',
+        masteryClass: 'pseudo_mastery',
+        stabilityScore: 44,
+        reasonText: '读题第 22s 与对比选项第 51s 两次长停顿并改选 2 次',
+        recordedAt: todayIso(),
+      },
+    ];
+  }, [snapshot.events]);
+
+  const [selectedPlaybackId, setSelectedPlaybackId] = useState<string>(playbackPool[0].id);
+  const activePlaybackEv =
+    playbackPool.find((e) => e.id === selectedPlaybackId) || playbackPool[0];
+  const [replayPct, setReplayPct] = useState<number>(100);
+  const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!replayPlaying) return;
+    const id = window.setInterval(() => {
+      setReplayPct((prev) => {
+        if (prev >= 100) {
+          setReplayPlaying(false);
+          return 100;
+        }
+        return Math.min(100, prev + 5);
+      });
+    }, 180);
+    return () => window.clearInterval(id);
+  }, [replayPlaying]);
+
+  // Module 16: Relationship & Collaboration state
+  const [roleTab, setRoleTab] = useState<'coach' | 'peer' | 'teacher' | 'parent'>('coach');
+  const today = todayIso();
+  const existingCoach = state.coachCheckIns?.[today];
+  const [coachFocus, setCoachFocus] = useState(existingCoach?.focusAnswer || '');
+  const [coachBlock, setCoachBlock] = useState(existingCoach?.blockAnswer || '');
+  const [coachCommit, setCoachCommit] = useState(existingCoach?.commitmentAnswer || '');
+
+  const [assignTitle, setAssignTitle] = useState('');
+  const [assignSubj, setAssignSubj] = useState<SubjectKey>('phy');
+  const [assignDue, setAssignDue] = useState('今晚 21:00 前');
+  const [assignNote, setAssignNote] = useState('');
 
   const defaultKcId = useMemo(() => {
     if (snapshot.kcErrorBank.length > 0) return snapshot.kcErrorBank[0].kcId;
@@ -265,6 +380,8 @@ export const ReviewLayerView: React.FC<ReviewLayerViewProps> = ({
                 { id: 'graph', label: `KC 图谱（${snapshot.summary.totalKcCount}）`, icon: Network },
                 { id: 'stream', label: `遥测事件流（${snapshot.summary.totalEventsCount}）`, icon: Activity },
                 { id: 'error_bank', label: `个人 KC 错因库（${snapshot.summary.affectedKcCount}）`, icon: ShieldAlert },
+                { id: 'playback', label: '18 学习时间机器', icon: History },
+                { id: 'network', label: '16 关系与协同层', icon: Users },
               ] as { id: ReviewSubTab; label: string; icon: React.ComponentType<{ className?: string }> }[]
             ).map((t) => {
               const Icon = t.icon;
@@ -965,6 +1082,776 @@ export const ReviewLayerView: React.FC<ReviewLayerViewProps> = ({
                   </div>
                 );
               })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: MODULE 18 LEARNING TIME MACHINE */}
+      {subTab === 'playback' && activePlaybackEv && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Left: Attempt selector */}
+          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-slate-900">做题过程回放档案（点击进入过程回放）</span>
+              <span className="font-mono-num text-[11px] text-slate-500">
+                {playbackPool.length} 条可回放
+              </span>
+            </div>
+            <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+              {playbackPool.slice(0, 30).map((ev) => {
+                const active = activePlaybackEv.id === ev.id;
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPlaybackId(ev.id);
+                      setReplayPct(100);
+                      setReplayPlaying(false);
+                    }}
+                    className={`w-full text-left rounded-xl border p-3 text-xs cursor-pointer transition-colors space-y-1 ${
+                      active
+                        ? 'border-blue-600 bg-blue-50/50'
+                        : 'border-slate-200 bg-[#FDFBF7] hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-num font-bold text-blue-700">{ev.kcId}</span>
+                      <span className={`font-mono-num font-bold ${ev.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+                        {ev.ok ? '对' : '错'} · {ev.timeSec}s · 停 {ev.pauseCount} 处
+                      </span>
+                    </div>
+                    <div className="font-semibold text-slate-900 truncate">{ev.label}</div>
+                    <div className="text-[11px] text-slate-500 font-mono-num">
+                      {ev.recordedAt} · 改选 {ev.answerSwitches} 次 · 草稿 {ev.scratchpadStrokeCount} 笔
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Timeline Scrubber + Past vs Now + Extract Root */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <div className="text-xs font-bold text-blue-700">
+                    18 学习时间机器 · 还原「当时怎么想的、在哪卡住、怎么改对的」
+                  </div>
+                  <h3 className="mt-1 text-base font-bold text-slate-900">
+                    {activePlaybackEv.label}
+                  </h3>
+                </div>
+                <span className="font-mono-num text-xs font-bold text-slate-700">
+                  {activePlaybackEv.kcId} · 总用时 {activePlaybackEv.timeSec}s
+                </span>
+              </div>
+
+              {/* Scrubber Controls */}
+              {(() => {
+                const virtualSec = Math.round((replayPct / 100) * activePlaybackEv.timeSec);
+                const visiblePauses = activePlaybackEv.pausePoints.filter(
+                  (p) => p.atSec <= virtualSec
+                );
+                const strokesTotal = activePlaybackEv.scratchpadStrokes?.length || 0;
+                const strokesSlice =
+                  strokesTotal > 0
+                    ? activePlaybackEv.scratchpadStrokes!.slice(
+                        0,
+                        Math.max(1, Math.ceil((replayPct / 100) * strokesTotal))
+                      )
+                    : undefined;
+                const kcCur = snapshot.byKcId[activePlaybackEv.kcId];
+                const curEffMastery = kcCur?.effectiveMasteryPct ?? 50;
+                const deltaMastery = curEffMastery - activePlaybackEv.stabilityScore;
+
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-slate-200 bg-[#F8F6F1] p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!replayPlaying && replayPct >= 100) setReplayPct(0);
+                              setReplayPlaying((p) => !p);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                          >
+                            {replayPlaying ? (
+                              <>
+                                <Pause className="h-3.5 w-3.5" />
+                                <span>暂停回放</span>
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-3.5 w-3.5" />
+                                <span>过程重放</span>
+                              </>
+                            )}
+                          </button>
+                          <span className="font-mono-num font-bold text-slate-900">
+                            时间轴 T = {virtualSec}s / {activePlaybackEv.timeSec}s ({replayPct}%)
+                          </span>
+                        </div>
+                        <span className="font-mono-num text-[11px] text-slate-500">
+                          拖滑块重看卡壳停顿节点
+                        </span>
+                      </div>
+
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        value={replayPct}
+                        onChange={(e) => {
+                          setReplayPlaying(false);
+                          setReplayPct(Number(e.target.value));
+                        }}
+                        aria-label="答题时间机器回放进度"
+                        className="w-full accent-blue-700 cursor-pointer"
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-1.5">
+                          <div className="font-bold text-slate-900">
+                            已触发心智停顿与犹豫节点 ({visiblePauses.length}/
+                            {activePlaybackEv.pausePoints.length})
+                          </div>
+                          {visiblePauses.length === 0 ? (
+                            <div className="text-[11px] text-slate-500">
+                              {replayPct < 20
+                                ? '处于初读题干阶段，尚未出现长停顿。'
+                                : '该时段内未检测到 >5s 犹豫停顿。'}
+                            </div>
+                          ) : (
+                            <div className="space-y-1">
+                              {visiblePauses.map((p, i) => (
+                                <div
+                                  key={i}
+                                  className="rounded border border-amber-200 bg-amber-50/70 px-2 py-1 text-[11px] text-amber-950 font-mono-num"
+                                >
+                                  @{p.atSec}s 停顿 {p.durationSec}s ·{' '}
+                                  {PAUSE_PHASE_LABEL[p.phase] || p.phase}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {replayPct >= 65 && activePlaybackEv.answerSwitches > 0 && (
+                            <div className="text-[11px] text-blue-800 font-semibold">
+                              发生改选 {activePlaybackEv.answerSwitches} 次 ·{' '}
+                              {activePlaybackEv.helpRequested ? '曾求助提示' : '独立完成'}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-1.5">
+                          <div className="font-bold text-slate-900">草稿笔迹重构还原</div>
+                          {strokesSlice ? (
+                            <ScratchpadMiniPreview strokes={strokesSlice} className="h-16 w-full" />
+                          ) : (
+                            <div className="text-[11px] text-slate-500">
+                              本次作答未启用画板轨迹（口算/直接选填）
+                            </div>
+                          )}
+                          {activePlaybackEv.scratchpadNote && (
+                            <div className="text-[11px] text-blue-900">
+                              批注：{activePlaybackEv.scratchpadNote}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Past Me vs Present Me Comparison */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5 text-xs">
+                      <div className="font-bold text-slate-900">
+                        「过去的我」vs「现在的我」成长差值面板
+                      </div>
+                      <div className="grid grid-cols-3 gap-2.5 font-mono-num text-center">
+                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                          <div className="text-[10px] font-sans text-slate-500">当时该题稳度</div>
+                          <div className="text-base font-bold text-slate-700">
+                            {activePlaybackEv.stabilityScore}%
+                          </div>
+                        </div>
+                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                          <div className="text-[10px] font-sans text-slate-500">当前本 KC 实稳</div>
+                          <div className="text-base font-bold text-blue-800">{curEffMastery}%</div>
+                        </div>
+                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5">
+                          <div className="text-[10px] font-sans text-emerald-900">演化净增量</div>
+                          <div className="text-base font-bold text-emerald-800">
+                            {deltaMastery >= 0 ? `+${deltaMastery}%` : `${deltaMastery}%`}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Extract Causal Root into Module 10 */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] text-slate-500">
+                        错因定位：{activePlaybackEv.reasonText}
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {onExtractCausalRoot && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onExtractCausalRoot({
+                                subj: activePlaybackEv.subj,
+                                chapId: activePlaybackEv.chapId,
+                                lessonId: activePlaybackEv.lessonId,
+                                source: `时间机器回放 · ${activePlaybackEv.label}`,
+                                q: `[回放提炼] ${activePlaybackEv.label}（${activePlaybackEv.reasonText}）`,
+                                correctChoice: '按原始定律/条件清单先核验边界再列式',
+                                why: activePlaybackEv.scratchpadNote || activePlaybackEv.reasonText,
+                                trap: String(activePlaybackEv.trap || '思路卡壳断链'),
+                              })
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                          >
+                            <GitBranch className="h-3.5 w-3.5 text-amber-700" />
+                            <span>提取新根因写入 10 免疫树</span>
+                          </button>
+                        )}
+                        {activePlaybackEv.lessonId && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLesson(activePlaybackEv.lessonId!)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                          >
+                            <span>回对应讲义重推</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: MODULE 16 RELATIONSHIP & COLLABORATION LAYER */}
+      {subTab === 'network' && (
+        <div className="space-y-5">
+          {/* Student-controlled Granular Privacy Panel */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                <span>学生自主可控分级权限闸门（默认保护错题隐私，随时一键收回可见度）</span>
+              </div>
+              <span className="font-mono-num text-[11px] text-slate-500">
+                家长默认模式：仅看宏观趋势（不露错题与排名）
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-2">
+                <div className="font-bold text-slate-800">家长看板共享粒度：</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { k: 'trend_only', label: '仅看趋势（默认保密）' },
+                      { k: 'trend_plus_focus', label: '趋势 + 本周重点方向' },
+                      { k: 'full_readonly', label: '全量只读进度' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.k}
+                      type="button"
+                      onClick={() => onUpdatePrivacyConfig?.({ parentMode: m.k })}
+                      className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer ${
+                        privacy.parentMode === m.k
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-slate-200 bg-[#FDFBF7] text-slate-700 hover:bg-white'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="font-bold text-slate-800">老师与同伴协同权限开关：</div>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { key: 'teacherCanViewScoreBand', label: '老师看区间' },
+                      { key: 'teacherCanViewErrors', label: '老师看错因诊断' },
+                      { key: 'teacherCanAssign', label: '允许老师派单' },
+                      { key: 'peerShowRank', label: '同伴显示分数段' },
+                    ] as const
+                  ).map((item) => {
+                    const active = privacy[item.key];
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() =>
+                          onUpdatePrivacyConfig?.({ [item.key]: !active })
+                        }
+                        className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer ${
+                          active
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                            : 'border-slate-200 bg-white text-slate-500'
+                        }`}
+                      >
+                        {active ? '✓ ' : '已关闭 · '}
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Role Switcher */}
+          <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1">
+            {(
+              [
+                { id: 'coach', label: '① AI 教练每日三问' },
+                { id: 'peer', label: '② 同伴匿名分段竞技' },
+                { id: 'teacher', label: '③ 老师只读看板 + 派单' },
+                { id: 'parent', label: '④ 家长极简趋势看板' },
+              ] as const
+            ).map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setRoleTab(r.id)}
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold cursor-pointer ${
+                  roleTab === r.id
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+
+          {/* ROLE 1: AI COACH 3 QUESTIONS */}
+          {roleTab === 'coach' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 space-y-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <MessageSquare className="h-4 w-4 text-blue-700" />
+                    <span>每日三问（2 分钟结构化收口复盘）</span>
+                  </h3>
+                  <span className="font-mono-num text-[11px] text-slate-500">{today}</span>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Q1. 今天哪一个专题/题型真正从“模糊”打穿到了“能自己推出来”？
+                    </label>
+                    <input
+                      type="text"
+                      value={coachFocus}
+                      onChange={(e) => setCoachFocus(e.target.value)}
+                      placeholder="例：电磁感应单双杆动量守恒电荷量公式推导通了"
+                      className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Q2. 今天卡壳超过 3 分钟或潜意识逃避的是哪一步？
+                    </label>
+                    <input
+                      type="text"
+                      value={coachBlock}
+                      onChange={(e) => setCoachBlock(e.target.value)}
+                      placeholder="例：化学Ksp沉淀先后计算总是漏掉电荷守恒配平"
+                      className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Q3. 明天早上 25 分钟黄金块第一件只做哪一个闭环动作？
+                    </label>
+                    <input
+                      type="text"
+                      value={coachCommit}
+                      onChange={(e) => setCoachCommit(e.target.value)}
+                      placeholder="例：先做2道Ksp变式并过阅卷采分点核对"
+                      className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!coachFocus.trim() && !coachBlock.trim()}
+                  onClick={() => {
+                    const feedback = `教练诊断：已锁定你今日攻克「${coachFocus || '核心主干'}」的确定性正反馈；针对卡壳点「${coachBlock || '中档薄弱步'}」，明日按你的「${coachCommit || '25 分钟第一动作'}」先做 2 题同类变式校验再扩张。`;
+                    onSaveCoachCheckIn?.({
+                      date: today,
+                      focusAnswer: coachFocus,
+                      blockAnswer: coachBlock,
+                      commitmentAnswer: coachCommit,
+                      coachFeedback: feedback,
+                    });
+                  }}
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                >
+                  生成教练行动批注并存档
+                </button>
+
+                {existingCoach && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-950 leading-relaxed">
+                    <b>今日教练处方：</b>
+                    {existingCoach.coachFeedback}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-3 text-xs">
+                <div className="font-bold text-slate-900">近期教练复盘存档</div>
+                {Object.values(state.coachCheckIns || {}).length === 0 ? (
+                  <div className="text-slate-500 py-4">暂无存档。填写左侧每日三问后将按日期保留。</div>
+                ) : (
+                  <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                    {Object.values(state.coachCheckIns || {})
+                      .sort((a, b) => b.date.localeCompare(a.date))
+                      .slice(0, 7)
+                      .map((rec) => (
+                        <div
+                          key={rec.date}
+                          className="rounded-lg border border-slate-200 bg-[#F8F6F1] p-3 space-y-1"
+                        >
+                          <div className="font-mono-num font-bold text-slate-700">{rec.date}</div>
+                          <div className="text-slate-900 font-semibold">攻克：{rec.focusAnswer}</div>
+                          <div className="text-slate-600">卡点：{rec.blockAnswer}</div>
+                          <div className="text-blue-800">{rec.coachFeedback}</div>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ROLE 2: PEER ANONYMOUS BRACKET */}
+          {roleTab === 'peer' && (
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    同伴匿名同分段冲刺组（拒绝跨档无效内卷）
+                  </h3>
+                  <p className="text-slate-500 mt-0.5">
+                    自动匹配当前真实实力区间的四川理科同伴（匿名代号，不泄露个人姓名或学校）。
+                  </p>
+                </div>
+                <span className="font-mono-num font-bold text-blue-800">
+                  你的当前真实分段：{twinSnapshot.effectiveBandNow[0]}–{twinSnapshot.effectiveBandNow[1]} 分段
+                </span>
+              </div>
+
+              {(() => {
+                const myBandMid = Math.round(
+                  (twinSnapshot.effectiveBandNow[0] + twinSnapshot.effectiveBandNow[1]) / 2
+                );
+                const myPomoCount = Object.values(state.pomo).reduce((a, b) => a + b, 0);
+                const myResolved = (state.resolvedTwinAlerts || []).length;
+                const peers = [
+                  { alias: '同分段匿名同伴 #A14', band: `${myBandMid - 8}–${myBandMid + 12}`, streak: 9, focusMins: 280, closurePct: 72 },
+                  { alias: '你 (本机当前档案)', band: `${twinSnapshot.effectiveBandNow[0]}–${twinSnapshot.effectiveBandNow[1]}`, streak: Math.max(1, Object.keys(state.done).length), focusMins: myPomoCount * 25, closurePct: twinSnapshot.closureRatePct, isMe: true },
+                  { alias: '同分段匿名同伴 #M08', band: `${myBandMid - 12}–${myBandMid + 6}`, streak: 6, focusMins: 215, closurePct: 58 },
+                  { alias: '同分段匿名同伴 #S22', band: `${myBandMid - 15}–${myBandMid + 3}`, streak: 5, focusMins: 190, closurePct: 51 },
+                ];
+                return (
+                  <div className="space-y-2">
+                    {peers.map((p, idx) => (
+                      <div
+                        key={p.alias}
+                        className={`rounded-lg border p-3 flex flex-wrap items-center justify-between gap-3 ${
+                          p.isMe
+                            ? 'border-blue-400 bg-blue-50/50'
+                            : 'border-slate-200 bg-[#FDFBF7]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono-num font-bold text-slate-500">
+                            {privacy.peerShowRank ? `#${idx + 1}` : '同组'}
+                          </span>
+                          <span className="font-bold text-slate-900">{p.alias}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4 font-mono-num text-[11px] text-slate-700">
+                          {privacy.peerShowRank && <span>分段 {p.band}</span>}
+                          <span>连续打卡 {p.streak} 天</span>
+                          <span>深度心流 {p.focusMins}m</span>
+                          <span className="font-bold text-emerald-700">
+                            漏洞闭环 {p.isMe ? `${p.closurePct}% (已消${myResolved})` : `${p.closurePct}%`}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ROLE 3: TEACHER READONLY DASHBOARD + TASK ASSIGNMENT */}
+          {roleTab === 'teacher' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+              <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                <div className="font-bold text-sm text-slate-900">老师端只读学情摘要</div>
+                <div className="rounded-lg border border-slate-200 bg-[#F8F6F1] p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-700">当前真实分数区间：</span>
+                    {privacy.teacherCanViewScoreBand ? (
+                      <span className="font-mono-num font-bold text-blue-800">
+                        {twinSnapshot.effectiveBandNow[0]}–{twinSnapshot.effectiveBandNow[1]} 分
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-slate-500">
+                        <Lock className="h-3 w-3" /> 学生已隐藏分数区间
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="border-t border-slate-200 pt-2 space-y-1">
+                    <div className="font-semibold text-slate-700">高频失分与假会警报摘要：</div>
+                    {privacy.teacherCanViewErrors ? (
+                      snapshot.kcErrorBank.length > 0 ? (
+                        snapshot.kcErrorBank.slice(0, 4).map((e) => (
+                          <div key={e.kcId} className="text-[11px] text-slate-700 flex justify-between">
+                            <span>{e.kcId} {e.kcTitle}</span>
+                            <span className="font-mono-num text-rose-700">
+                              主导根因：{e.dominantRootLabel} (未消 {e.unmasteredCount})
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-[11px] text-slate-500">当前无待处理高频 KC 警报。</div>
+                      )
+                    ) : (
+                      <div className="inline-flex items-center gap-1 text-slate-500">
+                        <Lock className="h-3 w-3" /> 学生已关闭错因明细共享权限
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Assigned Tasks Status List */}
+                <div className="space-y-2">
+                  <div className="font-bold text-slate-800">
+                    已布置到学生「今日作战」的作业清单 ({(state.assignedTasks || []).length})
+                  </div>
+                  {(state.assignedTasks || []).length === 0 ? (
+                    <div className="text-slate-500">暂无派单任务，可在右侧一键布置。</div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {(state.assignedTasks || []).map((task) => (
+                        <div
+                          key={task.id}
+                          className="rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 truncate">
+                              [{SUBJECTS[task.subj].short}] {task.title}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {task.dueLabel} · {task.note}
+                            </div>
+                          </div>
+                          {onToggleAssignedTask && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleAssignedTask(task.id)}
+                              className={`shrink-0 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                                task.completed
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                  : 'bg-white text-slate-700 border border-slate-300'
+                              }`}
+                            >
+                              {task.completed ? '已完成 ✓' : '待完成'}
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                <div className="font-bold text-sm text-slate-900">
+                  老师一键布置定向任务（实时直达「今日作战」）
+                </div>
+                {!privacy.teacherCanAssign ? (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-slate-600 flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-slate-500" />
+                    <span>学生已关闭「允许老师派单」权限，需学生在上方开启后方可布置。</span>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">任务标题</label>
+                      <input
+                        type="text"
+                        value={assignTitle}
+                        onChange={(e) => setAssignTitle(e.target.value)}
+                        placeholder="例：补做第4讲动量守恒3道变式题并口述30秒"
+                        className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">学科</label>
+                        <select
+                          value={assignSubj}
+                          onChange={(e) => setAssignSubj(e.target.value as SubjectKey)}
+                          className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-2.5 py-2 text-xs"
+                        >
+                          {SUBJECT_ORDER.map((sk) => (
+                            <option key={sk} value={sk}>
+                              {SUBJECTS[sk].name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">截止节拍</label>
+                        <input
+                          type="text"
+                          value={assignDue}
+                          onChange={(e) => setAssignDue(e.target.value)}
+                          className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-2.5 py-2 text-xs"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">老师批注要求</label>
+                      <input
+                        type="text"
+                        value={assignNote}
+                        onChange={(e) => setAssignNote(e.target.value)}
+                        placeholder="例：务必先列原始公式再代入，不准跳步"
+                        className="w-full rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!assignTitle.trim()}
+                      onClick={() => {
+                        if (!onAssignTask) return;
+                        onAssignTask({
+                          id: `task-${Date.now()}`,
+                          title: assignTitle.trim(),
+                          subj: assignSubj,
+                          assignedBy: '任课老师定向派单',
+                          dueLabel: assignDue.trim() || '本周内',
+                          note: assignNote.trim() || '按步骤稳拿采分点',
+                          completed: false,
+                          createdAt: today,
+                        });
+                        setAssignTitle('');
+                        setAssignNote('');
+                      }}
+                      className="w-full rounded-lg bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                    >
+                      派单写入学生「今日作战」
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ROLE 4: PARENT MINIMAL TREND VIEW (PRIVACY-CONTROLLED) */}
+          {roleTab === 'parent' && (
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    家长极简陪伴看板（防焦虑设计 · 不展示碎题扣分与排名内耗）
+                  </h3>
+                  <p className="text-slate-500 mt-0.5">
+                    当前学生端授权级别：<b>
+                      {privacy.parentMode === 'trend_only'
+                        ? '仅看宏观趋势（默认）'
+                        : privacy.parentMode === 'trend_plus_focus'
+                          ? '趋势 + 本周重点方向'
+                          : '全量只读'}
+                    </b>
+                  </p>
+                </div>
+                <span className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono-num font-bold text-emerald-900">
+                  有效把握趋势 {twinSnapshot.netDelta7Day >= 0 ? '↗ 上行' : '→ 盘整'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono-num">
+                <div className="rounded-xl border border-slate-200 bg-[#F8F6F1] p-4">
+                  <div className="text-[11px] font-sans text-slate-500">近 7 日稳态走势</div>
+                  <div className="mt-1 text-xl font-bold text-emerald-700">
+                    {twinSnapshot.netDelta7Day >= 0
+                      ? `+${twinSnapshot.netDelta7Day} 分/周 稳步抬升`
+                      : '平台巩固期'}
+                  </div>
+                  <div className="mt-1 text-[11px] font-sans text-slate-600">
+                    保持每天充足睡眠与情绪平稳即是最优提分加速度
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-[#F8F6F1] p-4">
+                  <div className="text-[11px] font-sans text-slate-500">专注投入节律</div>
+                  <div className="mt-1 text-xl font-bold text-slate-900">
+                    {Object.keys(state.done).length} 天连续推进
+                  </div>
+                  <div className="mt-1 text-[11px] font-sans text-slate-600">
+                    建议家长做好后勤与作息陪伴，不追问单次刷题对错
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-[#F8F6F1] p-4">
+                  <div className="text-[11px] font-sans text-slate-500">单题明细与错因权限</div>
+                  <div className="mt-1 text-sm font-bold text-slate-800">
+                    {privacy.parentMode === 'trend_only'
+                      ? '已脱敏隐藏（保护自主空间）'
+                      : privacy.parentMode === 'trend_plus_focus'
+                        ? '已开放本周主攻方向'
+                        : `已开放全量（漏洞闭环 ${twinSnapshot.closureRatePct}%）`}
+                  </div>
+                </div>
+              </div>
+
+              {privacy.parentMode === 'trend_only' && (
+                <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3 text-blue-950 flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-blue-700 shrink-0" />
+                  <span>
+                    根据学生自主设置的「仅看趋势」默认隐私规则，本视图不展示具体错题与单科扣分明细。
+                  </span>
+                </div>
+              )}
+
+              {privacy.parentMode !== 'trend_only' && (
+                <div className="rounded-lg border border-slate-200 bg-[#FDFBF7] p-3.5 space-y-1.5">
+                  <div className="font-bold text-slate-900">本周主攻方向摘要：</div>
+                  <div className="text-slate-700">
+                    当前优先稳住 {SUBJECTS[twinSnapshot.vulnerabilities[0]?.subj || 'phy'].name} 与{' '}
+                    {SUBJECTS[twinSnapshot.vulnerabilities[1]?.subj || 'math'].name}{' '}
+                    中档确定性板块。
+                  </div>
+                  {privacy.parentMode === 'full_readonly' && (
+                    <div className="text-slate-600 font-mono-num">
+                      真实实力区间：{twinSnapshot.effectiveBandNow[0]}–{twinSnapshot.effectiveBandNow[1]} 分 · 未消错题 {state.wrongs.filter((w) => !w.mastered).length} 道
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

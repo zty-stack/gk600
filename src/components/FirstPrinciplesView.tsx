@@ -59,6 +59,19 @@ export const FirstPrinciplesView: React.FC<FirstPrinciplesViewProps> = ({
   const activeCrossLinks = useMemo(() => getCrossLinksForPrinciple(activeFp), [activeFp]);
   const activeGenes = useMemo(() => getGenesForPrinciple(activeFp), [activeFp]);
 
+  const getClearedSubjectsCount = (fp: typeof activeFp) => {
+    return fp.subjectNodes.filter((n) => {
+      const lessonCleared = n.linkedLessonIds.some(
+        (lid) => Boolean(state.lessons[lid]) || (state.recallScores[lid]?.score || 0) >= 70
+      );
+      const chapCleared = n.linkedChapIds.some((cid) =>
+        Object.entries(state.pts).some(([k, v]) => k.startsWith(`${cid}:`) && v >= 1)
+      );
+      return lessonCleared || chapCleared;
+    }).length;
+  };
+  const activeClearedSubjs = getClearedSubjectsCount(activeFp);
+
   const totalUniqueRealCovered = useMemo(
     () => stats.reduce((acc, s) => acc + s.realExamHits, 0),
     [stats]
@@ -89,8 +102,11 @@ export const FirstPrinciplesView: React.FC<FirstPrinciplesViewProps> = ({
           <div className="text-xs font-semibold text-blue-700">
             从「死记零散知识点」到「少而通的第一性原理」
           </div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-            物 ↔ 数 ↔ 化 ↔ 生 · 跨学科第一性原理同构模型网络
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex flex-wrap items-center gap-2">
+            <span>物 ↔ 数 ↔ 化 ↔ 生 · 跨学科第一性原理同构模型网络</span>
+            <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+              启发式跨科同构类比 · 非数学严格等价
+            </span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             顶尖高分从不靠背 500 条孤立结论，而是用 5 套底层守恒、极值、变化率、平衡、正交原理打穿四科题目外壳。点击左侧网络任意公理节点，立即查看统一方程、跨科变量映射与迁移实战。
@@ -313,9 +329,22 @@ export const FirstPrinciplesView: React.FC<FirstPrinciplesViewProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>{activeStat.compressionRatioText}</span>
               </div>
-              <span className="font-mono-num font-bold text-slate-900">
-                当前掌握度 {activeStat.masteryPct}%
-              </span>
+              <div className="flex items-center gap-2 font-mono-num">
+                <span
+                  className={`rounded border px-2 py-0.5 text-[11px] font-bold ${
+                    activeClearedSubjs >= 3
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  {activeClearedSubjs >= 3
+                    ? `跨科已通 (${activeClearedSubjs}/4 科)`
+                    : `已连通 ${activeClearedSubjs}/4 科 (≥3 科标已通)`}
+                </span>
+                <span className="font-bold text-slate-900">
+                  当前掌握度 {activeStat.masteryPct}%
+                </span>
+              </div>
             </div>
 
             <div className="space-y-1.5">

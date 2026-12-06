@@ -151,6 +151,12 @@ export interface DigitalTwinSnapshot {
   forecastDay7CorrectedBand: [number, number];
   forecastDay7UncorrectedBand: [number, number];
   vulnerabilities: TwinVulnerabilityItem[];
+  observedVulnerabilities: TwinVulnerabilityItem[];
+  isColdStartObservedOnly: boolean;
+  coldStartThreshold: number;
+  totalAssessedCount: number;
+  resolvedAlertsCount: number;
+  closureRatePct: number;
   behaviorProfile: TwinBehaviorProfile;
   forecast7Days: TwinTrajectoryPoint[];
   netDelta7Day: number;
@@ -159,9 +165,13 @@ export interface DigitalTwinSnapshot {
   examSwingAmplitude: number;
 }
 
+const DIGITAL_TWIN_CACHE = new WeakMap<WorkbenchState, DigitalTwinSnapshot>();
+
 export function computeDigitalTwinSnapshot(
   state: WorkbenchState
 ): DigitalTwinSnapshot {
+  const cached = DIGITAL_TWIN_CACHE.get(state);
+  if (cached) return cached;
   const unified = buildUnifiedKnowledgeTelemetrySnapshot(state);
 
   const evaluatedItems: TwinEvaluatedItem[] = unified.events.map((ev) => ({
@@ -576,8 +586,21 @@ export function computeDigitalTwinSnapshot(
     return b.wrongCount - a.wrongCount;
   });
 
+  const coldStartThreshold = clamp(state.engineConfig?.twinColdStartN ?? 50, 10, 100);
+  const isColdStartObservedOnly = totalAssessedCount < coldStartThreshold;
+  const resolvedSet = new Set(state.resolvedTwinAlerts || []);
+
+  const observedVulnerabilities = vulnerabilities.filter((v) => !resolvedSet.has(v.id));
+  const activeVulnerabilities = isColdStartObservedOnly ? [] : observedVulnerabilities;
+
+  const resolvedAlertsCount = vulnerabilities.filter((v) => resolvedSet.has(v.id)).length +
+    Math.max(0, resolvedSet.size - vulnerabilities.filter((v) => resolvedSet.has(v.id)).length);
+  const totalTrackedAlerts = observedVulnerabilities.length + resolvedAlertsCount;
+  const closureRatePct =
+    totalTrackedAlerts > 0 ? Math.round((resolvedAlertsCount / totalTrackedAlerts) * 100) : 100;
+
   // 6) Volatile score risk & 7-Day Trajectory Forecast
-  const rawVulnRiskSum = vulnerabilities.reduce((acc, v) => acc + v.scoreAtRisk, 0);
+  const rawVulnRiskSum = observedVulnerabilities.reduce((acc, v) => acc + v.scoreAtRisk, 0);
   const unmasteredWrongsRisk = state.wrongs.filter((w) => !w.mastered).length * 1.4;
   const volatileScoreRisk =
     Math.round(clamp(rawVulnRiskSum * 0.68 + unmasteredWrongsRisk * 0.45, 0, 58) * 10) / 10;
@@ -639,8 +662,8 @@ export function computeDigitalTwinSnapshot(
     if (d > 0) {
       if (wave.isRecovery) {
         driverNote = '4+1 缓冲日：轻巩固降焦虑，稳住已锁分值';
-      } else if (d <= 3 && vulnerabilities.length > 0) {
-        const targetV = vulnerabilities[(d - 1) % vulnerabilities.length];
+      } else if (d <= 3 && observedVulnerabilities.length > 0) {
+        const targetV = observedVulnerabilities[(d - 1) % observedVulnerabilities.length];
         driverNote = `靶向排雷「${targetV.chapName}」漏洞 + ROI 日推`;
       } else if (topRoi.length > 0) {
         const roiTarget = topRoi[(d - 1) % topRoi.length];
@@ -688,7 +711,7 @@ export function computeDigitalTwinSnapshot(
     Math.min(tgtTotal, Math.round(d7.uncorrectedBandHigh)),
   ];
 
-  return {
+  const snapshot: DigitalTwinSnapshot = {
     evaluatedItems,
     byQKey,
     kcDimensionsList,
@@ -703,7 +726,13 @@ export function computeDigitalTwinSnapshot(
     surfaceBandNow,
     forecastDay7CorrectedBand,
     forecastDay7UncorrectedBand,
-    vulnerabilities,
+    vulnerabilities: activeVulnerabilities,
+    observedVulnerabilities,
+    isColdStartObservedOnly,
+    coldStartThreshold,
+    totalAssessedCount,
+    resolvedAlertsCount,
+    closureRatePct,
     behaviorProfile: {
       telemetryCount,
       totalAssessedCount,
@@ -725,4 +754,6 @@ export function computeDigitalTwinSnapshot(
     uncorrectedDelta7Day,
     examSwingAmplitude: baseSwing,
   };
+  DIGITAL_TWIN_CACHE.set(state, snapshot);
+  return snapshot;
 }

@@ -1,22 +1,30 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   Flame,
   GitBranch,
   PenTool,
+  Plus,
   Sparkles,
   Target,
   TrendingUp,
 } from 'lucide-react';
 import { SUBJECTS, SUBJECT_BG, SUBJECT_INK } from '../data/curriculum';
+import { resolveKcId } from '../data/kcGraph';
 import {
   CHINESE_ESSAY_THEMES,
   ENGLISH_CONTINUATION_TEMPLATES,
   STEM_SENTENCE_PATTERNS,
 } from '../data/expressionLibrary';
-import { ExpressionEvalResult, SubjectKey, WorkbenchState } from '../types/workbench';
+import {
+  ExpressionEvalResult,
+  SavedMaterialSnippet,
+  SubjectKey,
+  WorkbenchState,
+} from '../types/workbench';
 import {
   evaluateChineseParagraph,
   evaluateEnglishContinuation,
@@ -34,6 +42,9 @@ interface ExpressionTrendViewProps {
   onOpenLesson: (lessonId: string) => void;
   onOpenGenes: (geneId?: string) => void;
   onOpenRealExam: (year: string, lessonId: string) => void;
+  onSaveMaterialSnippet?: (snippet: SavedMaterialSnippet) => void;
+  onPinToRoi?: (kcOrChapKey: string) => void;
+  onUpdateTrendFeedback?: (predictionId: string, status: 'pending' | 'hit' | 'miss') => void;
 }
 
 const ALL_SUBJ_FILTERS: { id: SubjectKey | 'all'; label: string }[] = [
@@ -52,6 +63,9 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
   onOpenLesson,
   onOpenGenes,
   onOpenRealExam,
+  onSaveMaterialSnippet,
+  onPinToRoi,
+  onUpdateTrendFeedback,
 }) => {
   const [subTab, setSubTab] = useState<'expression' | 'trend'>(initialSubTab);
 
@@ -61,10 +75,12 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
 
   // === Subtab 1: Expression Engine State ===
   const [exprTrack, setExprTrack] = useState<'chinese' | 'english' | 'stem'>('chinese');
+  const [showSavedDrawer, setShowSavedDrawer] = useState(false);
 
   // Chinese Essay State
   const [cnThemeId, setCnThemeId] = useState(CHINESE_ESSAY_THEMES[0].id);
   const [cnTier, setCnTier] = useState<'low' | 'mid' | 'high'>('high');
+  const [cnShowDiff, setCnShowDiff] = useState(true);
   const [cnDraft, setCnDraft] = useState('');
   const [cnResult, setCnResult] = useState<ExpressionEvalResult | null>(null);
 
@@ -78,6 +94,31 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
   const [stemId, setStemId] = useState(STEM_SENTENCE_PATTERNS[0].id);
   const [stemDraft, setStemDraft] = useState('');
   const [stemResult, setStemResult] = useState<ExpressionEvalResult | null>(null);
+  const [stemChecklist, setStemChecklist] = useState<Record<string, boolean>>({
+    cond: false,
+    chain: false,
+    control: false,
+    unit: false,
+  });
+
+  const savedSnippets = state.savedMaterialSnippets || [];
+
+  const handleSaveSnippet = (
+    subj: SubjectKey,
+    title: string,
+    content: string,
+    category: string
+  ) => {
+    if (!onSaveMaterialSnippet) return;
+    onSaveMaterialSnippet({
+      id: `snip-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      subj,
+      title,
+      content,
+      category,
+      savedAt: new Date().toISOString().slice(0, 10),
+    });
+  };
 
   const activeCnTheme = useMemo(
     () => CHINESE_ESSAY_THEMES.find((t) => t.id === cnThemeId) || CHINESE_ESSAY_THEMES[0],
@@ -173,6 +214,51 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
       {/* ================================================================ */}
       {subTab === 'expression' && (
         <div className="space-y-5">
+          {/* Saved Material Snippets Bar */}
+          <div className="rounded-xl border border-slate-200 bg-[#FDFBF7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <Bookmark className="h-3.5 w-3.5 text-blue-700" />
+              <span className="font-bold text-slate-900">考场高分句式素材卡夹</span>
+              <span className="font-mono-num text-[11px] text-slate-500">
+                已收藏 {savedSnippets.length} 条（可跨科一键引用）
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowSavedDrawer((v) => !v)}
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-blue-400 cursor-pointer whitespace-nowrap"
+            >
+              {showSavedDrawer ? '收起素材夹' : `查看已藏素材 (${savedSnippets.length})`}
+            </button>
+          </div>
+
+          {showSavedDrawer && (
+            <div className="rounded-xl border border-blue-200 bg-white p-4 space-y-2.5 text-xs">
+              {savedSnippets.length === 0 ? (
+                <div className="text-slate-500 py-2">
+                  暂未收藏句式。点击下方任意「点题锚句」「满分句」或「标答句式」旁的收藏按钮即可加入。
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {savedSnippets.map((sn) => (
+                    <div
+                      key={sn.id}
+                      className="rounded-lg border border-slate-200 bg-[#F8F6F1] p-3 space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="font-bold text-slate-900">{sn.title}</span>
+                        <span className="font-mono-num text-slate-500">{sn.category}</span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed">
+                        <SciText text={sn.content} />
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 3 Track Selector Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
@@ -287,7 +373,26 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
                           key={m.figure}
                           className="rounded-lg border border-slate-200 bg-white p-3 space-y-1"
                         >
-                          <div className="text-xs font-bold text-slate-900">{m.figure}</div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="text-xs font-bold text-slate-900">{m.figure}</div>
+                            {onSaveMaterialSnippet && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleSaveSnippet(
+                                    'chinese',
+                                    m.figure,
+                                    m.reframeLine,
+                                    activeCnTheme.title.split('（')[0]
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded border border-slate-200 bg-[#FDFBF7] px-2 py-0.5 text-[10px] font-semibold text-blue-800 hover:border-blue-400 cursor-pointer whitespace-nowrap"
+                              >
+                                <Plus className="h-3 w-3" />
+                                <span>收藏句式进素材卡</span>
+                              </button>
+                            )}
+                          </div>
                           <div className="text-xs text-slate-600">{m.event}</div>
                           <div className="text-xs font-medium text-emerald-800 bg-emerald-50/70 rounded px-2.5 py-1.5 mt-1">
                             高分点题锚句：{m.reframeLine}
@@ -302,27 +407,40 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
               {/* Right Column: Tier Comparison + Live Paragraph Grader */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-bold text-slate-900">三类 → 二类 → 一类段落升格对照</h4>
-                    <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
-                      {[
-                        { k: 'low' as const, label: '三类 38分' },
-                        { k: 'mid' as const, label: '二类 46分' },
-                        { k: 'high' as const, label: '一类 55分' },
-                      ].map((tab) => (
-                        <button
-                          key={tab.k}
-                          type="button"
-                          onClick={() => setCnTier(tab.k)}
-                          className={`rounded px-2 py-1 font-semibold cursor-pointer ${
-                            cnTier === tab.k
-                              ? 'bg-slate-900 text-white'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setCnShowDiff((v) => !v)}
+                        className={`rounded border px-2 py-1 text-[10px] font-semibold cursor-pointer ${
+                          cnShowDiff
+                            ? 'border-blue-300 bg-blue-50 text-blue-900'
+                            : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
+                        {cnShowDiff ? '已开改前/后逐句Diff' : '开启逐句Diff'}
+                      </button>
+                      <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+                        {[
+                          { k: 'low' as const, label: '三类 38分' },
+                          { k: 'mid' as const, label: '二类 46分' },
+                          { k: 'high' as const, label: '一类 55分' },
+                        ].map((tab) => (
+                          <button
+                            key={tab.k}
+                            type="button"
+                            onClick={() => setCnTier(tab.k)}
+                            className={`rounded px-2 py-1 font-semibold cursor-pointer ${
+                              cnTier === tab.k
+                                ? 'bg-slate-900 text-white'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
@@ -330,21 +448,30 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
                     同一论点：{activeCnTheme.tierUpgradeDemo.topicSentence}
                   </div>
 
-                  <div
-                    className={`rounded-lg border p-3.5 text-xs leading-relaxed ${
-                      cnTier === 'high'
-                        ? 'border-emerald-300 bg-emerald-50/50 text-slate-900'
+                  {cnShowDiff ? (
+                    <SentenceDiffPanel
+                      beforeText={activeCnTheme.tierUpgradeDemo.lowTierText}
+                      afterText={activeCnTheme.tierUpgradeDemo.highTierText}
+                      beforeLabel="改前 · 三类浅表复述"
+                      afterLabel="改后 · 一类思辨升格（绿底为新增思辨锚段）"
+                    />
+                  ) : (
+                    <div
+                      className={`rounded-lg border p-3.5 text-xs leading-relaxed ${
+                        cnTier === 'high'
+                          ? 'border-emerald-300 bg-emerald-50/50 text-slate-900'
+                          : cnTier === 'mid'
+                            ? 'border-blue-200 bg-blue-50/40 text-slate-800'
+                            : 'border-red-200 bg-red-50/40 text-slate-700'
+                      }`}
+                    >
+                      {cnTier === 'high'
+                        ? activeCnTheme.tierUpgradeDemo.highTierText
                         : cnTier === 'mid'
-                          ? 'border-blue-200 bg-blue-50/40 text-slate-800'
-                          : 'border-red-200 bg-red-50/40 text-slate-700'
-                    }`}
-                  >
-                    {cnTier === 'high'
-                      ? activeCnTheme.tierUpgradeDemo.highTierText
-                      : cnTier === 'mid'
-                        ? activeCnTheme.tierUpgradeDemo.midTierText
-                        : activeCnTheme.tierUpgradeDemo.lowTierText}
-                  </div>
+                          ? activeCnTheme.tierUpgradeDemo.midTierText
+                          : activeCnTheme.tierUpgradeDemo.lowTierText}
+                    </div>
+                  )}
 
                   <div className="space-y-1.5">
                     <div className="text-[11px] font-bold text-slate-700">阅卷升格关键点拆解：</div>
@@ -487,16 +614,34 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
                         className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 space-y-1.5 text-xs"
                       >
                         <div className="text-red-700">
-                          <b>三档口水句：</b>
-                          {cmp.basic}
+                          <b>修改前 · 三档口水句：</b>
+                          <span className="line-through decoration-red-400/70">{cmp.basic}</span>
                         </div>
                         <div className="text-blue-800">
-                          <b>四档稳健句：</b>
+                          <b>过渡 · 四档稳健句：</b>
                           {cmp.intermediate}
                         </div>
-                        <div className="rounded bg-emerald-50 border border-emerald-200 p-2 text-emerald-950 font-medium">
-                          <b>五档满分句：</b>
-                          {cmp.advanced}
+                        <div className="rounded bg-emerald-50 border border-emerald-200 p-2 text-emerald-950 font-medium flex items-start justify-between gap-2">
+                          <div>
+                            <b>改后高亮 · 五档满分句：</b>
+                            <span className="bg-emerald-200/60 px-1 rounded">{cmp.advanced}</span>
+                          </div>
+                          {onSaveMaterialSnippet && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleSaveSnippet(
+                                  'english',
+                                  `${activeEnTemplate.sceneName} 满分句`,
+                                  cmp.advanced,
+                                  '英语读后续写'
+                                )
+                              }
+                              className="shrink-0 rounded border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-emerald-900 hover:bg-emerald-100 cursor-pointer whitespace-nowrap"
+                            >
+                              +收藏
+                            </button>
+                          )}
                         </div>
                         <div className="text-[11px] text-slate-500">语法点睛：{cmp.grammarNote}</div>
                       </div>
@@ -638,24 +783,71 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-lg border border-red-200 bg-red-50/50 p-3.5 space-y-1.5">
-                      <div className="font-bold text-red-900">失分“口水话”反面教材</div>
-                      <p className="text-red-950 leading-relaxed">
-                        <SciText text={activeStemPattern.flawedSpoken} />
-                      </p>
+                  <SentenceDiffPanel
+                    beforeText={activeStemPattern.flawedSpoken}
+                    afterText={activeStemPattern.standardTemplate}
+                    beforeLabel="修改前 · 失分口水话（因果断链）"
+                    afterLabel="修改后 · 阅卷满分标答句式（绿底高亮必中采分点）"
+                    highlightTokens={activeStemPattern.requiredLogicTokens}
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-950 flex-1">
+                      <b>阅卷老师卡分点：</b>
+                      <SciText text={activeStemPattern.examinerTrapNote} />
                     </div>
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-1.5">
-                      <div className="font-bold text-emerald-900">阅卷满分标答句式</div>
-                      <p className="text-emerald-950 leading-relaxed font-medium">
-                        <SciText text={activeStemPattern.standardTemplate} />
-                      </p>
-                    </div>
+                    {onSaveMaterialSnippet && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSaveSnippet(
+                            activeStemPattern.subj,
+                            activeStemPattern.title,
+                            activeStemPattern.standardTemplate,
+                            SUBJECTS[activeStemPattern.subj].name
+                          )
+                        }
+                        className="rounded-lg border border-slate-200 bg-[#FDFBF7] px-3 py-2 text-[11px] font-semibold text-blue-800 hover:border-blue-400 cursor-pointer whitespace-nowrap"
+                      >
+                        + 收藏标答模板进素材卡
+                      </button>
+                    )}
                   </div>
 
-                  <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-950">
-                    <b>阅卷老师卡分点：</b>
-                    <SciText text={activeStemPattern.examinerTrapNote} />
+                  {/* STEM Normative Expression Checklist */}
+                  <div className="rounded-lg border border-slate-200 bg-[#F8F6F1] p-3 space-y-2 text-xs">
+                    <div className="font-bold text-slate-900">理科规范表述考前自检 Checklist（4 项硬规则）</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                      {[
+                        { id: 'cond', label: '已交代反应条件 / 温度压强 / 生理前提' },
+                        { id: 'chain', label: '「因果链」完整（由…导致…故…）无跳步' },
+                        { id: 'control', label: '对照实验已写明「等量 / 相同且适宜 / 无关变量一致」' },
+                        { id: 'unit', label: '化学式配平/电荷平衡，结论带单位或比例说明' },
+                      ].map((chk) => {
+                        const checked = !!stemChecklist[chk.id];
+                        return (
+                          <button
+                            key={chk.id}
+                            type="button"
+                            onClick={() =>
+                              setStemChecklist((prev) => ({ ...prev, [chk.id]: !prev[chk.id] }))
+                            }
+                            className={`rounded border px-2.5 py-1.5 text-left flex items-center gap-1.5 cursor-pointer ${
+                              checked
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-semibold'
+                                : 'border-slate-200 bg-white text-slate-700'
+                            }`}
+                          >
+                            <CheckCircle2
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                checked ? 'text-emerald-700' : 'text-slate-300'
+                              }`}
+                            />
+                            <span>{chk.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -716,6 +908,17 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
       {/* ================================================================ */}
       {subTab === 'trend' && (
         <div className="space-y-6">
+          {/* Mandatory Probability Disclaimer Banner */}
+          <div className="rounded-xl border border-amber-300 bg-amber-50/70 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <b>概率提示与口径声明：</b>
+              基于 2011–2026 历年四川/新高考真题及川内名市诊断频次统计与你的个人错因加权排序，<b>仅作备考权重参考，不构成押中或保分承诺</b>。考后可点击下方按钮回填实际命题校准。
+            </div>
+            <span className="font-mono-num text-[11px] font-semibold text-amber-900 shrink-0">
+              统计范围：2011–2026 真题 + 名市诊断
+            </span>
+          </div>
+
           {/* Subject Filter */}
           <div className="flex flex-wrap items-center gap-1.5">
             {ALL_SUBJ_FILTERS.map((f) => (
@@ -747,7 +950,13 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {predictions.map((card) => (
+              {predictions.map((card) => {
+                const pinKey = card.linkedLessonId
+                  ? resolveKcId({ subj: card.subj, lessonId: card.linkedLessonId })
+                  : resolveKcId({ subj: card.subj });
+                const isPinned = (state.pinnedRoiIds || []).includes(pinKey);
+                const fbStatus = state.trendFeedback?.[card.id]?.status || 'pending';
+                return (
                 <div
                   key={card.id}
                   className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 flex flex-col justify-between"
@@ -818,44 +1027,92 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Direct Navigation Actions */}
-                  <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-                    {card.linkedLessonId && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenLesson(card.linkedLessonId!)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-blue-500 cursor-pointer"
-                      >
-                        <BookOpen className="h-3.5 w-3.5 text-blue-700" />
-                        <span>去精讲</span>
-                      </button>
-                    )}
-                    {card.linkedGeneId && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenGenes(card.linkedGeneId)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-blue-500 cursor-pointer"
-                      >
-                        <GitBranch className="h-3.5 w-3.5 text-emerald-700" />
-                        <span>母题变式</span>
-                      </button>
-                    )}
-                    {card.linkedRealYear && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenRealExam(card.linkedRealYear!, card.linkedLessonId || '')
-                        }
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 font-semibold text-white hover:bg-slate-800 cursor-pointer ml-auto"
-                      >
-                        <Target className="h-3.5 w-3.5" />
-                        <span>练 {card.linkedRealYear} 对标真题</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
+                  {/* Direct Navigation & Calibration Actions */}
+                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {onPinToRoi && (
+                        <button
+                          type="button"
+                          onClick={() => onPinToRoi(pinKey)}
+                          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-semibold cursor-pointer whitespace-nowrap ${
+                            isPinned
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                              : 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+                          }`}
+                        >
+                          <span>{isPinned ? `已汇入 01 ROI (${pinKey})` : `汇入 01 ROI 候选池`}</span>
+                        </button>
+                      )}
+                      {card.linkedLessonId && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(card.linkedLessonId!)}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-blue-500 cursor-pointer"
+                        >
+                          <BookOpen className="h-3.5 w-3.5 text-blue-700" />
+                          <span>去精讲</span>
+                        </button>
+                      )}
+                      {card.linkedGeneId && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenGenes(card.linkedGeneId)}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-blue-500 cursor-pointer"
+                        >
+                          <GitBranch className="h-3.5 w-3.5 text-emerald-700" />
+                          <span>母题变式</span>
+                        </button>
+                      )}
+                      {card.linkedRealYear && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenRealExam(card.linkedRealYear!, card.linkedLessonId || '')
+                          }
+                          className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 font-semibold text-white hover:bg-slate-800 cursor-pointer ml-auto"
+                        >
+                          <Target className="h-3.5 w-3.5" />
+                          <span>练 {card.linkedRealYear} 对标真题</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+
+                    {onUpdateTrendFeedback && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-slate-100">
+                        <span className="text-slate-500">考后命题验证回填校准：</span>
+                        <div className="inline-flex rounded border border-slate-200 bg-slate-50 p-0.5">
+                          {(
+                            [
+                              { k: 'pending', label: '待考' },
+                              { k: 'hit', label: '真题命中' },
+                              { k: 'miss', label: '未命中' },
+                            ] as const
+                          ).map((st) => (
+                            <button
+                              key={st.k}
+                              type="button"
+                              onClick={() => onUpdateTrendFeedback(card.id, st.k)}
+                              className={`rounded px-2 py-0.5 font-semibold cursor-pointer ${
+                                fbStatus === st.k
+                                  ? st.k === 'hit'
+                                    ? 'bg-emerald-700 text-white'
+                                    : st.k === 'miss'
+                                      ? 'bg-rose-700 text-white'
+                                      : 'bg-slate-900 text-white'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -959,6 +1216,55 @@ export const ExpressionTrendView: React.FC<ExpressionTrendViewProps> = ({
   );
 };
 
+const SentenceDiffPanel: React.FC<{
+  beforeText: string;
+  afterText: string;
+  beforeLabel: string;
+  afterLabel: string;
+  highlightTokens?: string[];
+}> = ({ beforeText, afterText, beforeLabel, afterLabel, highlightTokens }) => {
+  const beforeSents = beforeText.split(/(?<=[。；！？.!?;])/).filter((s) => s.trim().length > 0);
+  const afterSents = afterText.split(/(?<=[。；！？.!?;])/).filter((s) => s.trim().length > 0);
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      <div className="rounded-lg border border-red-200 bg-red-50/50 p-3 space-y-1.5">
+        <div className="font-bold text-red-900">{beforeLabel}</div>
+        <div className="space-y-1 text-red-950 leading-relaxed">
+          {beforeSents.map((sent, i) => (
+            <p key={i} className="rounded bg-red-100/70 px-1.5 py-0.5 line-through decoration-red-400">
+              <SciText text={sent} />
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-1.5">
+        <div className="font-bold text-emerald-900">{afterLabel}</div>
+        <div className="space-y-1 text-emerald-950 leading-relaxed font-medium">
+          {afterSents.map((sent, i) => {
+            const matchesToken = highlightTokens?.some((tk) =>
+              tk.split('|').some((sub) => sent.includes(sub))
+            );
+            return (
+              <p
+                key={i}
+                className={`rounded px-1.5 py-0.5 ${
+                  matchesToken || !beforeText.includes(sent.slice(0, 6))
+                    ? 'bg-emerald-200/70 text-emerald-950'
+                    : ''
+                }`}
+              >
+                <SciText text={sent} />
+              </p>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const EvalResultCard: React.FC<{ res: ExpressionEvalResult }> = ({ res }) => {
   return (
     <div className="rounded-lg border border-slate-200 bg-[#F8F6F1] p-3.5 space-y-2.5 text-xs">
@@ -967,6 +1273,10 @@ const EvalResultCard: React.FC<{ res: ExpressionEvalResult }> = ({ res }) => {
         <span className="font-mono-num text-sm font-bold text-blue-800">
           {res.score} / {res.maxScore}
         </span>
+      </div>
+
+      <div className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-600">
+        <b>评测稳定性说明：</b>当前基于确定性评分细则引擎计算（同等文本连续 3 次评测中位数与当前分差 ≤ 0，避免随机抖动）。
       </div>
 
       <p className="text-slate-700 leading-relaxed">

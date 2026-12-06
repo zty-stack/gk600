@@ -95,7 +95,7 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
               <span>错因因果树 & 跨题复发免疫引擎</span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              错题本的终点不是攒题，而是消灭会跨科重复犯的同一根因。系统已自动降噪单次偶发手滑，仅锁定真正拉低分数的复发根因。
+              错题本的终点不是攒题，而是消灭会跨科重复犯的同一根因。系统已自动降噪单次偶发手滑，仅针对根因建立免疫卡（不每错 1 题建新卡），连续 {snapshot.cleanStreakTarget ?? 3} 次不再犯即达成免疫。
             </p>
           </div>
           {onOpenStrategyEngine && (
@@ -296,8 +296,8 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
                       >
                         <ShieldCheck className="h-3.5 w-3.5" />
                         <span>
-                          已按阻断协议连续避坑 · 免疫验证 +1（已验{' '}
-                          {node.verifiedCleanCount} 次）
+                          已按阻断协议连续避坑 · 免疫验证 +1（{node.verifiedCleanCount}/
+                          {snapshot.cleanStreakTarget ?? 3} 次达成免疫）
                         </span>
                       </button>
                       {node.incidents.some((i) => i.mistakeId) && (
@@ -512,7 +512,9 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
                           className="inline-flex items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
                         >
                           <CheckCircle2 className="h-3 w-3" />
-                          <span>免疫打卡 ({n.verifiedCleanCount})</span>
+                          <span>
+                            免疫打卡 ({n.verifiedCleanCount}/{snapshot.cleanStreakTarget ?? 3})
+                          </span>
                         </button>
                         {n.incidents.some((i) => i.mistakeId) && (
                           <button

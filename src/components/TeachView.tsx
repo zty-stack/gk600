@@ -105,6 +105,14 @@ function renderBoldText(text: string): React.ReactNode {
   return renderSciText(text, { bold: true, strongClassName: 'font-semibold text-slate-900' });
 }
 
+const TOC_LESSONS_BY_CHAIN: Partial<Record<SubjectKey, Lesson[]>> = LESSONS.reduce(
+  (acc, lesson) => {
+    (acc[lesson.chain] ??= []).push(lesson);
+    return acc;
+  },
+  {} as Partial<Record<SubjectKey, Lesson[]>>
+);
+
 export const TeachView: React.FC<TeachViewProps> = ({
   state,
   curLessonId,
@@ -268,7 +276,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
           <div className={`${mobileTocOpen ? 'block' : 'hidden'} lg:block space-y-3 sm:space-y-4`}>
             <div className="grid grid-cols-3 gap-1.5">
               {CHAINS.map((c) => {
-                const ls = LESSONS.filter((l) => l.chain === c.id);
+                const ls = TOC_LESSONS_BY_CHAIN[c.id] || [];
                 const done = ls.filter((l) => state.lessons[l.id]).length;
                 const active = tocSubj === c.id;
                 const ink = SUBJECT_INK[c.id];

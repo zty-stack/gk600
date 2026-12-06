@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState, useTransition } from 'react';
 import {
   Activity,
   Atom,
@@ -27,8 +27,11 @@ import {
 import {
   ALL_CHAPTERS,
   CROSS_LINKS,
+  DEFAULT_ENGINE_CONFIG,
+  DEFAULT_PRIVACY_CONFIG,
   LESSONS,
   LESSON_CHAP,
+  LESSON_MAP,
   SPRINT_END,
   STAGE_TARGET_600,
   SUBJECTS,
@@ -41,19 +44,26 @@ import {
 } from './data/curriculum';
 import { resolveKcId } from './data/kcGraph';
 import {
+  AssignedTaskRecord,
   CausalRootId,
+  CoachCheckInRecord,
   EnergyCheckIn,
+  EngineConfig,
   FsrsRating,
+  FullSimPresetId,
   FullSimulationRecord,
   Lesson,
   LocalSearchHit,
   MockExamRecord,
   MoodLevel,
   OralExplain30Record,
+  PrivacySharingConfig,
   QuestionAttemptTelemetry,
   QuestionTelemetryInput,
   RealExamItem,
   RealExamPaper,
+  RubricLossLogEntry,
+  SavedMaterialSnippet,
   SichuanDrillItem,
   SubjectKey,
   TelemetryEventRecord,
@@ -70,58 +80,547 @@ import {
 import { buildKcDimensionsMap } from './utils/unifiedDataLayer';
 import { warmLocalSearchIndex } from './utils/localSearchDb';
 import { TodayView } from './components/TodayView';
-import { CommandPalette } from './components/CommandPalette';
-import { QuickCaptureModal } from './components/QuickCaptureModal';
 
-const TeachView = lazy(() =>
-  import('./components/TeachView').then((m) => ({ default: m.TeachView }))
-);
-const OnePagerView = lazy(() =>
-  import('./components/OnePagerView').then((m) => ({ default: m.OnePagerView }))
-);
-const DiagSyllabusView = lazy(() =>
-  import('./components/DiagSyllabusView').then((m) => ({ default: m.DiagSyllabusView }))
-);
-const RealDrillView = lazy(() =>
-  import('./components/RealDrillView').then((m) => ({ default: m.RealDrillView }))
-);
-const CardsMistakesView = lazy(() =>
-  import('./components/CardsMistakesView').then((m) => ({ default: m.CardsMistakesView }))
-);
-const ScorePlanView = lazy(() =>
-  import('./components/ScorePlanView').then((m) => ({ default: m.ScorePlanView }))
-);
-const GeneWorkbenchView = lazy(() =>
-  import('./components/GeneWorkbenchView').then((m) => ({ default: m.GeneWorkbenchView }))
-);
-const VerifiableSolverView = lazy(() =>
-  import('./components/VerifiableSolverView').then((m) => ({ default: m.VerifiableSolverView }))
-);
-const ExamStrategyView = lazy(() =>
-  import('./components/ExamStrategyView').then((m) => ({
-    default: m.ExamStrategyView,
-  }))
-);
-const ExpressionTrendView = lazy(() =>
-  import('./components/ExpressionTrendView').then((m) => ({
-    default: m.ExpressionTrendView,
-  }))
-);
-const FullExamSimView = lazy(() =>
-  import('./components/FullExamSimView').then((m) => ({
-    default: m.FullExamSimView,
-  }))
-);
-const FirstPrinciplesView = lazy(() =>
-  import('./components/FirstPrinciplesView').then((m) => ({
-    default: m.FirstPrinciplesView,
-  }))
-);
-const ReviewLayerView = lazy(() =>
-  import('./components/ReviewLayerView').then((m) => ({
-    default: m.ReviewLayerView,
-  }))
-);
+const loadTeachView = () => import('./components/TeachView').then((m) => ({ default: m.TeachView }));
+const loadOnePagerView = () => import('./components/OnePagerView').then((m) => ({ default: m.OnePagerView }));
+const loadDiagSyllabusView = () => import('./components/DiagSyllabusView').then((m) => ({ default: m.DiagSyllabusView }));
+const loadRealDrillView = () => import('./components/RealDrillView').then((m) => ({ default: m.RealDrillView }));
+const loadCardsMistakesView = () => import('./components/CardsMistakesView').then((m) => ({ default: m.CardsMistakesView }));
+const loadScorePlanView = () => import('./components/ScorePlanView').then((m) => ({ default: m.ScorePlanView }));
+const loadGeneWorkbenchView = () => import('./components/GeneWorkbenchView').then((m) => ({ default: m.GeneWorkbenchView }));
+const loadVerifiableSolverView = () => import('./components/VerifiableSolverView').then((m) => ({ default: m.VerifiableSolverView }));
+const loadExamStrategyView = () => import('./components/ExamStrategyView').then((m) => ({ default: m.ExamStrategyView }));
+const loadExpressionTrendView = () => import('./components/ExpressionTrendView').then((m) => ({ default: m.ExpressionTrendView }));
+const loadFullExamSimView = () => import('./components/FullExamSimView').then((m) => ({ default: m.FullExamSimView }));
+const loadFirstPrinciplesView = () => import('./components/FirstPrinciplesView').then((m) => ({ default: m.FirstPrinciplesView }));
+const loadReviewLayerView = () => import('./components/ReviewLayerView').then((m) => ({ default: m.ReviewLayerView }));
+const loadCommandPalette = () => import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }));
+const loadQuickCaptureModal = () => import('./components/QuickCaptureModal').then((m) => ({ default: m.QuickCaptureModal }));
+
+const TeachView = lazy(loadTeachView);
+const OnePagerView = lazy(loadOnePagerView);
+const DiagSyllabusView = lazy(loadDiagSyllabusView);
+const RealDrillView = lazy(loadRealDrillView);
+const CardsMistakesView = lazy(loadCardsMistakesView);
+const ScorePlanView = lazy(loadScorePlanView);
+const GeneWorkbenchView = lazy(loadGeneWorkbenchView);
+const VerifiableSolverView = lazy(loadVerifiableSolverView);
+const ExamStrategyView = lazy(loadExamStrategyView);
+const ExpressionTrendView = lazy(loadExpressionTrendView);
+const FullExamSimView = lazy(loadFullExamSimView);
+const FirstPrinciplesView = lazy(loadFirstPrinciplesView);
+const ReviewLayerView = lazy(loadReviewLayerView);
+const CommandPalette = lazy(loadCommandPalette);
+const QuickCaptureModal = lazy(loadQuickCaptureModal);
+
+const loadLessonEnrichment = () => import('./data/lessonEnrichment');
+const loadDeepTopology = () => import('./data/deepTopology');
+const loadEliteSchoolResources = () => import('./data/eliteSchoolResources');
+const loadSubjectDiagrams = () => import('./components/SubjectDiagrams');
+const loadInteractiveVisuals = () => import('./components/InteractiveVisuals');
+const loadKnowledgeTopologyTree = () => import('./components/KnowledgeTopologyTree');
+const loadMunicipalMocks = () => import('./data/municipalMocks');
+const loadQuestionGenes = () => import('./data/questionGenes');
+const loadMotherRegistry = () => import('./data/motherStructureRegistry');
+const loadQuestionFigures = () => import('./components/QuestionFigures');
+const loadRubricGrader = () => import('./utils/rubricGrader');
+const loadFirstPrinciples = () => import('./data/firstPrinciples');
+const loadRoiEngine = () => import('./utils/roiEngine');
+const loadDigitalTwinEngine = () => import('./utils/digitalTwinEngine');
+const loadFsrsEngine = () => import('./utils/fsrsEngine');
+const loadErrorImmunityEngine = () => import('./utils/errorImmunityEngine');
+const loadUnifiedDataLayer = () => import('./utils/unifiedDataLayer');
+const loadExamStrategyEngine = () => import('./utils/examStrategyEngine');
+const loadExpressionLibrary = () => import('./data/expressionLibrary');
+const loadTrendPredictor = () => import('./utils/trendPredictor');
+const loadFullExamEngine = () => import('./utils/fullExamEngine');
+const loadVerifiableSolver = () => import('./utils/verifiableSolver');
+
+const TAB_LOADERS: Partial<Record<TabId, () => Promise<unknown>>> = {
+  teach: loadTeachView,
+  principles: loadFirstPrinciplesView,
+  onepager: loadOnePagerView,
+  diag: loadDiagSyllabusView,
+  real: loadRealDrillView,
+  genes: loadGeneWorkbenchView,
+  solver: loadVerifiableSolverView,
+  cards: loadCardsMistakesView,
+  review: loadReviewLayerView,
+  strategy: loadExamStrategyView,
+  expression: loadExpressionTrendView,
+  sim: loadFullExamSimView,
+  plan: loadScorePlanView,
+};
+
+const TAB_DATA_LOADERS: Partial<Record<TabId, Array<() => Promise<unknown>>>> = {
+  today: [loadRoiEngine, loadDigitalTwinEngine, loadLessonEnrichment],
+  teach: [
+    loadLessonEnrichment,
+    loadDeepTopology,
+    loadEliteSchoolResources,
+    loadSubjectDiagrams,
+    loadInteractiveVisuals,
+    loadKnowledgeTopologyTree,
+  ],
+  principles: [loadFirstPrinciples, loadLessonEnrichment, loadQuestionGenes],
+  onepager: [loadLessonEnrichment],
+  diag: [loadRoiEngine, loadDigitalTwinEngine, loadLessonEnrichment],
+  real: [
+    loadMunicipalMocks,
+    loadQuestionGenes,
+    loadQuestionFigures,
+    loadRubricGrader,
+    loadLessonEnrichment,
+  ],
+  genes: [loadQuestionGenes, loadMotherRegistry, loadLessonEnrichment],
+  solver: [loadVerifiableSolver, loadLessonEnrichment],
+  cards: [loadFsrsEngine, loadErrorImmunityEngine, loadLessonEnrichment],
+  review: [loadUnifiedDataLayer, loadDigitalTwinEngine, loadLessonEnrichment],
+  strategy: [loadExamStrategyEngine],
+  expression: [loadExpressionLibrary, loadTrendPredictor],
+  sim: [loadFullExamEngine, loadExamStrategyEngine, loadMunicipalMocks],
+  plan: [loadDigitalTwinEngine],
+};
+
+const TAB_COMPANIONS: Partial<Record<TabId, TabId[]>> = {
+  today: ['teach', 'diag', 'real', 'cards'],
+  teach: ['diag', 'real', 'onepager', 'principles'],
+  principles: ['teach', 'genes', 'solver'],
+  onepager: ['teach', 'cards'],
+  diag: ['teach', 'real', 'review'],
+  real: ['genes', 'teach', 'cards'],
+  genes: ['real', 'teach', 'solver'],
+  solver: ['genes', 'teach', 'real'],
+  cards: ['review', 'teach', 'strategy'],
+  review: ['cards', 'diag', 'teach'],
+  strategy: ['sim', 'cards', 'real'],
+  expression: ['real', 'teach'],
+  sim: ['strategy', 'real', 'review'],
+  plan: ['diag', 'today', 'review'],
+};
+
+const LESSON_LINKED_TABS = new Set<TabId>([
+  'today',
+  'teach',
+  'onepager',
+  'principles',
+  'diag',
+  'real',
+  'genes',
+  'review',
+  'cards',
+  'solver',
+]);
+
+const DEFAULT_TAB_PRIORITY: Record<TabId, number> = {
+  today: 14,
+  teach: 13,
+  diag: 12,
+  real: 11,
+  cards: 10,
+  genes: 9,
+  review: 8,
+  strategy: 7,
+  sim: 6,
+  expression: 5,
+  solver: 4,
+  principles: 3,
+  onepager: 2,
+  plan: 1,
+};
+
+const TAB_USAGE_STORAGE_KEY = 'gk600_tab_usage_weights_v1';
+
+interface TabUsageMetric {
+  count: number;
+  lastUsedAt: number;
+}
+
+interface TabUsageStore {
+  tabs: Partial<Record<TabId, TabUsageMetric>>;
+  transitions: Partial<Record<TabId, Partial<Record<TabId, number>>>>;
+  recentLessons: string[];
+}
+
+let tabUsageCache: TabUsageStore | null = null;
+
+function readTabUsageStore(): TabUsageStore {
+  if (tabUsageCache) return tabUsageCache;
+  const fallback: TabUsageStore = { tabs: {}, transitions: {}, recentLessons: [] };
+  if (typeof window === 'undefined') {
+    tabUsageCache = fallback;
+    return tabUsageCache;
+  }
+  try {
+    const raw = window.localStorage.getItem(TAB_USAGE_STORAGE_KEY);
+    if (!raw) {
+      tabUsageCache = fallback;
+      return tabUsageCache;
+    }
+    const parsed = JSON.parse(raw) as Partial<TabUsageStore>;
+    tabUsageCache = {
+      tabs: parsed.tabs && typeof parsed.tabs === 'object' ? parsed.tabs : {},
+      transitions:
+        parsed.transitions && typeof parsed.transitions === 'object' ? parsed.transitions : {},
+      recentLessons: Array.isArray(parsed.recentLessons)
+        ? parsed.recentLessons.filter((id): id is string => typeof id === 'string').slice(0, 8)
+        : [],
+    };
+    return tabUsageCache;
+  } catch {
+    tabUsageCache = fallback;
+    return tabUsageCache;
+  }
+}
+
+function persistTabUsageStore(store: TabUsageStore): void {
+  tabUsageCache = store;
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(TAB_USAGE_STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function recordTabUsage(tabId: TabId, fromTab?: TabId | null, lessonId?: string | null): void {
+  const prev = readTabUsageStore();
+  const curMetric = prev.tabs[tabId] || { count: 0, lastUsedAt: 0 };
+  const nextTabs: TabUsageStore['tabs'] = {
+    ...prev.tabs,
+    [tabId]: {
+      count: curMetric.count + 1,
+      lastUsedAt: Date.now(),
+    },
+  };
+  let nextTransitions = prev.transitions;
+  if (fromTab && fromTab !== tabId) {
+    const row = prev.transitions[fromTab] || {};
+    nextTransitions = {
+      ...prev.transitions,
+      [fromTab]: {
+        ...row,
+        [tabId]: (row[tabId] || 0) + 1,
+      },
+    };
+  }
+  let nextRecentLessons = prev.recentLessons;
+  if (lessonId && LESSON_MAP[lessonId]) {
+    nextRecentLessons = [lessonId, ...prev.recentLessons.filter((id) => id !== lessonId)].slice(
+      0,
+      8
+    );
+  }
+  persistTabUsageStore({
+    tabs: nextTabs,
+    transitions: nextTransitions,
+    recentLessons: nextRecentLessons,
+  });
+}
+
+function recordLessonUsage(lessonId: string | null): void {
+  if (!lessonId || !LESSON_MAP[lessonId]) return;
+  const prev = readTabUsageStore();
+  const nextRecent = [lessonId, ...prev.recentLessons.filter((id) => id !== lessonId)].slice(0, 8);
+  persistTabUsageStore({
+    ...prev,
+    recentLessons: nextRecent,
+  });
+}
+
+function computeTabPreloadWeight(
+  tabId: TabId,
+  fromTab?: TabId | null,
+  now = Date.now()
+): number {
+  const store = readTabUsageStore();
+  const metric = store.tabs[tabId];
+  const basePriority = DEFAULT_TAB_PRIORITY[tabId] || 0;
+  if (!metric) {
+    const transCount = fromTab ? store.transitions[fromTab]?.[tabId] || 0 : 0;
+    return basePriority + Math.log1p(transCount) * 10;
+  }
+  const freqScore = Math.log1p(metric.count) * 18 + Math.min(metric.count, 30) * 1.4;
+  const ageHours = Math.max(0, (now - metric.lastUsedAt) / (1000 * 60 * 60));
+  const recencyScore = metric.lastUsedAt > 0 ? 32 * Math.exp(-ageHours / 36) : 0;
+  const transCount = fromTab ? store.transitions[fromTab]?.[tabId] || 0 : 0;
+  const transBoost = Math.log1p(transCount) * 12;
+  return basePriority + freqScore + recencyScore + transBoost;
+}
+
+function getAdjacentLessonIds(lessonId: string | null | undefined): string[] {
+  if (!lessonId) return [];
+  const idx = LESSONS.findIndex((l) => l.id === lessonId);
+  if (idx < 0) return [];
+  const res: string[] = [];
+  if (idx > 0) res.push(LESSONS[idx - 1].id);
+  if (idx < LESSONS.length - 1) res.push(LESSONS[idx + 1].id);
+  return res;
+}
+
+interface IdleDeadlineLike {
+  didTimeout: boolean;
+  timeRemaining: () => number;
+}
+
+function runIdleWork(cb: (deadline: IdleDeadlineLike) => void, timeout = 900): void {
+  if (typeof window === 'undefined') return;
+  const ric = (
+    window as Window & {
+      requestIdleCallback?: (
+        fn: (deadline: IdleDeadlineLike) => void,
+        opts?: { timeout: number }
+      ) => number;
+    }
+  ).requestIdleCallback;
+  if (typeof ric === 'function') {
+    ric(cb, { timeout });
+  } else {
+    window.setTimeout(
+      () => cb({ didTimeout: false, timeRemaining: () => 16 }),
+      40
+    );
+  }
+}
+
+type DataChunkLoader = () => Promise<unknown>;
+
+const PRELOADED_TABS = new Set<string>();
+const LOADED_DATA_LOADERS = new Set<DataChunkLoader>();
+const INFLIGHT_DATA_LOADERS = new Map<DataChunkLoader, Promise<unknown>>();
+const SEGMENTED_DATA_QUEUE: Array<{ loader: DataChunkLoader; priority: number }> = [];
+const SEGMENT_COMPLETION_WAITERS: Array<{
+  loaders: DataChunkLoader[];
+  onComplete: () => void;
+}> = [];
+let segmentDrainScheduled = false;
+
+function notifySegmentWaiters(): void {
+  for (let i = SEGMENT_COMPLETION_WAITERS.length - 1; i >= 0; i--) {
+    const waiter = SEGMENT_COMPLETION_WAITERS[i];
+    if (waiter.loaders.every((l) => LOADED_DATA_LOADERS.has(l))) {
+      SEGMENT_COMPLETION_WAITERS.splice(i, 1);
+      waiter.onComplete();
+    }
+  }
+}
+
+function runDataLoaderTracked(loader: DataChunkLoader): Promise<unknown> {
+  if (LOADED_DATA_LOADERS.has(loader)) {
+    return Promise.resolve();
+  }
+  const inflight = INFLIGHT_DATA_LOADERS.get(loader);
+  if (inflight) return inflight;
+
+  const promise = loader()
+    .then((mod) => {
+      LOADED_DATA_LOADERS.add(loader);
+      INFLIGHT_DATA_LOADERS.delete(loader);
+      notifySegmentWaiters();
+      return mod;
+    })
+    .catch(() => {
+      INFLIGHT_DATA_LOADERS.delete(loader);
+    });
+  INFLIGHT_DATA_LOADERS.set(loader, promise);
+  return promise;
+}
+
+function scheduleSegmentedDrain(): void {
+  if (segmentDrainScheduled || SEGMENTED_DATA_QUEUE.length === 0) return;
+  segmentDrainScheduled = true;
+
+  runIdleWork((deadline) => {
+    segmentDrainScheduled = false;
+    if (SEGMENTED_DATA_QUEUE.length === 0) return;
+
+    // Download 1 chunk by default, or up to 2 chunks if the idle slice has plenty of budget
+    const maxPerSegment = deadline.timeRemaining() > 14 ? 2 : 1;
+    const segmentItems = SEGMENTED_DATA_QUEUE.splice(0, maxPerSegment);
+    const segmentPromises = segmentItems.map((item) => runDataLoaderTracked(item.loader));
+
+    if (SEGMENTED_DATA_QUEUE.length > 0) {
+      void Promise.allSettled(segmentPromises).then(() => {
+        scheduleSegmentedDrain();
+      });
+    }
+  }, 750);
+}
+
+function enqueueSegmentedDataLoaders(
+  loaders: DataChunkLoader[],
+  priority: number,
+  onAllReady?: () => void
+): void {
+  const pendingLoaders = loaders.filter((loader) => !LOADED_DATA_LOADERS.has(loader));
+  if (pendingLoaders.length === 0) {
+    if (onAllReady) {
+      runIdleWork(() => onAllReady(), 600);
+    }
+    return;
+  }
+
+  if (onAllReady) {
+    SEGMENT_COMPLETION_WAITERS.push({
+      loaders: pendingLoaders,
+      onComplete: onAllReady,
+    });
+  }
+
+  pendingLoaders.forEach((loader) => {
+    if (INFLIGHT_DATA_LOADERS.has(loader)) return;
+    const existing = SEGMENTED_DATA_QUEUE.find((item) => item.loader === loader);
+    if (existing) {
+      if (priority > existing.priority) {
+        existing.priority = priority;
+      }
+    } else {
+      SEGMENTED_DATA_QUEUE.push({ loader, priority });
+    }
+  });
+
+  SEGMENTED_DATA_QUEUE.sort((a, b) => b.priority - a.priority);
+  scheduleSegmentedDrain();
+}
+
+const LESSON_CORE_DATA_LOADERS: DataChunkLoader[] = [
+  loadLessonEnrichment,
+  loadDeepTopology,
+  loadEliteSchoolResources,
+];
+const WARMED_LESSON_IDS = new Set<string>();
+const PENDING_WARM_LESSON_IDS = new Set<string>();
+let lessonWarmScheduled = false;
+
+function scheduleIdleLessonWarm(maxWarmPerSlice = 2): void {
+  if (lessonWarmScheduled || PENDING_WARM_LESSON_IDS.size === 0) return;
+  lessonWarmScheduled = true;
+
+  runIdleWork((deadline) => {
+    lessonWarmScheduled = false;
+    Promise.all([
+      loadLessonEnrichment(),
+      loadDeepTopology(),
+      loadEliteSchoolResources(),
+    ])
+      .then(([enrichmentMod, topologyMod, eliteMod]) => {
+        let processed = 0;
+        for (const lid of Array.from(PENDING_WARM_LESSON_IDS)) {
+          if (processed >= maxWarmPerSlice) break;
+          if (processed > 0 && deadline.timeRemaining() <= 6) break;
+          PENDING_WARM_LESSON_IDS.delete(lid);
+          if (WARMED_LESSON_IDS.has(lid)) continue;
+          const lesson = LESSON_MAP[lid];
+          if (!lesson) continue;
+          WARMED_LESSON_IDS.add(lid);
+          enrichmentMod.getLessonDeepGuide(lesson.id, lesson.chain);
+          topologyMod.getLessonDeepBranches(lesson);
+          eliteMod.getDistilledLessonMethod(lesson);
+          processed += 1;
+        }
+        if (PENDING_WARM_LESSON_IDS.size > 0) {
+          scheduleIdleLessonWarm(maxWarmPerSlice);
+        }
+      })
+      .catch(() => {
+        // ignore warm errors
+      });
+  }, 1000);
+}
+
+function warmLessonPackages(
+  candidateIds?: Array<string | null | undefined>,
+  priority = 70
+): void {
+  const store = readTabUsageStore();
+  const merged = [
+    ...(candidateIds || []),
+    ...store.recentLessons,
+    LESSONS[0]?.id,
+    LESSONS[1]?.id,
+  ];
+  for (const id of merged) {
+    if (id && LESSON_MAP[id] && !WARMED_LESSON_IDS.has(id)) {
+      PENDING_WARM_LESSON_IDS.add(id);
+    }
+  }
+  if (PENDING_WARM_LESSON_IDS.size === 0) return;
+
+  enqueueSegmentedDataLoaders(LESSON_CORE_DATA_LOADERS, priority, () => {
+    scheduleIdleLessonWarm(2);
+  });
+}
+
+type PreloadTriggerMode = 'switch' | 'hover' | 'background';
+
+interface PreloadTabOptions {
+  lessonId?: string | null;
+  fromTab?: TabId | null;
+  includeWeightedCompanions?: boolean;
+  mode?: PreloadTriggerMode;
+}
+
+function preloadTab(tabId: TabId, options?: PreloadTabOptions): void {
+  const mode: PreloadTriggerMode = options?.mode ?? 'hover';
+  const weight = computeTabPreloadWeight(tabId, options?.fromTab);
+  const modePriorityBase = mode === 'switch' ? 100 : mode === 'hover' ? 60 : 20;
+  const effectivePriority = modePriorityBase + weight;
+
+  const loader = TAB_LOADERS[tabId];
+  if (loader && !PRELOADED_TABS.has(tabId)) {
+    PRELOADED_TABS.add(tabId);
+    if (mode === 'background') {
+      runIdleWork(() => {
+        void loader();
+      }, 900);
+    } else {
+      void loader();
+    }
+  }
+
+  // If dependent lesson/data chunks are not yet loaded, download them in segments via requestIdleCallback
+  const dataLoaders = TAB_DATA_LOADERS[tabId];
+  if (dataLoaders && dataLoaders.length > 0) {
+    const unloadedDataLoaders = dataLoaders.filter((dl) => !LOADED_DATA_LOADERS.has(dl));
+    if (unloadedDataLoaders.length > 0) {
+      enqueueSegmentedDataLoaders(unloadedDataLoaders, effectivePriority);
+    }
+  }
+
+  if (LESSON_LINKED_TABS.has(tabId) || options?.lessonId) {
+    warmLessonPackages(
+      [options?.lessonId, ...getAdjacentLessonIds(options?.lessonId)],
+      effectivePriority
+    );
+  }
+
+  if (options?.includeWeightedCompanions !== false) {
+    const baseCompanions = TAB_COMPANIONS[tabId] || [];
+    const store = readTabUsageStore();
+    const learnedPeers = Object.keys(store.transitions[tabId] || {}) as TabId[];
+    const candidatePool = Array.from(new Set<TabId>([...baseCompanions, ...learnedPeers])).filter(
+      (cid) => cid !== tabId && cid !== 'today' && !PRELOADED_TABS.has(cid)
+    );
+    if (candidatePool.length > 0) {
+      const now = Date.now();
+      candidatePool.sort(
+        (a, b) =>
+          computeTabPreloadWeight(b, tabId, now) - computeTabPreloadWeight(a, tabId, now)
+      );
+      const topCompanions = candidatePool.slice(0, 2);
+      runIdleWork(() => {
+        topCompanions.forEach((companionId) => {
+          preloadTab(companionId, {
+            lessonId: options?.lessonId,
+            fromTab: tabId,
+            includeWeightedCompanions: false,
+            mode: 'background',
+          });
+        });
+      }, 900);
+    }
+  }
+}
 
 type TabId =
   | 'today'
@@ -157,7 +656,7 @@ function migrateStatePlan(
   return {
     ...def,
     ...parsed,
-    v: 5,
+    v: 6,
     base: { ...def.base, ...(parsed.base || {}) },
     stageTarget: parsed.stageTarget
       ? { ...STAGE_TARGET_600, ...parsed.stageTarget }
@@ -186,6 +685,19 @@ function migrateStatePlan(
       : [],
     injectedExams: needsBankRefresh ? def.injectedExams : parsed.injectedExams,
     templateMeta: needsBankRefresh ? def.templateMeta : parsed.templateMeta,
+    engineConfig: { ...DEFAULT_ENGINE_CONFIG, ...(parsed.engineConfig || {}) },
+    rubricLossLogs: Array.isArray(parsed.rubricLossLogs) ? parsed.rubricLossLogs : [],
+    resolvedTwinAlerts: Array.isArray(parsed.resolvedTwinAlerts)
+      ? parsed.resolvedTwinAlerts
+      : [],
+    pinnedRoiIds: Array.isArray(parsed.pinnedRoiIds) ? parsed.pinnedRoiIds : [],
+    trendFeedback: parsed.trendFeedback || {},
+    savedMaterialSnippets: Array.isArray(parsed.savedMaterialSnippets)
+      ? parsed.savedMaterialSnippets
+      : [],
+    coachCheckIns: parsed.coachCheckIns || {},
+    assignedTasks: Array.isArray(parsed.assignedTasks) ? parsed.assignedTasks : [],
+    privacyConfig: { ...DEFAULT_PRIVACY_CONFIG, ...(parsed.privacyConfig || {}) },
   };
 }
 
@@ -235,19 +747,129 @@ export default function App() {
   const [captureOpen, setCaptureOpen] = useState(false);
   const [cardsSubTab, setCardsSubTab] = useState<'cards' | 'mistakes' | 'immunity'>('cards');
   const [expressionSubTab, setExpressionSubTab] = useState<'expression' | 'trend'>('expression');
+  const [reviewSubTab, setReviewSubTab] = useState<
+    'graph' | 'stream' | 'error_bank' | 'playback' | 'network'
+  >('graph');
+  const [simTargetPresetId, setSimTargetPresetId] = useState<FullSimPresetId | null>(null);
+  const [, startTabTransition] = useTransition();
+  const prevTabRef = useRef<TabId>(activeTab);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const latestStateRef = useRef(state);
+  latestStateRef.current = state;
+
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore storage quota errors
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(latestStateRef.current));
+      } catch {
+        // ignore storage quota errors
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
   }, [state]);
+
+  useEffect(() => {
+    const flush = () => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(latestStateRef.current));
+      } catch {
+        // ignore storage quota errors
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('beforeunload', flush);
+      flush();
+    };
+  }, []);
 
   useEffect(() => {
     warmLocalSearchIndex(state.wrongs);
   }, [state.wrongs]);
+
+  useEffect(() => {
+    const prevTab = prevTabRef.current;
+    prevTabRef.current = activeTab;
+    recordTabUsage(activeTab, prevTab, activeTab === 'teach' ? curLessonId : null);
+    preloadTab(activeTab, {
+      lessonId: curLessonId,
+      fromTab: prevTab,
+      includeWeightedCompanions: true,
+      mode: 'switch',
+    });
+  }, [activeTab, curLessonId]);
+
+  useEffect(() => {
+    const allLazyTabs: TabId[] = [
+      'diag',
+      'teach',
+      'real',
+      'cards',
+      'review',
+      'genes',
+      'strategy',
+      'expression',
+      'sim',
+      'solver',
+      'principles',
+      'onepager',
+      'plan',
+    ];
+    const now = Date.now();
+    const weightedQueue = [...allLazyTabs].sort(
+      (a, b) =>
+        computeTabPreloadWeight(b, activeTab, now) -
+        computeTabPreloadWeight(a, activeTab, now)
+    );
+    const uncompletedLessonIds = LESSONS.filter((l) => !latestStateRef.current.lessons[l.id])
+      .slice(0, 3)
+      .map((l) => l.id);
+
+    let cancelled = false;
+    let idx = 0;
+    const stepPreload = () => {
+      if (cancelled || idx >= weightedQueue.length) return;
+      const isTopPriorityBatch = idx < 4;
+      const batch = weightedQueue.slice(idx, idx + 2);
+      idx += 2;
+      batch.forEach((tid) =>
+        preloadTab(tid, {
+          lessonId: uncompletedLessonIds[0] || curLessonId,
+          includeWeightedCompanions: false,
+          mode: 'background',
+        })
+      );
+      if (idx === 2) {
+        warmLessonPackages(uncompletedLessonIds, 45);
+        void loadCommandPalette();
+        void loadQuickCaptureModal();
+      }
+      if (idx < weightedQueue.length) {
+        window.setTimeout(scheduleNext, isTopPriorityBatch ? 150 : 240);
+      }
+    };
+    const scheduleNext = () => {
+      if (cancelled) return;
+      const ric = (
+        window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback;
+      if (typeof ric === 'function') {
+        ric(stepPreload, { timeout: 1000 });
+      } else {
+        window.setTimeout(stepPreload, 140);
+      }
+    };
+    const bootTimer = window.setTimeout(scheduleNext, 320);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(bootTimer);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -350,8 +972,12 @@ export default function App() {
   };
 
   const handleOpenLesson = (lessonId: string | null) => {
+    recordLessonUsage(lessonId);
+    preloadTab('teach', { lessonId, includeWeightedCompanions: true, mode: 'switch' });
     setCurLessonId(lessonId);
-    setActiveTab('teach');
+    startTabTransition(() => {
+      setActiveTab('teach');
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -496,6 +1122,8 @@ export default function App() {
       quizCorrect: payload.quizCorrect,
       elapsedMins: payload.elapsedMins,
       today,
+      emaAlpha: state.engineConfig?.roiEmaAlpha,
+      mCap: state.engineConfig?.roiMCap,
     });
 
     setState((prev) => {
@@ -506,6 +1134,8 @@ export default function App() {
         quizCorrect: payload.quizCorrect,
         elapsedMins: payload.elapsedMins,
         today,
+        emaAlpha: prev.engineConfig?.roiEmaAlpha,
+        mCap: prev.engineConfig?.roiMCap,
       });
 
       const perItemSec = Math.max(
@@ -604,6 +1234,15 @@ export default function App() {
     } else if (t === 'expression') {
       setExpressionSubTab('expression');
       setActiveTab('expression');
+    } else if (t === 'review:playback') {
+      setReviewSubTab('playback');
+      setActiveTab('review');
+    } else if (t === 'review:network') {
+      setReviewSubTab('network');
+      setActiveTab('review');
+    } else if (t === 'diag:twin') {
+      setDiagNavTarget({ subTab: 'twin' });
+      setActiveTab('diag');
     } else {
       setActiveTab(t as TabId);
     }
@@ -1051,7 +1690,13 @@ export default function App() {
   const handleGradeCard = (cardIdx: number, rating: FsrsRating, retrievalPct?: number) => {
     const key = String(cardIdx);
     setState((prev) => {
-      const nextFsrs = computeNextFsrsState(prev.cardState[key], rating, today, retrievalPct);
+      const nextFsrs = computeNextFsrsState(
+        prev.cardState[key],
+        rating,
+        today,
+        retrievalPct,
+        prev.engineConfig?.fsrsTargetRetention ?? 0.9
+      );
       const next: WorkbenchState = {
         ...prev,
         cardState: {
@@ -1236,6 +1881,116 @@ export default function App() {
     setBanner('已完成考前生理降噪干预，系统已切换为稳心确定性任务保护节奏');
   };
 
+  const handleUpdateEngineConfig = (patch: Partial<EngineConfig>) => {
+    setState((prev) => ({
+      ...prev,
+      engineConfig: {
+        ...DEFAULT_ENGINE_CONFIG,
+        ...(prev.engineConfig || {}),
+        ...patch,
+      },
+    }));
+    setBanner('已保存实时引擎参数调参，全站排序、孪生、FSRS 与免疫阈值已即时生效');
+  };
+
+  const handleResolveTwinAlert = (alertId: string) => {
+    setState((prev) => {
+      const cur = prev.resolvedTwinAlerts || [];
+      if (cur.includes(alertId)) return prev;
+      return {
+        ...prev,
+        resolvedTwinAlerts: [...cur, alertId],
+      };
+    });
+    setBanner('已确认通过变式消警，学情数字孪生「漏洞关闭率」已即时抬升');
+  };
+
+  const handleToggleAssignedTask = (taskId: string) => {
+    setState((prev) => ({
+      ...prev,
+      assignedTasks: (prev.assignedTasks || []).map((t) =>
+        t.id === taskId ? { ...t, completed: !t.completed } : t
+      ),
+    }));
+  };
+
+  const handleAssignTask = (task: AssignedTaskRecord) => {
+    setState((prev) => ({
+      ...prev,
+      assignedTasks: [task, ...(prev.assignedTasks || [])],
+    }));
+    setBanner(`已向「今日作战」派发定向任务：${task.title}`);
+  };
+
+  const handleRecordRubricLoss = (entries: RubricLossLogEntry[]) => {
+    if (!entries.length) return;
+    setState((prev) => ({
+      ...prev,
+      rubricLossLogs: [...entries, ...(prev.rubricLossLogs || [])].slice(0, 200),
+    }));
+    setBanner(`已将 ${entries.length} 条失分采分点写入「丢分地图」`);
+  };
+
+  const handleSaveMaterialSnippet = (snippet: SavedMaterialSnippet) => {
+    setState((prev) => ({
+      ...prev,
+      savedMaterialSnippets: [snippet, ...(prev.savedMaterialSnippets || [])].slice(0, 80),
+    }));
+    setBanner(`已收藏高分句式「${snippet.title}」进素材卡夹`);
+  };
+
+  const handlePinToRoi = (kcOrChapKey: string) => {
+    setState((prev) => {
+      const cur = prev.pinnedRoiIds || [];
+      const exists = cur.includes(kcOrChapKey);
+      return {
+        ...prev,
+        pinnedRoiIds: exists ? cur.filter((x) => x !== kcOrChapKey) : [...cur, kcOrChapKey],
+      };
+    });
+    setBanner(`已更新 01 ROI 候选池汇入标记（${kcOrChapKey}）`);
+  };
+
+  const handleUpdateTrendFeedback = (
+    predictionId: string,
+    status: 'pending' | 'hit' | 'miss'
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      trendFeedback: {
+        ...(prev.trendFeedback || {}),
+        [predictionId]: {
+          id: `tf-${predictionId}`,
+          predictionId,
+          status,
+          updatedAt: today,
+        },
+      },
+    }));
+  };
+
+  const handleSaveCoachCheckIn = (record: CoachCheckInRecord) => {
+    setState((prev) => ({
+      ...prev,
+      coachCheckIns: {
+        ...(prev.coachCheckIns || {}),
+        [record.date]: record,
+      },
+    }));
+    setBanner('今日三问教练复盘已存档');
+  };
+
+  const handleUpdatePrivacyConfig = (patch: Partial<PrivacySharingConfig>) => {
+    setState((prev) => ({
+      ...prev,
+      privacyConfig: {
+        ...DEFAULT_PRIVACY_CONFIG,
+        ...(prev.privacyConfig || {}),
+        ...patch,
+      },
+    }));
+  };
+
   const handleReset = () => {
     setState(createDefaultState());
     setBanner('已恢复至四川 3+1+2 总计划 750 分（阶段 600 分）标准档案');
@@ -1332,9 +2087,32 @@ export default function App() {
               <button
                 key={it.id}
                 type="button"
+                onMouseEnter={() =>
+                  preloadTab(it.id, {
+                    lessonId: curLessonId,
+                    includeWeightedCompanions: true,
+                    mode: 'hover',
+                  })
+                }
+                onFocus={() =>
+                  preloadTab(it.id, {
+                    lessonId: curLessonId,
+                    includeWeightedCompanions: true,
+                    mode: 'hover',
+                  })
+                }
+                onPointerDown={() =>
+                  preloadTab(it.id, {
+                    lessonId: curLessonId,
+                    includeWeightedCompanions: true,
+                    mode: 'hover',
+                  })
+                }
                 onClick={() => {
-                  setActiveTab(it.id);
                   setMobileMenuOpen(false);
+                  startTabTransition(() => {
+                    setActiveTab(it.id);
+                  });
                 }}
                 className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   active
@@ -1443,6 +2221,8 @@ export default function App() {
             </span>
             <button
               type="button"
+              onMouseEnter={() => void loadCommandPalette()}
+              onFocus={() => void loadCommandPalette()}
               onClick={() => {
                 setPaletteInitQuery('');
                 setPaletteOpen(true);
@@ -1455,6 +2235,8 @@ export default function App() {
             </button>
             <button
               type="button"
+              onMouseEnter={() => void loadQuickCaptureModal()}
+              onFocus={() => void loadQuickCaptureModal()}
               onClick={() => setCaptureOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100 cursor-pointer whitespace-nowrap shrink-0"
               title="拍照/截图粘贴 OCR 或语音录题 (Ctrl+.)"
@@ -1504,14 +2286,22 @@ export default function App() {
                 setPaletteInitQuery('');
                 setPaletteOpen(true);
               }}
+              onToggleAssignedTask={handleToggleAssignedTask}
             />
           )}
 
           {activeTab !== 'today' && (
             <Suspense
               fallback={
-                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-                  正在增量装载工作台模块...
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                    <div className="h-4 w-48 rounded bg-slate-200/70" />
+                    <div className="h-3 w-80 max-w-full rounded bg-slate-100" />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="h-32 rounded-xl border border-slate-200 bg-white p-4" />
+                    <div className="h-32 rounded-xl border border-slate-200 bg-white p-4" />
+                  </div>
                 </div>
               }
             >
@@ -1519,7 +2309,11 @@ export default function App() {
                 <TeachView
                   state={state}
                   curLessonId={curLessonId}
-                  onSelectLesson={(id) => setCurLessonId(id)}
+                  onSelectLesson={(id) => {
+                    recordLessonUsage(id);
+                    warmLessonPackages([id, ...getAdjacentLessonIds(id)]);
+                    setCurLessonId(id);
+                  }}
                   onToggleLessonDone={handleToggleLessonDone}
                   onTogglePoint={handleTogglePoint}
                   onAnswerQuiz={handleAnswerLessonQuiz}
@@ -1556,6 +2350,8 @@ export default function App() {
                   onSetPointMastery={handleSetPointMastery}
                   onOpenLesson={handleOpenLesson}
                   onOpenPractice={(lessonId) => handleOpenRealExam('2025', lessonId)}
+                  onUpdateEngineConfig={handleUpdateEngineConfig}
+                  onResolveTwinAlert={handleResolveTwinAlert}
                 />
               )}
 
@@ -1589,6 +2385,7 @@ export default function App() {
                     setRealNavTarget({ mode: 'real' });
                     setActiveTab('real');
                   }}
+                  onRecordRubricLoss={handleRecordRubricLoss}
                 />
               )}
 
@@ -1620,6 +2417,7 @@ export default function App() {
               {activeTab === 'review' && (
                 <ReviewLayerView
                   state={state}
+                  initialSubTab={reviewSubTab}
                   onOpenLesson={handleOpenLesson}
                   onOpenGenes={handleOpenGenes}
                   onOpenRoi={() => {
@@ -1633,6 +2431,14 @@ export default function App() {
                   }}
                   onReviewMistake={handleReviewMistake}
                   onSetPointMastery={handleSetPointMastery}
+                  onSaveCoachCheckIn={handleSaveCoachCheckIn}
+                  onAssignTask={handleAssignTask}
+                  onToggleAssignedTask={handleToggleAssignedTask}
+                  onUpdatePrivacyConfig={handleUpdatePrivacyConfig}
+                  onExtractCausalRoot={(payload) => {
+                    setState((prev) => appendMistake(prev, payload));
+                    setBanner('已从时间机器提取错因模板写入 10 免疫树');
+                  }}
                 />
               )}
 
@@ -1644,6 +2450,10 @@ export default function App() {
                     setCardsSubTab('immunity');
                     setActiveTab('cards');
                   }}
+                  onOpenSimulator={(presetId) => {
+                    setSimTargetPresetId(presetId);
+                    setActiveTab('sim');
+                  }}
                 />
               )}
 
@@ -1654,17 +2464,25 @@ export default function App() {
                   onOpenLesson={handleOpenLesson}
                   onOpenGenes={handleOpenGenes}
                   onOpenRealExam={handleOpenRealExam}
+                  onSaveMaterialSnippet={handleSaveMaterialSnippet}
+                  onPinToRoi={handlePinToRoi}
+                  onUpdateTrendFeedback={handleUpdateTrendFeedback}
                 />
               )}
 
               {activeTab === 'sim' && (
                 <FullExamSimView
                   state={state}
+                  initialPresetId={simTargetPresetId}
                   onFinishSimulation={handleSaveSimulationRecord}
                   onOpenLesson={handleOpenLesson}
                   onOpenImmunity={() => {
                     setCardsSubTab('immunity');
                     setActiveTab('cards');
+                  }}
+                  onOpenTimeMachine={() => {
+                    setReviewSubTab('playback');
+                    setActiveTab('review');
                   }}
                 />
               )}
@@ -1681,38 +2499,46 @@ export default function App() {
         </main>
       </div>
 
-      <CommandPalette
-        open={paletteOpen}
-        initialQuery={paletteInitQuery}
-        wrongs={state.wrongs}
-        onClose={() => setPaletteOpen(false)}
-        onNavigateTab={handleSmartNavigate}
-        onNavigateSearchHit={handleNavigateSearchHit}
-        onOpenCapture={() => {
-          setPaletteOpen(false);
-          setCaptureOpen(true);
-        }}
-      />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            initialQuery={paletteInitQuery}
+            wrongs={state.wrongs}
+            onClose={() => setPaletteOpen(false)}
+            onNavigateTab={handleSmartNavigate}
+            onNavigateSearchHit={handleNavigateSearchHit}
+            onOpenCapture={() => {
+              setPaletteOpen(false);
+              setCaptureOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
 
-      <QuickCaptureModal
-        open={captureOpen}
-        onClose={() => setCaptureOpen(false)}
-        onSaveMistake={(payload) => {
-          setState((prev) => appendMistake(prev, payload));
-          setBanner(
-            `已将识别题目（${SUBJECTS[payload.subj].name} · ${payload.trap}）录入错题与 IndexedDB 索引`
-          );
-        }}
-        onSearchInPalette={(q) => {
-          setCaptureOpen(false);
-          setPaletteInitQuery(q);
-          setPaletteOpen(true);
-        }}
-        onOpenSolver={() => {
-          setCaptureOpen(false);
-          setActiveTab('solver');
-        }}
-      />
+      {captureOpen && (
+        <Suspense fallback={null}>
+          <QuickCaptureModal
+            open={captureOpen}
+            onClose={() => setCaptureOpen(false)}
+            onSaveMistake={(payload) => {
+              setState((prev) => appendMistake(prev, payload));
+              setBanner(
+                `已将识别题目（${SUBJECTS[payload.subj].name} · ${payload.trap}）录入错题与 IndexedDB 索引`
+              );
+            }}
+            onSearchInPalette={(q) => {
+              setCaptureOpen(false);
+              setPaletteInitQuery(q);
+              setPaletteOpen(true);
+            }}
+            onOpenSolver={() => {
+              setCaptureOpen(false);
+              setActiveTab('solver');
+            }}
+          />
+        </Suspense>
+      )}
 
       {showInstallGuide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">

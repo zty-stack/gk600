@@ -310,7 +310,8 @@ export function gradeFullSimulationPaper(
   timeByQ: Record<string, number>,
   switchesByQ: Record<string, number>,
   elapsedMinutes: number,
-  state: WorkbenchState
+  state: WorkbenchState,
+  stuckDrillStats?: { triggered: number; passed: number }
 ): {
   itemGrades: FullSimItemGrade[];
   record: FullSimulationRecord;
@@ -558,6 +559,8 @@ export function gradeFullSimulationPaper(
     accuracyPct,
     scoreDeltaVsPrev,
     wrongQuestionCount: mistakePayloads.length,
+    stuckDrillsTriggered: stuckDrillStats?.triggered ?? 0,
+    stuckDrillsPassed: stuckDrillStats?.passed ?? 0,
   };
 
   return {

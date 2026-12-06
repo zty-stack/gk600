@@ -98,9 +98,14 @@ function inferKnowledgeTopic(item: RealExamItem): string {
   return '阅读理解推理与主旨归纳';
 }
 
+const TREND_MATRIX_CACHE = new Map<string, ExamTrendTagStat[]>();
+
 export function computeTrendTagMatrix(
   subjFilter: SubjectKey | 'all' = 'all'
 ): ExamTrendTagStat[] {
+  const cached = TREND_MATRIX_CACHE.get(subjFilter);
+  if (cached) return cached;
+
   const bucket = new Map<
     string,
     {
@@ -209,13 +214,25 @@ export function computeTrendTagMatrix(
     });
   });
 
-  return stats.sort((a, b) => b.heatScore - a.heatScore);
+  const sorted = stats.sort((a, b) => b.heatScore - a.heatScore);
+  TREND_MATRIX_CACHE.set(subjFilter, sorted);
+  return sorted;
 }
+
+const PREDICTIONS_CACHE = new WeakMap<WorkbenchState, Map<string, ExamPredictionCard[]>>();
 
 export function computeHighProbabilityPredictions(
   state: WorkbenchState,
   subjFilter: SubjectKey | 'all' = 'all'
 ): ExamPredictionCard[] {
+  let bySubj = PREDICTIONS_CACHE.get(state);
+  if (!bySubj) {
+    bySubj = new Map();
+    PREDICTIONS_CACHE.set(state, bySubj);
+  }
+  const cached = bySubj.get(subjFilter);
+  if (cached) return cached;
+
   const tags = computeTrendTagMatrix(subjFilter);
   const cards: ExamPredictionCard[] = [];
 
@@ -283,5 +300,7 @@ export function computeHighProbabilityPredictions(
   });
 
   cards.sort((a, b) => b.compositePriority - a.compositePriority);
-  return cards.slice(0, 12).map((c, idx) => ({ ...c, rank: idx + 1 }));
+  const res = cards.slice(0, 12).map((c, idx) => ({ ...c, rank: idx + 1 }));
+  bySubj.set(subjFilter, res);
+  return res;
 }

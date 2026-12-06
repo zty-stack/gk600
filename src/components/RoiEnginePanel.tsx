@@ -168,6 +168,8 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
       quizCorrect: correctCount,
       elapsedMins: recordedMins,
       today: todayIso(),
+      emaAlpha: state.engineConfig?.roiEmaAlpha,
+      mCap: state.engineConfig?.roiMCap,
     });
 
     onSubmitRoiCalibration?.({
@@ -832,6 +834,11 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
                             <span className="text-sm font-bold text-slate-900">
                               <SciText text={item.questionTypeLabel} />
                             </span>
+                            {item.isPinnedFromTrend && (
+                              <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 whitespace-nowrap">
+                                趋势汇入
+                              </span>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
