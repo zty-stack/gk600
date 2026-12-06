@@ -424,7 +424,7 @@ export const REAL_EXAMS_2020_2023: Record<string, RealExamPaper> = {
         subj: 'math',
         no: '理数 6',
         type: 'single',
-        lesson: 'ma4',
+        lesson: 'ma3',
         q: '当 x = 1 时，函数 f(x) = a ln x + b/x 取得最大值 −2，则 f′(2) =（　　）（2022 全国甲卷导数极值真题）',
         opts: ['−1', '−1/2', '1/2', '1'],
         a: 1,

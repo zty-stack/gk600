@@ -1,4 +1,5 @@
 import { SubjectKey } from '../../types/workbench';
+import { truncateSciLabel } from '../../utils/sciText';
 
 export type DeepBranchKind = 'chapter' | 'model' | 'formula' | 'trap' | 'lab' | 'concept' | 'criterion';
 export type DeepAtomKind = 'point' | 'formula' | 'trap' | 'lab' | 'criterion' | 'derivation' | 'template' | 'model';
@@ -147,7 +148,7 @@ export function buildCuratedSecondaryNodes(
         visualPlaceholder: {
           diagramKind: spec.diagramKind,
           slotTag,
-          equationGlyph: formula.length > 26 ? `${formula.slice(0, 26)}…` : formula,
+          equationGlyph: truncateSciLabel(formula, 27),
           placeholderCaption: `${slotTag} · ${spec.book} ${pages}（${anchor}）`,
         },
       };
@@ -170,7 +171,7 @@ export function buildCuratedSecondaryNodes(
       visualPlaceholder: {
         diagramKind: spec.diagramKind,
         slotTag: spec.sub,
-        equationGlyph: atoms[0]?.formula.slice(0, 24) || spec.title,
+        equationGlyph: atoms[0]?.formula ? truncateSciLabel(atoms[0].formula, 24) : spec.title,
         placeholderCaption: `${spec.book} ${spec.section}（${spec.pages}）`,
       },
       atoms,

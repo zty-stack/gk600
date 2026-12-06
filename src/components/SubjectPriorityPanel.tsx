@@ -11,6 +11,7 @@ import {
   rankedChapters,
 } from '../data/curriculum';
 import { SubjectKey, WorkbenchState } from '../types/workbench';
+import { SciText } from '../utils/sciText';
 
 interface SubjectPriorityPanelProps {
   state: WorkbenchState;
@@ -198,14 +199,14 @@ export const SubjectPriorityPanel: React.FC<SubjectPriorityPanelProps> = ({
                   </div>
 
                   <h4 className="text-base font-bold text-slate-900 leading-snug">
-                    {ch.name}
+                    <SciText text={ch.name} />
                   </h4>
 
                   {textbook?.sections && textbook.sections.length > 0 && (
                     <div className="text-xs text-slate-500 flex items-center gap-1.5">
                       <BookOpen className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                       <span className="truncate">
-                        教材节次：{textbook.sections.slice(0, 3).join(' / ')}
+                        教材节次：<SciText text={textbook.sections.slice(0, 3).join(' / ')} />
                       </span>
                     </div>
                   )}
@@ -291,7 +292,7 @@ export const SubjectPriorityPanel: React.FC<SubjectPriorityPanelProps> = ({
                           <span className={`font-mono-num font-bold shrink-0 ${tagCls}`}>
                             [{stateTag}]
                           </span>
-                          <span className="leading-relaxed">{pt}</span>
+                          <SciText className="leading-relaxed" text={pt} />
                         </button>
                       );
                     })}
@@ -305,7 +306,7 @@ export const SubjectPriorityPanel: React.FC<SubjectPriorityPanelProps> = ({
                   <Layers className="h-3.5 w-3.5 text-slate-400" />
                   {mappedLesson ? (
                     <span>
-                      关联精讲：第 {mappedLesson.no} 讲「{mappedLesson.title}」
+                      关联精讲：第 {mappedLesson.no} 讲「<SciText text={mappedLesson.title} />」
                       {state.lessons[mappedLesson.id] ? ' · 已学完' : ' · 待精讲'}
                     </span>
                   ) : (

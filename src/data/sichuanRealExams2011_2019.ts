@@ -929,7 +929,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
         chapId: 'ma1',
         knowledgeTags: ['线性规划', '截距最值'],
         difficulty: '中',
-        q: '如果函数 y = 2x + 3y′ 的目标可行域由不等式组 x ≥ 0，y ≥ 0，x + 2y − 4 ≤ 0 确定，则目标函数 z = 3x + 2y 的最大值为（　　）',
+        q: '若变量 x, y 满足约束条件 x ≥ 0，y ≥ 0，x + 2y − 4 ≤ 0，则目标函数 z = 3x + 2y 的最大值为（　　）',
         opts: ['4', '6', '12', '8'],
         a: 2,
         why: '可行域为三顶点 (0,0)、(4,0)、(0,2) 围成的直角三角形。将三顶点分别代入 z = 3x + 2y：z(0,0)=0，z(0,2)=4，z(4,0)=12。故最大值为 12。选 C。',

@@ -528,7 +528,7 @@ export function clamp(v: number, min: number, max: number): number {
 export function createDefaultState(): WorkbenchState {
   const initialTpl = generateSichuanExamTemplates({ mode: 'fill_gaps' });
   return {
-    v: 4,
+    v: 5,
     base: { chinese: 100, math: 100, english: 100, phy: 50, chem: 45, bio: 45 },
     stageTarget: { ...STAGE_TARGET_600 },
     target: { ...TOTAL_TARGET_750 },
@@ -544,6 +544,7 @@ export function createDefaultState(): WorkbenchState {
     real: {},
     drill: {},
     recallScores: {},
+    telemetry: {},
     moodByDate: {},
     injectedExams: initialTpl.papers,
     templateMeta: {
@@ -779,9 +780,23 @@ export interface DailyTaskItem {
   time: string;
   dur: number;
   tbHint?: string;
+  roiMeta?: {
+    pointId: string;
+    questionTypeLabel: string;
+    roi: number;
+    expectedGain: number;
+    costMins: number;
+    examFreq: number;
+    errorRate: number;
+    itemScore: number;
+  };
 }
 
-export function getTasksForDate(dateStr: string, state: WorkbenchState): DailyTaskItem[] {
+export function getTasksForDate(
+  dateStr: string,
+  state: WorkbenchState,
+  scheduleMode: 'roi' | 'sequential' = 'roi'
+): DailyTaskItem[] {
   const { dayIdx, dayNumber, phaseIdx: ph, isRecoveryDay } = getSprintDayMeta(dateStr);
   const mood: MoodLevel = state.moodByDate?.[dateStr] || 'steady';
   const lowLoadMode = isRecoveryDay || mood === 'tired' || mood === 'anxious';
@@ -794,7 +809,7 @@ export function getTasksForDate(dateStr: string, state: WorkbenchState): DailyTa
     const sk = slot.subj[si === 0 ? dayIdx % slot.subj.length : (dayIdx + 1) % slot.subj.length];
     const allCh = SUBJECTS[sk].chapters.map((c) => ({ ...c, subj: sk }));
     const sorted =
-      ph === 0
+      scheduleMode === 'sequential'
         ? allCh.slice().sort((a, b) => {
             const la = LESSON_MAP[CHAP_TO_LESSON[a.id] || ''];
             const lb = LESSON_MAP[CHAP_TO_LESSON[b.id] || ''];

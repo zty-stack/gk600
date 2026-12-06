@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Clock,
   Code2,
   Copy,
   Eye,
@@ -15,12 +16,8 @@ import {
   GitBranch,
   Layers,
   Lightbulb,
-  Loader2,
   Network,
-  Send,
-  Sparkles,
   Target,
-  AlertTriangle,
 } from 'lucide-react';
 import {
   CHAINS,
@@ -38,11 +35,21 @@ import {
 import { getLessonDeepGuide } from '../data/lessonEnrichment';
 import {
   Lesson,
+  OralExplain30Record,
+  QuestionTelemetryInput,
   RealExamItem,
   SichuanDrillItem,
   SubjectKey,
   WorkbenchState,
 } from '../types/workbench';
+import { computeDigitalTwinSnapshot } from '../utils/digitalTwinEngine';
+import {
+  QuestionTwinCornerBadge,
+  TelemetryConfirmBar,
+  TelemetryObserverCard,
+  TelemetryResultStrip,
+  useQuestionTelemetryController,
+} from '../utils/questionTelemetry';
 import { LessonVisual } from './InteractiveVisuals';
 import { KnowledgeTopologyTree } from './KnowledgeTopologyTree';
 import { SubjectPriorityPanel } from './SubjectPriorityPanel';
@@ -59,14 +66,7 @@ import {
   getSubjectTopologyStats,
 } from '../data/deepTopology';
 import { getDistilledLessonMethod } from '../data/eliteSchoolResources';
-import {
-  DeepConnectResult,
-  RecallCheckResult,
-  TutorMessage,
-  analyzeDeepConnection,
-  askTutor,
-  checkActiveRecall,
-} from '../services/aiService';
+import { SciText, renderSciText } from '../utils/sciText';
 
 interface TeachViewProps {
   state: WorkbenchState;
@@ -74,26 +74,35 @@ interface TeachViewProps {
   onSelectLesson: (id: string | null) => void;
   onToggleLessonDone: (id: string) => void;
   onTogglePoint?: (chapId: string, ptIdx: number) => void;
-  onAnswerQuiz: (lesson: Lesson, quizIdx: number, pickedIdx: number) => void;
-  onAnswerDrill: (item: SichuanDrillItem, pickedIdx: number) => void;
-  onAnswerRealMcq: (item: RealExamItem, year: number, picked: number | number[]) => void;
+  onAnswerQuiz: (
+    lesson: Lesson,
+    quizIdx: number,
+    pickedIdx: number,
+    telemetry?: QuestionTelemetryInput
+  ) => void;
+  onAnswerDrill: (
+    item: SichuanDrillItem,
+    pickedIdx: number,
+    telemetry?: QuestionTelemetryInput
+  ) => void;
+  onAnswerRealMcq: (
+    item: RealExamItem,
+    year: number,
+    picked: number | number[],
+    telemetry?: QuestionTelemetryInput
+  ) => void;
   onSaveRecallScore: (lessonId: string, score: number, verdict: string) => void;
+  onSaveOralExplain30?: (
+    lessonId: string,
+    payload: Omit<OralExplain30Record, 'lessonId' | 'date'>
+  ) => void;
   onOpenRealExam?: (year: string, lessonId: string) => void;
   onOpenSyllabus?: (subj: SubjectKey) => void;
+  onOpenPrinciples?: () => void;
 }
 
 function renderBoldText(text: string): React.ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return (
-        <strong key={i} className="font-semibold text-slate-900">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
+  return renderSciText(text, { bold: true, strongClassName: 'font-semibold text-slate-900' });
 }
 
 export const TeachView: React.FC<TeachViewProps> = ({
@@ -106,8 +115,10 @@ export const TeachView: React.FC<TeachViewProps> = ({
   onAnswerDrill,
   onAnswerRealMcq,
   onSaveRecallScore,
+  onSaveOralExplain30,
   onOpenRealExam,
   onOpenSyllabus,
+  onOpenPrinciples,
 }) => {
   const curLesson = curLessonId ? LESSON_MAP[curLessonId] || null : null;
   const [tocSubj, setTocSubj] = useState<SubjectKey>(curLesson?.chain || 'phy');
@@ -117,25 +128,28 @@ export const TeachView: React.FC<TeachViewProps> = ({
   const [stepRevealCount, setStepRevealCount] = useState<Record<number, number>>({});
   const [blindEmbeddedExam, setBlindEmbeddedExam] = useState<boolean>(true);
   const [activeCrossIdx, setActiveCrossIdx] = useState<number | null>(0);
-  const [multiDraft, setMultiDraft] = useState<Record<string, number[]>>({});
+  const telemetryCtrl = useQuestionTelemetryController();
+  const twinByQKey = useMemo(() => computeDigitalTwinSnapshot(state).byQKey, [state]);
 
-  // Deep Connection AI Analyzer state
-  const [deepLoading, setDeepLoading] = useState(false);
-  const [deepError, setDeepError] = useState<string | null>(null);
-  const [deepResults, setDeepResults] = useState<Record<string, DeepConnectResult>>({});
-
-  // AI Active Recall Grader state
+  // Local active recall self-check state + 30s oral timer
   const [recallText, setRecallText] = useState('');
-  const [recallLoading, setRecallLoading] = useState(false);
-  const [recallError, setRecallError] = useState<string | null>(null);
-  const [recallResult, setRecallResult] = useState<RecallCheckResult | null>(null);
+  const [recallShowKey, setRecallShowKey] = useState(false);
+  const [oralTimerRunning, setOralTimerRunning] = useState(false);
+  const [oralSecLeft, setOralSecLeft] = useState(30);
 
-  // AI Socratic Tutor state
-  const [tutorOpen, setTutorOpen] = useState(false);
-  const [tutorInput, setTutorInput] = useState('');
-  const [tutorLoading, setTutorLoading] = useState(false);
-  const [tutorError, setTutorError] = useState<string | null>(null);
-  const [tutorHistory, setTutorHistory] = useState<TutorMessage[]>([]);
+  useEffect(() => {
+    if (!oralTimerRunning) return;
+    const id = window.setInterval(() => {
+      setOralSecLeft((prev) => {
+        if (prev <= 1) {
+          setOralTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [oralTimerRunning]);
 
   const [activeTopologyBranchIdx, setActiveTopologyBranchIdx] = useState<number>(0);
   const [showAllTopologyBranches, setShowAllTopologyBranches] = useState<boolean>(false);
@@ -149,11 +163,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
     setActiveTopologyBranchIdx(0);
     setShowAllTopologyBranches(false);
     setRecallText('');
-    setRecallResult(null);
-    setRecallError(null);
-    setTutorHistory([]);
-    setTutorError(null);
-    setDeepError(null);
+    setRecallShowKey(false);
+    setOralTimerRunning(false);
+    setOralSecLeft(30);
     if (id && LESSON_MAP[id]) {
       setTocSubj(LESSON_MAP[id].chain);
     }
@@ -190,11 +202,6 @@ export const TeachView: React.FC<TeachViewProps> = ({
     [curLesson]
   );
 
-  const topWeakTraps = useMemo(() => {
-    const entries = Object.entries(state.trapStat).sort((a, b) => b[1] - a[1]);
-    return entries.slice(0, 3).map(([k, v]) => `${k}(${v}次)`).join('、');
-  }, [state.trapStat]);
-
   const lessonSummaryText = useMemo(() => {
     if (!curLesson) return '';
     const keys = curLesson.blocks
@@ -216,90 +223,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
       }));
   }, [curLesson]);
 
-  const handleAnalyzeDeep = async () => {
-    if (!curLesson || !connections) return;
-    setDeepLoading(true);
-    setDeepError(null);
-    try {
-      const textbookStr = linkedChapters.map((c) => c.book).join('；') || SUBJECTS[curLesson.chain].note;
-      const linkedTitlesStr = [
-        ...connections.incoming.map((x) => `前置：第${x.lesson.no}讲 ${x.lesson.title}（${x.why}）`),
-        ...connections.outgoing.map((x) => `延伸：第${x.lesson.no}讲 ${x.lesson.title}（${x.why}）`),
-        ...connections.crossLinks.map((c) => `跨科桥：${c.concept} - ${c.principle}`),
-      ].join('\n');
-
-      const res = await analyzeDeepConnection({
-        lessonTitle: `第 ${curLesson.no} 讲 · ${curLesson.title}`,
-        subjectName: SUBJECTS[curLesson.chain].name,
-        textbook: textbookStr,
-        blocksSummary: lessonSummaryText,
-        linkedTitles: linkedTitlesStr || '本讲为核心基石模块',
-        targetFocus: '第一性原理、内部因果链与跨学科同构迁移',
-      });
-      setDeepResults((p) => ({ ...p, [curLesson.id]: res }));
-    } catch (err) {
-      setDeepError(err instanceof Error ? err.message : '深度脉络解剖失败');
-    } finally {
-      setDeepLoading(false);
-    }
-  };
-
-  const submitRecallCheck = async () => {
-    if (!curLesson) return;
-    setRecallLoading(true);
-    setRecallError(null);
-    try {
-      const textbookStr = linkedChapters.map((c) => c.book).join('；') || SUBJECTS[curLesson.chain].note;
-      const result = await checkActiveRecall({
-        lessonTitle: `第 ${curLesson.no} 讲 · ${curLesson.title}`,
-        subjectName: SUBJECTS[curLesson.chain].name,
-        textbook: textbookStr,
-        expectedPoints: lessonSummaryText,
-        studentRecall: recallText,
-      });
-      setRecallResult(result);
-      onSaveRecallScore(curLesson.id, result.scorePercent, result.verdict);
-    } catch (err) {
-      setRecallError(err instanceof Error ? err.message : '批改失败');
-    } finally {
-      setRecallLoading(false);
-    }
-  };
-
-  const sendTutorMessage = async (msg: string) => {
-    if (!curLesson || !msg.trim()) return;
-    const trimmed = msg.trim();
-    const nextHist: TutorMessage[] = [...tutorHistory, { role: 'user', text: trimmed }];
-    setTutorHistory(nextHist);
-    setTutorInput('');
-    setTutorLoading(true);
-    setTutorError(null);
-    setTutorOpen(true);
-
-    try {
-      const textbookStr = linkedChapters.map((c) => c.book).join('；') || SUBJECTS[curLesson.chain].note;
-      const { reply } = await askTutor({
-        lessonTitle: `第 ${curLesson.no} 讲 · ${curLesson.title}`,
-        lessonSub: curLesson.sub,
-        subjectName: SUBJECTS[curLesson.chain].name,
-        textbook: textbookStr,
-        blocksSummary: lessonSummaryText,
-        weakTraps: topWeakTraps,
-        studentMessage: trimmed,
-        history: tutorHistory,
-      });
-      setTutorHistory([...nextHist, { role: 'model', text: reply }]);
-    } catch (err) {
-      setTutorError(err instanceof Error ? err.message : '助教响应失败');
-    } finally {
-      setTutorLoading(false);
-    }
-  };
-
   const curIdx = curLesson ? LESSONS.findIndex((l) => l.id === curLesson.id) : -1;
   const prevLesson = curIdx > 0 ? LESSONS[curIdx - 1] : null;
   const nextLesson = curIdx >= 0 && curIdx < LESSONS.length - 1 ? LESSONS[curIdx + 1] : null;
-  const activeDeep = curLesson ? deepResults[curLesson.id] : undefined;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -396,7 +322,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                     >
                       {l.no}
                     </span>
-                    <span className="flex-1 truncate">{l.title}</span>
+                    <span className="flex-1 truncate"><SciText text={l.title} /></span>
                     {MASTERY_750_LESSON_IDS.has(l.id) && (
                       <span
                         className={`text-[10px] font-semibold shrink-0 ${
@@ -442,6 +368,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
             onAnswerRealMcq={onAnswerRealMcq}
             onOpenRealExam={onOpenRealExam}
             onOpenSyllabus={onOpenSyllabus}
+            onOpenPrinciples={onOpenPrinciples}
           />
         ) : (
           <div className="space-y-6">
@@ -499,15 +426,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                   >
                     <GitBranch className="h-3.5 w-3.5 text-blue-700" />
-                    <span>在 D3 物理拓扑定位</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTutorOpen((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{tutorOpen ? '收起 AI 助教' : 'AI 随堂追问助教'}</span>
+                    <span>在 D3 知识拓扑定位</span>
                   </button>
                   <button
                     type="button"
@@ -525,9 +444,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
               </div>
 
               <h2 className="mt-3 text-xl sm:text-2xl font-bold text-slate-900">
-                {curLesson.title}
+                <SciText text={curLesson.title} />
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{curLesson.sub}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600"><SciText text={curLesson.sub} /></p>
 
               {/* Linked Sichuan Textbook Details */}
               {mappedChapterInfos.length > 0 && (
@@ -549,21 +468,21 @@ export const TeachView: React.FC<TeachViewProps> = ({
                   {mappedChapterInfos.map(({ chapter: ch, textbook: tb }) => (
                     <div key={ch.id} className="rounded-lg border border-cyan-200/80 bg-white p-3 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-900 font-bold">{ch.name}</span>
+                        <span className="text-slate-900 font-bold"><SciText text={ch.name} /></span>
                         <span className="text-[11px] font-medium text-cyan-800">{ch.book}</span>
                       </div>
                       {tb?.sections?.length ? (
                         <div className="text-[11px] text-slate-600">
-                          对应节次：{tb.sections.join(' ／ ')}
+                          对应节次：<SciText text={tb.sections.join(' ／ ')} />
                         </div>
                       ) : null}
                       {tb?.labs?.length ? (
                         <div className="text-[11px] text-cyan-800 font-medium">
-                          必做实验：{tb.labs.join('；')}
+                          必做实验：<SciText text={tb.labs.join('；')} />
                         </div>
                       ) : null}
                       {tb?.hw && (
-                        <div className="text-[11px] text-amber-800 font-medium">必做课后题：{tb.hw}</div>
+                        <div className="text-[11px] text-amber-800 font-medium">必做课后题：<SciText text={tb.hw} /></div>
                       )}
                       {onTogglePoint && ch.pts.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-1">
@@ -583,7 +502,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                                 onClick={() => onTogglePoint(ch.id, pi)}
                                 className={`rounded border px-2 py-0.5 text-[11px] font-medium cursor-pointer ${cls}`}
                               >
-                                [{label}] {pt}
+                                [{label}] <SciText text={pt} />
                               </button>
                             );
                           })}
@@ -613,21 +532,21 @@ export const TeachView: React.FC<TeachViewProps> = ({
                       <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-1.5">
                         <div className="font-bold text-blue-800">思维消化三步法（学懂 → 会推 → 写对）</div>
                         <p className="text-[11px] text-slate-700 leading-relaxed">
-                          <b>① 课前前置台阶：</b>{methodGuide.preStepCompensate}
+                          <b>① 课前前置台阶：</b><SciText text={methodGuide.preStepCompensate} />
                         </p>
                         <p className="text-[11px] text-slate-700 leading-relaxed">
-                          <b>② 拐点独立手推：</b>{methodGuide.pauseDeriveNode}
+                          <b>② 拐点独立手推：</b><SciText text={methodGuide.pauseDeriveNode} />
                         </p>
                         <p className="text-[11px] text-slate-700 leading-relaxed">
-                          <b>③ 课后合书消化：</b>{methodGuide.secondDigest}
+                          <b>③ 课后合书消化：</b><SciText text={methodGuide.secondDigest} />
                         </p>
                       </div>
 
                       <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-1.5">
                         <div className="font-bold text-cyan-900">母题拆壳建模 & 错因周清</div>
-                        <p className="text-[11px] text-slate-700 leading-relaxed">{methodGuide.modelSummary}</p>
+                        <p className="text-[11px] text-slate-700 leading-relaxed"><SciText text={methodGuide.modelSummary} /></p>
                         <p className="text-[11px] text-amber-800 leading-relaxed">
-                          <b>周清铁律：</b>{methodGuide.weeklyClearRule}
+                          <b>周清铁律：</b><SciText text={methodGuide.weeklyClearRule} />
                         </p>
                       </div>
                     </div>
@@ -635,12 +554,12 @@ export const TeachView: React.FC<TeachViewProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {methodGuide.takeVsDiscard.map((item, idx) => (
                         <div key={idx} className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 space-y-1">
-                          <div className="text-[11px] font-bold text-slate-900">{item.label}</div>
+                          <div className="text-[11px] font-bold text-slate-900"><SciText text={item.label} /></div>
                           <p className="text-[11px] text-emerald-800 leading-relaxed">
-                            <b>取精华：</b>{item.keep}
+                            <b>取精华：</b><SciText text={item.keep} />
                           </p>
                           <p className="text-[11px] text-rose-700 leading-relaxed">
-                            <b>去糟粕：</b>{item.drop}
+                            <b>去糟粕：</b><SciText text={item.drop} />
                           </p>
                         </div>
                       ))}
@@ -664,7 +583,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                             }`}
                           >
                             <CheckCircle2 className={`h-3.5 w-3.5 ${checked ? 'text-emerald-600' : 'text-slate-300'}`} />
-                            <span>{step}</span>
+                            <span><SciText text={step} /></span>
                           </button>
                         );
                       })}
@@ -678,7 +597,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                 <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
                   <Lightbulb className="h-4 w-4" /> 先想一个具体问题（别直接翻结论）
                 </div>
-                <p className="mt-1.5 text-sm font-semibold text-slate-900">{curLesson.hook.q}</p>
+                <p className="mt-1.5 text-sm font-semibold text-slate-900"><SciText text={curLesson.hook.q} /></p>
                 <button
                   type="button"
                   onClick={() => setOpenHookTip((v) => !v)}
@@ -689,7 +608,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                 </button>
                 {openHookTip && (
                   <p className="mt-2 text-xs leading-relaxed text-slate-700">
-                    {curLesson.hook.tip}
+                    <SciText text={curLesson.hook.tip} />
                   </p>
                 )}
               </div>
@@ -738,7 +657,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                               : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
                           }`}
                         >
-                          <span>{br.label}</span>
+                          <span><SciText text={br.label} /></span>
                           <span className="ml-1.5 font-mono-num text-[10px] opacity-75">
                             {br.textbookRef.pages} · {br.atoms.length}式
                           </span>
@@ -769,9 +688,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
                               {br.textbookRef.pages}
                             </span>
                           </div>
-                          <div className="text-sm font-bold text-slate-900">{br.label}</div>
+                          <div className="text-sm font-bold text-slate-900"><SciText text={br.label} /></div>
                           <div className="text-[11px] text-slate-600">
-                            {br.textbookRef.section} · {br.textbookRef.anchor}
+                            <SciText text={br.textbookRef.section} /> · {br.textbookRef.anchor}
                           </div>
                         </div>
                         <MicroSlotBadge visual={br.visualPlaceholder} subject={br.subjectKey} />
@@ -815,7 +734,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
 
                 <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-xs sm:text-sm leading-relaxed text-slate-900">
                   <div className="text-xs font-bold text-blue-800 mb-1">本讲第一性原理</div>
-                  {deepGuide.firstPrinciple}
+                  <SciText text={deepGuide.firstPrinciple} />
                 </div>
 
                 {/* Trigger Cue -> Standard Exam Action Table */}
@@ -824,8 +743,8 @@ export const TeachView: React.FC<TeachViewProps> = ({
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {deepGuide.triggers.map((tr, ti) => (
                       <div key={ti} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-1">
-                        <div className="font-bold text-cyan-800">题干出现：{tr.cue}</div>
-                        <div className="text-slate-700 leading-relaxed">标准动作：{tr.action}</div>
+                        <div className="font-bold text-cyan-800">题干出现：<SciText text={tr.cue} /></div>
+                        <div className="text-slate-700 leading-relaxed">标准动作：<SciText text={tr.action} /></div>
                       </div>
                     ))}
                   </div>
@@ -835,18 +754,18 @@ export const TeachView: React.FC<TeachViewProps> = ({
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
                   <div className="rounded-xl border border-red-200 bg-red-50/50 p-3.5 space-y-1">
                     <div className="font-bold text-red-700">90% 基础薄弱直觉误区</div>
-                    <p className="leading-relaxed text-slate-800">{deepGuide.contrast.wrongIntuition}</p>
+                    <p className="leading-relaxed text-slate-800"><SciText text={deepGuide.contrast.wrongIntuition} /></p>
                   </div>
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-1">
                     <div className="font-bold text-emerald-800">考场严谨破局正解</div>
-                    <p className="leading-relaxed text-slate-800">{deepGuide.contrast.rigorousTruth}</p>
+                    <p className="leading-relaxed text-slate-800"><SciText text={deepGuide.contrast.rigorousTruth} /></p>
                   </div>
                 </div>
 
                 {/* Textbook -> Gaokao Mutation Path */}
                 <div className="rounded-lg border border-amber-200 bg-amber-50/40 px-3.5 py-2.5 text-xs text-slate-800">
                   <span className="font-bold text-amber-900 mr-1.5">教材母题 → 四川高考演化路径：</span>
-                  {deepGuide.mutationPath}
+                  <SciText text={deepGuide.mutationPath} />
                 </div>
               </div>
             )}
@@ -863,19 +782,6 @@ export const TeachView: React.FC<TeachViewProps> = ({
                       不背孤立结论：看清它从哪一讲生长出来、内部怎么推、通向哪一讲以及和谁同构
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={deepLoading}
-                    onClick={handleAnalyzeDeep}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-                  >
-                    {deepLoading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" />
-                    )}
-                    <span>{deepLoading ? 'AI 深度推演第一性原理…' : activeDeep ? '重新深挖底层脉络' : 'AI 深度解剖底层联系'}</span>
-                  </button>
                 </div>
 
                 {/* 3-Column Causal Lineage: Upstream -> Core Spine -> Downstream */}
@@ -897,9 +803,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
                             className="w-full text-left rounded-lg border border-slate-200 bg-white p-2.5 hover:border-blue-400 transition-colors cursor-pointer"
                           >
                             <div className="text-xs font-bold text-blue-700">
-                              ← 第 {inc.lesson.no} 讲 {inc.lesson.short || inc.lesson.title}
+                              ← 第 {inc.lesson.no} 讲 <SciText text={inc.lesson.short || inc.lesson.title} />
                             </div>
-                            <div className="text-[11px] text-slate-600 mt-0.5 leading-snug">{inc.why}</div>
+                            <div className="text-[11px] text-slate-600 mt-0.5 leading-snug"><SciText text={inc.why} /></div>
                           </button>
                         ))}
                       </div>
@@ -917,7 +823,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                           <span className="font-mono-num text-[11px] font-bold text-blue-700 shrink-0 mt-0.5">
                             0{i + 1}
                           </span>
-                          <span className="line-clamp-2">{sp.text}</span>
+                          <span className="line-clamp-2"><SciText text={sp.text} /></span>
                         </li>
                       ))}
                     </ol>
@@ -940,9 +846,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
                             className="w-full text-left rounded-lg border border-slate-200 bg-white p-2.5 hover:border-blue-400 transition-colors cursor-pointer"
                           >
                             <div className="text-xs font-bold text-emerald-700">
-                              → 第 {out.lesson.no} 讲 {out.lesson.short || out.lesson.title}
+                              → 第 {out.lesson.no} 讲 <SciText text={out.lesson.short || out.lesson.title} />
                             </div>
-                            <div className="text-[11px] text-slate-600 mt-0.5 leading-snug">{out.why}</div>
+                            <div className="text-[11px] text-slate-600 mt-0.5 leading-snug"><SciText text={out.why} /></div>
                           </button>
                         ))}
                       </div>
@@ -966,7 +872,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                             className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-amber-900">{cl.concept}</span>
+                              <span className="text-xs font-bold text-amber-900"><SciText text={cl.concept} /></span>
                               {peer && (
                                 <button
                                   type="button"
@@ -978,21 +884,21 @@ export const TeachView: React.FC<TeachViewProps> = ({
                               )}
                             </div>
                             <div className="text-[11px] font-semibold text-slate-700">
-                              底层元原理：{cl.principle}
+                              底层元原理：<SciText text={cl.principle} />
                             </div>
-                            <p className="text-xs leading-relaxed text-slate-700">{cl.insight}</p>
+                            <p className="text-xs leading-relaxed text-slate-700"><SciText text={cl.insight} /></p>
                             <div className="grid grid-cols-1 gap-1.5 rounded-lg border border-amber-200/80 bg-white p-2.5 text-[11px]">
                               <div>
                                 <span className="font-bold text-blue-700">{cl.formulaMap.leftLabel}：</span>
-                                <span className="font-mono-num text-slate-800">{cl.formulaMap.leftExpr}</span>
+                                <span className="font-mono-num text-slate-800"><SciText text={cl.formulaMap.leftExpr} /></span>
                               </div>
                               <div>
                                 <span className="font-bold text-emerald-700">{cl.formulaMap.rightLabel}：</span>
-                                <span className="font-mono-num text-slate-800">{cl.formulaMap.rightExpr}</span>
+                                <span className="font-mono-num text-slate-800"><SciText text={cl.formulaMap.rightExpr} /></span>
                               </div>
                             </div>
                             <div className="text-[11px] leading-relaxed text-amber-900 font-medium">
-                              考场迁移术：{cl.examTransfer}
+                              考场迁移术：<SciText text={cl.examTransfer} />
                             </div>
                           </div>
                         );
@@ -1001,142 +907,6 @@ export const TeachView: React.FC<TeachViewProps> = ({
                   </div>
                 )}
 
-                {deepError && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                    {deepError}
-                  </div>
-                )}
-
-                {activeDeep && (
-                  <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
-                    <div className="text-xs font-bold text-blue-800 flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5" /> AI 第一性原理与同构深度解剖报告
-                    </div>
-                    <div className="rounded-lg border border-blue-100 bg-white p-3 text-xs text-slate-800">
-                      <span className="font-bold text-blue-700">第一性原理：</span>
-                      {activeDeep.firstPrinciple}
-                    </div>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {activeDeep.causalChain.map((item, i) => (
-                        <div key={i} className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 space-y-1">
-                          <div className="font-bold text-blue-700">
-                            <span className="font-mono-num mr-1.5">Step {i + 1}</span>
-                            {item.step}
-                          </div>
-                          <div className="text-slate-600 leading-relaxed">{item.logic}</div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="space-y-2">
-                      {activeDeep.isomorphisms.map((iso, i) => (
-                        <div key={i} className="rounded-lg border border-slate-200 bg-white p-3 text-xs space-y-1">
-                          <div className="font-bold text-slate-900">同构学科/板块 → {iso.otherSubject}</div>
-                          <div className="text-slate-700">
-                            <span className="font-semibold text-emerald-700">共同数学/逻辑结构：</span>
-                            {iso.sharedStructure}
-                          </div>
-                          <div className="text-slate-600">
-                            <span className="font-semibold text-amber-700">精准迁移映射：</span>
-                            {iso.mapping}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
-                      考场秒杀迁移招法：{activeDeep.examKillMove}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Inline AI Socratic Tutor Drawer */}
-            {tutorOpen && (
-              <div className="rounded-xl border border-blue-200 bg-white p-5 shadow-xs space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-blue-800 flex items-center gap-1.5">
-                      <Sparkles className="h-4 w-4" /> AI 随堂深挖与跨科同构助教
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      已挂载本讲讲义脉络、四川对应教材与你的高频错因，直讲底层推导与跨科关联
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    '把这讲核心结论从零推导给我看，一步不要跳',
-                    '这一讲的底层思维和数学/其他理科哪块知识同构？',
-                    '针对本讲最阴险的 2 个考场坑点，给我举反例对比',
-                  ].map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      disabled={tutorLoading}
-                      onClick={() => sendTutorMessage(prompt)}
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:border-blue-400 hover:text-blue-700 cursor-pointer disabled:opacity-50"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-
-                {tutorHistory.length > 0 && (
-                  <div className="max-h-[340px] overflow-y-auto space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-                    {tutorHistory.map((m, idx) => (
-                      <div
-                        key={idx}
-                        className={`rounded-lg p-3 text-xs leading-relaxed whitespace-pre-wrap ${
-                          m.role === 'user'
-                            ? 'bg-blue-600 text-white ml-8'
-                            : 'bg-white text-slate-800 border border-slate-200 mr-4'
-                        }`}
-                      >
-                        <div className={`mb-1 text-[11px] font-bold ${m.role === 'user' ? 'text-blue-100' : 'text-blue-700'}`}>
-                          {m.role === 'user' ? '你的追问' : 'AI 教研导师'}
-                        </div>
-                        {m.text}
-                      </div>
-                    ))}
-                    {tutorLoading && (
-                      <div className="flex items-center gap-2 text-xs text-blue-700 px-2">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>正在深度推导与检索跨科联系…</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {tutorError && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                    {tutorError}
-                  </div>
-                )}
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    sendTutorMessage(tutorInput);
-                  }}
-                  className="flex gap-2"
-                >
-                  <input
-                    type="text"
-                    value={tutorInput}
-                    onChange={(e) => setTutorInput(e.target.value)}
-                    placeholder="输入不懂的推导步骤、公式前提或想对比的题目..."
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={tutorLoading || !tutorInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    <span>追问</span>
-                  </button>
-                </form>
               </div>
             )}
 
@@ -1158,7 +928,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                       key={idx}
                       className="pt-4 text-base font-bold text-slate-900 border-t border-slate-100 first:border-t-0 first:pt-0"
                     >
-                      {b.x}
+                      <SciText text={b.x} />
                     </h3>
                   );
                 }
@@ -1212,7 +982,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                       className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="text-xs font-bold text-cyan-800">{b.title}</div>
+                        <div className="text-xs font-bold text-cyan-800"><SciText text={b.title} /></div>
                         <span className="font-mono-num text-[11px] text-slate-500">
                           推导步进 {Math.min(shown, total)}/{total}
                         </span>
@@ -1334,9 +1104,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
                         className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs hover:border-blue-400 cursor-pointer"
                       >
                         <div className="font-bold text-blue-700">
-                          串联 → 第 {target.no} 讲 {target.title}
+                          串联 → 第 {target.no} 讲 <SciText text={target.title} />
                         </div>
-                        <div className="text-[11px] text-slate-600 mt-0.5">{lk.why}</div>
+                        <div className="text-[11px] text-slate-600 mt-0.5"><SciText text={lk.why} /></div>
                       </button>
                     );
                   })}
@@ -1358,23 +1128,36 @@ export const TeachView: React.FC<TeachViewProps> = ({
 
                 {curLesson.quiz.map((q, qi) => {
                   const ansRecord = state.quiz[`${curLesson.id}:${qi}`];
+                  const qKey = `quiz:${curLesson.id}:${qi}`;
+                  const draft = telemetryCtrl.getDraft(qKey);
+                  const tele = state.telemetry?.[qKey];
+                  const twinEv = twinByQKey[qKey];
                   const diffLabel = q.d === 1 ? '基础' : q.d === 2 ? '中档' : '进阶';
                   return (
-                    <div
+                    <TelemetryObserverCard
                       key={qi}
+                      qKey={qKey}
+                      active={!ansRecord}
+                      onVisibilityChange={telemetryCtrl.setCardVisible}
                       className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
                     >
-                      <p className="text-sm font-medium text-slate-900 leading-relaxed">
-                        <span className="mr-2 font-mono-num text-xs font-bold text-blue-700">
-                          Q{qi + 1} [{diffLabel}]
-                        </span>
-                        {q.q}
-                      </p>
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-medium text-slate-900 leading-relaxed min-w-0">
+                          <span className="mr-2 font-mono-num text-xs font-bold text-blue-700">
+                            Q{qi + 1} [{diffLabel}]
+                          </span>
+                          <SciText text={q.q} />
+                        </p>
+                        {ansRecord && (
+                          <QuestionTwinCornerBadge telemetry={tele} resolvedEvent={twinEv} />
+                        )}
+                      </div>
 
                       <div className="grid grid-cols-1 gap-2">
                         {q.opts.map((opt, oi) => {
                           const letter = ['A', 'B', 'C', 'D'][oi] || String(oi + 1);
                           const isPicked = ansRecord?.picked === oi;
+                          const isPreselected = !ansRecord && draft.pickedSingle === oi;
                           const isCorrect = oi === q.a;
                           let cls = 'border-slate-200 bg-white text-slate-800 hover:border-blue-400';
                           if (ansRecord) {
@@ -1385,23 +1168,51 @@ export const TeachView: React.FC<TeachViewProps> = ({
                             } else {
                               cls = 'border-slate-200 bg-slate-50 text-slate-400';
                             }
+                          } else if (isPreselected) {
+                            cls = 'border-blue-600 bg-blue-50 text-blue-950 font-semibold';
                           }
                           return (
                             <button
                               key={oi}
                               type="button"
                               disabled={Boolean(ansRecord)}
-                              onClick={() => onAnswerQuiz(curLesson, qi, oi)}
+                              onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, Boolean(ansRecord))}
+                              onClick={() =>
+                                telemetryCtrl.handleSingleClick(qKey, oi, (picked, tInput) =>
+                                  onAnswerQuiz(curLesson, qi, picked, tInput)
+                                )
+                              }
                               className={`w-full rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors flex items-start gap-2.5 ${cls} ${
                                 ansRecord ? 'cursor-default' : 'cursor-pointer'
                               }`}
                             >
                               <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                              <span>{opt}</span>
+                              <span><SciText text={opt} /></span>
                             </button>
                           );
                         })}
                       </div>
+
+                      {!ansRecord && (
+                        <TelemetryConfirmBar
+                          qKey={qKey}
+                          draft={draft}
+                          elapsedSec={telemetryCtrl.getElapsedSec(qKey)}
+                          helpHintText={curLesson.nail || '先圈出题干限定条件，并确认本题属于哪一条前置定律或边界条件。'}
+                          explanationText={q.why}
+                          onSelectConfidence={(c) => telemetryCtrl.setConfidence(qKey, c)}
+                          onRequestHelp={(ht) => telemetryCtrl.markHelpRequested(qKey, ht)}
+                          onViewExplanation={(open) => telemetryCtrl.markExplanationViewed(qKey, open)}
+                          onAddScratchStroke={(st) => telemetryCtrl.appendScratchpadStroke(qKey, st)}
+                          onClearScratchpad={() => telemetryCtrl.clearScratchpad(qKey)}
+                          onChangeScratchNote={(note) => telemetryCtrl.setScratchpadNote(qKey, note)}
+                          onSubmit={() =>
+                            telemetryCtrl.submitSingle(qKey, (picked, tInput) =>
+                              onAnswerQuiz(curLesson, qi, picked, tInput)
+                            )
+                          }
+                        />
+                      )}
 
                       {ansRecord && (
                         <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs space-y-1.5">
@@ -1414,16 +1225,17 @@ export const TeachView: React.FC<TeachViewProps> = ({
                                 return (
                                   <span className="text-red-600">
                                     已自动归入错题回炉
-                                    {tr ? ` · 错因：${tr.t}（${tr.x}）` : ''}
+                                    {tr ? <> · 错因：{tr.t}（<SciText text={tr.x} />）</> : ''}
                                   </span>
                                 );
                               })()
                             )}
                           </div>
-                          <p className="leading-relaxed text-slate-700">{q.why}</p>
+                          <p className="leading-relaxed text-slate-700"><SciText text={q.why} /></p>
+                          <TelemetryResultStrip telemetry={tele} resolvedEvent={twinEv} />
                         </div>
                       )}
-                    </div>
+                    </TelemetryObserverCard>
                   );
                 })}
               </div>
@@ -1438,7 +1250,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                       <Target className="h-4 w-4 text-orange-700" /> 本讲直通 2011–2026 真题与四川对标实战（{connections.drills.length + connections.allRealItems.length} 题）
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      学完本讲立刻用真题盲做验血，进度与「2011–2026 四川及新高考 I 卷真题库」及 D3 拓扑节点实时同步
+                      学完本讲立刻用真题盲做验血，并自动采集用时、犹豫与改选行为写入数字孪生
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1470,53 +1282,95 @@ export const TeachView: React.FC<TeachViewProps> = ({
 
                 {connections.drills.map((item) => {
                   const ans = state.drill[item.id];
+                  const qKey = `drill:${item.id}`;
+                  const draft = telemetryCtrl.getDraft(qKey);
+                  const tele = state.telemetry?.[qKey];
+                  const twinEv = twinByQKey[qKey];
                   return (
-                    <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                      <div className="flex items-center justify-between text-xs">
+                    <TelemetryObserverCard
+                      key={item.id}
+                      qKey={qKey}
+                      active={!ans}
+                      onVisibilityChange={telemetryCtrl.setCardVisible}
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-bold text-orange-700">
                           {blindEmbeddedExam && !ans
                             ? '盲做对标特训（作答后揭晓难度与标签）'
                             : `四川对标特训 · ${item.tag}（${item.difficulty}）`}
                         </span>
+                        {ans && (
+                          <QuestionTwinCornerBadge telemetry={tele} resolvedEvent={twinEv} />
+                        )}
                       </div>
-                      <p className="text-sm font-medium text-slate-900 leading-relaxed">{item.q}</p>
+                      <p className="text-sm font-medium text-slate-900 leading-relaxed"><SciText text={item.q} /></p>
                       <div className="grid grid-cols-1 gap-2">
                         {item.opts.map((opt, oi) => {
                           const letter = ['A', 'B', 'C', 'D'][oi];
                           const picked = ans?.picked === oi;
+                          const isPreselected = !ans && draft.pickedSingle === oi;
                           const correct = oi === item.a;
                           let cls = 'border-slate-200 bg-white text-slate-800 hover:border-blue-400';
                           if (ans) {
                             if (correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
                             else if (picked) cls = 'border-red-400 bg-red-50 text-red-900';
                             else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+                          } else if (isPreselected) {
+                            cls = 'border-blue-600 bg-blue-50 text-blue-950 font-semibold';
                           }
                           return (
                             <button
                               key={oi}
                               type="button"
                               disabled={Boolean(ans)}
-                              onClick={() => onAnswerDrill(item, oi)}
+                              onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, Boolean(ans))}
+                              onClick={() =>
+                                telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
+                                  onAnswerDrill(item, p, tInput)
+                                )
+                              }
                               className={`w-full rounded-lg border px-3.5 py-2 text-left text-xs flex items-start gap-2 ${cls} ${
                                 ans ? 'cursor-default' : 'cursor-pointer'
                               }`}
                             >
                               <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                              <span>{opt}</span>
+                              <span><SciText text={opt} /></span>
                             </button>
                           );
                         })}
                       </div>
+                      {!ans && (
+                        <TelemetryConfirmBar
+                          qKey={qKey}
+                          draft={draft}
+                          elapsedSec={telemetryCtrl.getElapsedSec(qKey)}
+                          helpHintText={item.pitfall}
+                          explanationText={item.why}
+                          onSelectConfidence={(c) => telemetryCtrl.setConfidence(qKey, c)}
+                          onRequestHelp={(ht) => telemetryCtrl.markHelpRequested(qKey, ht)}
+                          onViewExplanation={(open) => telemetryCtrl.markExplanationViewed(qKey, open)}
+                          onAddScratchStroke={(st) => telemetryCtrl.appendScratchpadStroke(qKey, st)}
+                          onClearScratchpad={() => telemetryCtrl.clearScratchpad(qKey)}
+                          onChangeScratchNote={(note) => telemetryCtrl.setScratchpadNote(qKey, note)}
+                          onSubmit={() =>
+                            telemetryCtrl.submitSingle(qKey, (p, tInput) =>
+                              onAnswerDrill(item, p, tInput)
+                            )
+                          }
+                        />
+                      )}
                       {ans && (
                         <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs space-y-1">
                           <div className={`font-bold ${ans.ok ? 'text-emerald-700' : 'text-red-600'}`}>
                             {ans.ok ? '回答正确' : `已自动收入错题回炉（错因：${item.traps[ans.picked] || '概念混淆'}）`}
                           </div>
-                          <p className="text-slate-700 leading-relaxed">{item.why}</p>
-                          <p className="text-amber-800 font-medium">避坑：{item.pitfall}</p>
+                          <p className="text-slate-700 leading-relaxed"><SciText text={item.why} /></p>
+                          <p className="text-amber-800 font-medium">避坑：<SciText text={item.pitfall} /></p>
+                          <TelemetryResultStrip telemetry={tele} resolvedEvent={twinEv} />
                         </div>
                       )}
-                    </div>
+                    </TelemetryObserverCard>
                   );
                 })}
 
@@ -1524,7 +1378,10 @@ export const TeachView: React.FC<TeachViewProps> = ({
                   const recorded = state.real[item.id];
                   const answered = recorded !== undefined;
                   const isMulti = item.type === 'multi';
-                  const draftArr = multiDraft[item.id] || [];
+                  const qKey = `real:${item.id}`;
+                  const draft = telemetryCtrl.getDraft(qKey);
+                  const tele = state.telemetry?.[qKey];
+                  const twinEv = twinByQKey[qKey];
                   const correctSet = Array.isArray(item.a) ? item.a : [item.a as number];
                   const pickedSet = Array.isArray(recorded)
                     ? recorded
@@ -1533,14 +1390,25 @@ export const TeachView: React.FC<TeachViewProps> = ({
                     : [];
 
                   return (
-                    <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                      <div className="text-xs font-bold text-blue-700">
-                        {blindEmbeddedExam && !answered
-                          ? `盲做真题（${isMulti ? '多选' : '单选'} · 提交后揭晓年份）`
-                          : `${year} 高考真题 · 第 ${item.no} 题（${isMulti ? '多选' : '单选'}）`}
+                    <TelemetryObserverCard
+                      key={item.id}
+                      qKey={qKey}
+                      active={!answered}
+                      onVisibilityChange={telemetryCtrl.setCardVisible}
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <div className="font-bold text-blue-700">
+                          {blindEmbeddedExam && !answered
+                            ? `盲做真题（${isMulti ? '多选' : '单选'} · 提交后揭晓年份）`
+                            : `${year} 高考真题 · 第 ${item.no} 题（${isMulti ? '多选' : '单选'}）`}
+                        </div>
+                        {answered && (
+                          <QuestionTwinCornerBadge telemetry={tele} resolvedEvent={twinEv} />
+                        )}
                       </div>
                       <p className="text-sm font-medium text-slate-900 leading-relaxed whitespace-pre-wrap">
-                        {item.q}
+                        <SciText text={item.q} />
                       </p>
                       <div className="grid grid-cols-1 gap-2">
                         {item.opts?.map((opt, oi) => {
@@ -1550,7 +1418,10 @@ export const TeachView: React.FC<TeachViewProps> = ({
                             if (correctSet.includes(oi)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
                             else if (pickedSet.includes(oi)) cls = 'border-red-400 bg-red-50 text-red-900';
                             else cls = 'border-slate-200 bg-slate-50 text-slate-400';
-                          } else if (isMulti && draftArr.includes(oi)) {
+                          } else if (
+                            (isMulti && draft.pickedMulti.includes(oi)) ||
+                            (!isMulti && draft.pickedSingle === oi)
+                          ) {
                             cls = 'border-blue-600 bg-blue-50 text-blue-900 font-semibold';
                           }
                           return (
@@ -1558,17 +1429,14 @@ export const TeachView: React.FC<TeachViewProps> = ({
                               key={oi}
                               type="button"
                               disabled={answered}
+                              onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, answered)}
                               onClick={() => {
                                 if (isMulti) {
-                                  setMultiDraft((p) => {
-                                    const cur = p[item.id] || [];
-                                    const next = cur.includes(oi)
-                                      ? cur.filter((x) => x !== oi)
-                                      : [...cur, oi].sort();
-                                    return { ...p, [item.id]: next };
-                                  });
+                                  telemetryCtrl.toggleMultiOption(qKey, oi);
                                 } else {
-                                  onAnswerRealMcq(item, year, oi);
+                                  telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
+                                    onAnswerRealMcq(item, year, p, tInput)
+                                  );
                                 }
                               }}
                               className={`w-full rounded-lg border px-3.5 py-2 text-left text-xs flex items-start gap-2 ${cls} ${
@@ -1576,133 +1444,221 @@ export const TeachView: React.FC<TeachViewProps> = ({
                               }`}
                             >
                               <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                              <span>{opt}</span>
+                              <span><SciText text={opt} /></span>
                             </button>
                           );
                         })}
                       </div>
-                      {isMulti && !answered && (
-                        <button
-                          type="button"
-                          disabled={draftArr.length === 0}
-                          onClick={() => onAnswerRealMcq(item, year, draftArr)}
-                          className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
-                        >
-                          提交多选答案
-                        </button>
+                      {!answered && (
+                        <TelemetryConfirmBar
+                          qKey={qKey}
+                          draft={draft}
+                          isMulti={isMulti}
+                          elapsedSec={telemetryCtrl.getElapsedSec(qKey)}
+                          helpHintText={
+                            item.knowledgeTags && item.knowledgeTags.length > 0
+                              ? `关联考点：${item.knowledgeTags.join(' · ')}`
+                              : '先核对临界条件、正负号方向与守恒/平衡适用前提。'
+                          }
+                          explanationText={item.why}
+                          onSelectConfidence={(c) => telemetryCtrl.setConfidence(qKey, c)}
+                          onRequestHelp={(ht) => telemetryCtrl.markHelpRequested(qKey, ht)}
+                          onViewExplanation={(open) => telemetryCtrl.markExplanationViewed(qKey, open)}
+                          onAddScratchStroke={(st) => telemetryCtrl.appendScratchpadStroke(qKey, st)}
+                          onClearScratchpad={() => telemetryCtrl.clearScratchpad(qKey)}
+                          onChangeScratchNote={(note) => telemetryCtrl.setScratchpadNote(qKey, note)}
+                          onSubmit={() => {
+                            if (isMulti) {
+                              telemetryCtrl.submitMulti(qKey, (arr, tInput) =>
+                                onAnswerRealMcq(item, year, arr, tInput)
+                              );
+                            } else {
+                              telemetryCtrl.submitSingle(qKey, (p, tInput) =>
+                                onAnswerRealMcq(item, year, p, tInput)
+                              );
+                            }
+                          }}
+                        />
                       )}
                       {answered && (
                         <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs space-y-1">
                           <div className="font-bold text-emerald-700">
                             参考答案：{correctSet.map((i) => ['A', 'B', 'C', 'D'][i]).join('')}
                           </div>
-                          <p className="text-slate-700 leading-relaxed">{item.why}</p>
+                          <p className="text-slate-700 leading-relaxed"><SciText text={item.why} /></p>
+                          <TelemetryResultStrip telemetry={tele} resolvedEvent={twinEv} />
                         </div>
                       )}
-                    </div>
+                    </TelemetryObserverCard>
                   );
                 })}
               </div>
             )}
 
-            {/* AI Active Recall White-Paper Grader */}
+            {/* Local Active Recall 30s Oral Check & White-Paper Self-Check */}
             <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <Brain className="h-4 w-4 text-cyan-700" /> 合书白纸默写 · AI 实时批改官
+                    <Brain className="h-4 w-4 text-cyan-700" /> 合书 30 秒口述测假会 · 白纸默写自检
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    别用眼睛骗自己“看懂了”。不看上方讲义，写出本讲的核心公式、推导步骤与易错前提条件
+                    真会判据：合上讲义后能否在 30 秒内用一句话讲清本讲核心定理、适用前提与易错边界；讲不清即自动标记为「假会警报」
                   </p>
                 </div>
-                {state.recallScores[curLesson.id] && (
-                  <span className="font-mono-num text-xs font-bold text-emerald-700">
-                    历史最高：{state.recallScores[curLesson.id].score} 分
+                <div className="flex items-center gap-2">
+                  {state.oralExplain30?.[curLesson.id] && (
+                    <span
+                      className={`rounded border px-2 py-0.5 text-[11px] font-bold ${
+                        state.oralExplain30[curLesson.id].unclear
+                          ? 'border-red-300 bg-red-50 text-red-800'
+                          : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      }`}
+                    >
+                      {state.oralExplain30[curLesson.id].unclear
+                        ? '30s口述不清（假会警报）'
+                        : `30s口述通过 · ${state.oralExplain30[curLesson.id].score}分`}
+                    </span>
+                  )}
+                  {state.recallScores[curLesson.id] && (
+                    <span className="font-mono-num text-xs font-bold text-emerald-700">
+                      历史最高：{state.recallScores[curLesson.id].score} 分
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 30-Second Oral Explain Strip */}
+              <div className="rounded-xl border border-cyan-200 bg-cyan-50/50 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (oralTimerRunning) {
+                        setOralTimerRunning(false);
+                      } else {
+                        if (oralSecLeft === 0) setOralSecLeft(30);
+                        setOralTimerRunning(true);
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                      oralTimerRunning
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-slate-900 text-white hover:bg-slate-800'
+                    }`}
+                  >
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>
+                      {oralTimerRunning
+                        ? `暂停 (${oralSecLeft}s)`
+                        : oralSecLeft < 30
+                        ? `继续 30s 计时 (${oralSecLeft}s)`
+                        : '启动 30s 口述复述'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOralTimerRunning(false);
+                      setOralSecLeft(30);
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    重置 30s
+                  </button>
+                  <span className="font-mono-num font-bold text-cyan-900">
+                    倒计时 {oralSecLeft}s / 30s
                   </span>
-                )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOralTimerRunning(false);
+                      const used = Math.max(5, 30 - oralSecLeft);
+                      if (onSaveOralExplain30) {
+                        onSaveOralExplain30(curLesson.id, {
+                          unclear: false,
+                          durationSec: used,
+                          score: 92,
+                          note: recallText.trim() || '30秒内口述清晰：讲清核心定理与适用边界',
+                        });
+                      } else {
+                        onSaveRecallScore(curLesson.id, 92, '30s口述清晰过关');
+                      }
+                    }}
+                    className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-bold text-emerald-900 hover:bg-emerald-100 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    30s 内讲清前提与结论（真会）
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOralTimerRunning(false);
+                      const used = Math.max(8, 30 - oralSecLeft);
+                      if (onSaveOralExplain30) {
+                        onSaveOralExplain30(curLesson.id, {
+                          unclear: true,
+                          durationSec: used,
+                          score: 48,
+                          note: recallText.trim() || '合书 30 秒口述卡壳或说不清成立条件',
+                        });
+                      } else {
+                        onSaveRecallScore(curLesson.id, 48, '30s口述卡壳/不清（假会警报）');
+                      }
+                      setRecallShowKey(true);
+                    }}
+                    className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 font-bold text-red-800 hover:bg-red-100 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    卡壳 / 讲不清边界（记假会警报）
+                  </button>
+                </div>
               </div>
 
               <textarea
                 rows={4}
                 value={recallText}
                 onChange={(e) => setRecallText(e.target.value)}
-                placeholder="合书默写：1）这讲的底层主线是什么？2）核心公式怎么推导、适用边界是什么？3）最容易踩的坑在哪里？"
+                placeholder="合书默写 / 口述提纲：1）这讲的底层主线是什么？2）核心公式怎么推导、适用边界是什么？3）最容易踩的坑在哪里？"
                 className="w-full rounded-xl border border-slate-300 bg-slate-50/60 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-hidden"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
-                  disabled={recallLoading || !recallText.trim()}
-                  onClick={submitRecallCheck}
-                  className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-800 disabled:opacity-50 cursor-pointer"
+                  onClick={() => setRecallShowKey((v) => !v)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-800 cursor-pointer"
                 >
-                  {recallLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  <span>{recallLoading ? 'AI 正在逐条比对标准要点…' : '提交 AI 批改我的白纸默写'}</span>
+                  {recallShowKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  <span>{recallShowKey ? '收起标准要点对比' : '展开标准要点对比自检'}</span>
                 </button>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="text-slate-500">白纸自评记入掌握度：</span>
+                  {[
+                    { score: 60, label: '60分 · 有印象' },
+                    { score: 85, label: '85分 · 主干过关' },
+                    { score: 100, label: '100分 · 完全默通' },
+                  ].map((item) => (
+                    <button
+                      key={item.score}
+                      type="button"
+                      onClick={() => onSaveRecallScore(curLesson.id, item.score, item.label)}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-cyan-400 hover:bg-cyan-50 hover:text-cyan-800 cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {recallError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                  {recallError}
-                </div>
-              )}
-
-              {recallResult && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-900">{recallResult.verdict}</span>
-                    <span className="font-mono-num text-lg font-bold text-cyan-700">
-                      {recallResult.scorePercent} / 100
-                    </span>
-                  </div>
-
-                  {recallResult.masteredPoints?.length > 0 && (
-                    <div>
-                      <div className="font-bold text-emerald-700 mb-1">已真懂记住：</div>
-                      <ul className="space-y-1 text-slate-700">
-                        {recallResult.masteredPoints.map((pt, i) => (
-                          <li key={i}>• {pt}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {recallResult.missedPoints?.length > 0 && (
-                    <div>
-                      <div className="font-bold text-amber-800 mb-1">遗漏的核心要点 / 前提条件：</div>
-                      <ul className="space-y-1 text-slate-700">
-                        {recallResult.missedPoints.map((pt, i) => (
-                          <li key={i}>• {pt}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {recallResult.misconceptionFixes?.length > 0 && (
-                    <div>
-                      <div className="font-bold text-red-600 mb-1 flex items-center gap-1">
-                        <AlertTriangle className="h-3.5 w-3.5" /> 模糊与错误纠偏：
-                      </div>
-                      <ul className="space-y-1 text-red-800">
-                        {recallResult.misconceptionFixes.map((pt, i) => (
-                          <li key={i}>• {pt}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {recallResult.followUpQuestion && (
-                    <div className="rounded-lg border border-blue-200 bg-white p-3 text-slate-800">
-                      <span className="font-bold text-blue-700">追命一问：</span>
-                      {recallResult.followUpQuestion}
-                    </div>
-                  )}
+              {recallShowKey && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs text-slate-700">
+                  <div className="font-bold text-slate-900">本讲标准核心要点与避坑核对：</div>
+                  <pre className="whitespace-pre-wrap font-sans leading-relaxed text-slate-700">
+                    <SciText text={lessonSummaryText} />
+                  </pre>
                 </div>
               )}
             </div>
@@ -1763,6 +1719,7 @@ const KnowledgeMapPanel: React.FC<{
   onAnswerRealMcq: (item: RealExamItem, year: number, picked: number | number[]) => void;
   onOpenRealExam?: (year: string, lessonId: string) => void;
   onOpenSyllabus?: (subj: SubjectKey) => void;
+  onOpenPrinciples?: () => void;
 }> = ({
   state,
   initialTreeLessonId,
@@ -1777,6 +1734,7 @@ const KnowledgeMapPanel: React.FC<{
   onAnswerRealMcq,
   onOpenRealExam,
   onOpenSyllabus,
+  onOpenPrinciples,
 }) => {
   const [mapMode, setMapMode] = useState<'tree' | 'cross' | 'chain'>('tree');
   const [chainSubj, setChainSubj] = useState<SubjectKey>(activeSubject);
@@ -1971,6 +1929,26 @@ const KnowledgeMapPanel: React.FC<{
           </TopologyErrorBoundary>
         ) : mapMode === 'cross' ? (
           <div className="space-y-4">
+            {onOpenPrinciples && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-indigo-950">
+                    少而通 · 5 条第一性原理统一理化生数
+                  </div>
+                  <p className="text-[11px] text-indigo-800">
+                    把分散在 16 条跨科桥与数十个章节中的规律压缩为「守恒 / 极值相切 / 变化率 / 动态平衡 / 正交投影」五大公理模型与跨科迁移训练。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenPrinciples}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                >
+                  <span>打开「第一性原理跨科模型网络」全景图</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
             {/* Visual Interactive SVG Topology Diagram */}
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 items-center">
               <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -2078,12 +2056,12 @@ const KnowledgeMapPanel: React.FC<{
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1 flex-1 min-w-[240px]">
                     <div className="text-xs font-bold text-amber-900">
-                      跨科底层同构 · {activeCross.concept}
+                      跨科底层同构 · <SciText text={activeCross.concept} />
                     </div>
                     <div className="text-xs font-semibold text-slate-800">
-                      第一性原理：{activeCross.principle}
+                      第一性原理：<SciText text={activeCross.principle} />
                     </div>
-                    <p className="text-xs leading-relaxed text-slate-700">{activeCross.insight}</p>
+                    <p className="text-xs leading-relaxed text-slate-700"><SciText text={activeCross.insight} /></p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {[activeCross.from, activeCross.to].map((lid) => {
@@ -2106,17 +2084,17 @@ const KnowledgeMapPanel: React.FC<{
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="rounded-lg border border-amber-200/70 bg-white p-3 text-xs">
                     <div className="font-bold text-blue-700">{activeCross.formulaMap.leftLabel}</div>
-                    <div className="mt-1 font-mono-num text-slate-800">{activeCross.formulaMap.leftExpr}</div>
+                    <div className="mt-1 font-mono-num text-slate-800"><SciText text={activeCross.formulaMap.leftExpr} /></div>
                   </div>
                   <div className="rounded-lg border border-amber-200/70 bg-white p-3 text-xs">
                     <div className="font-bold text-emerald-700">{activeCross.formulaMap.rightLabel}</div>
-                    <div className="mt-1 font-mono-num text-slate-800">{activeCross.formulaMap.rightExpr}</div>
+                    <div className="mt-1 font-mono-num text-slate-800"><SciText text={activeCross.formulaMap.rightExpr} /></div>
                   </div>
                 </div>
 
                 <div className="rounded-lg border border-emerald-200 bg-white px-3.5 py-2.5 text-xs text-slate-800">
                   <span className="font-bold text-emerald-700 mr-1.5">考场迁移破题术：</span>
-                  {activeCross.examTransfer}
+                  <SciText text={activeCross.examTransfer} />
                 </div>
               </div>
             )}
@@ -2167,7 +2145,7 @@ const KnowledgeMapPanel: React.FC<{
                         <span className="font-mono-num text-xs px-1.5 py-0.5 rounded bg-white border border-slate-200 text-blue-700">
                           {les.no}
                         </span>
-                        <span>{les.title}</span>
+                        <span><SciText text={les.title} /></span>
                         {isDone && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
                       </button>
                       <button
@@ -2178,21 +2156,21 @@ const KnowledgeMapPanel: React.FC<{
                         进入精讲与图解 ({branches.length}二级原子/{atomCnt}三级公式) →
                       </button>
                     </div>
-                    <p className="text-xs text-slate-600">{les.sub}</p>
+                    <p className="text-xs text-slate-600"><SciText text={les.sub} /></p>
                     <div className="flex flex-wrap gap-1.5 text-[11px]">
                       {branches.map((br) => (
                         <span key={br.id} className="rounded bg-white border border-slate-200 px-2 py-0.5 text-slate-700 font-medium">
-                          ❖ {br.label} · {br.textbookRef.pages} ({br.atoms.length}式)
+                          ❖ <SciText text={br.label} /> · {br.textbookRef.pages} ({br.atoms.length}式)
                         </span>
                       ))}
                       {conn.outgoing.map((out) => (
                         <span key={out.lesson.id} className="rounded bg-blue-50 border border-blue-200 px-2 py-0.5 text-blue-800">
-                          → 延伸第{out.lesson.no}讲：{out.why}
+                          → 延伸第{out.lesson.no}讲：<SciText text={out.why} />
                         </span>
                       ))}
                       {conn.crossLinks.map((cl) => (
                         <span key={cl.id} className="rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-800 font-medium">
-                          跨科同构：{cl.concept}
+                          跨科同构：<SciText text={cl.concept} />
                         </span>
                       ))}
                     </div>
@@ -2264,7 +2242,7 @@ const KnowledgeMapPanel: React.FC<{
                       <span className="font-mono-num text-[11px] font-bold shrink-0" style={{ color: ink }}>
                         {l.no}
                       </span>
-                      <span className="flex-1 truncate font-medium">{l.title}</span>
+                      <span className="flex-1 truncate font-medium"><SciText text={l.title} /></span>
                       <span className="font-mono-num text-[10px] text-slate-400 shrink-0">
                         {brLen}原·{leafCount}式
                       </span>

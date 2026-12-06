@@ -1,6 +1,19 @@
-import React from 'react';
-import { BookOpen } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Maximize2 } from 'lucide-react';
 import { SubjectKey } from '../types/workbench';
+import { SciSvgText, SciText } from '../utils/sciText';
+import { DiagramLightboxModal } from './diagrams/DiagramShell';
+import {
+  BioCellDivDiagram,
+  BioGeneEngineeringDiagram,
+  BioImmuneDiagram,
+  BioNeuroHormoneDiagram,
+  BioPedigreeAndLinkageDiagram,
+  BioPhotoMetabolismDiagram,
+  BioTopicDiagram,
+} from './diagrams/BioDiagrams';
+import { PhyTopicDiagram } from './diagrams/PhyDiagrams';
+import { MathTopicDiagram } from './diagrams/MathDiagrams';
 import {
   DeepAtomKind,
   TertiaryFormulaNode,
@@ -492,6 +505,14 @@ export const DiagramInnerPaths: React.FC<{
           <circle cx="20" cy="8.5" r="1.7" fill="#dc2626" />
         </g>
       );
+    case 'en_vocab':
+    case 'en_read':
+    case 'en_gap7':
+    case 'en_cloze':
+    case 'en_grammar':
+    case 'en_letter':
+    case 'en_story':
+    case 'en_listen':
     case 'en_academic':
     case 'en_continuation_pro':
     case 'en_listening_payoff':
@@ -539,74 +560,29 @@ export const LessonDiagramThumb: React.FC<{
  */
 export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
   switch (kind) {
-    // 物理补充 (5)
+    // 物理补充与750进阶 (全转接高清矢量交互组件)
+    case 'vt':
+    case 'proj':
+    case 'incline':
+    case 'energy':
+    case 'collide':
+    case 'centripetal':
+    case 'efield':
+    case 'circuits':
+    case 'lorentz':
+    case 'emind':
+    case 'ac':
+    case 'wave':
+    case 'optics':
     case 'thermo':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 120" className="w-full max-w-[500px]">
-            <path d="M40,100 L40,18 M40,100 L190,100" stroke="#94a3b8" strokeWidth="1.4" />
-            <path d="M55,28 Q95,70 175,86" fill="none" stroke="#0e7490" strokeWidth="2.4" />
-            <text x="145" y="75" fill="#0e7490" fontSize="10" fontWeight="700">pV = nRT (等温线)</text>
-            <text x="210" y="38" fill="#0e7490" fontSize="11" fontWeight="600">1. 热力学第一定律：ΔU = W + Q（注意符号约定）</text>
-            <text x="210" y="64" fill="#b45309" fontSize="11" fontWeight="600">2. 理想气体内能 U 只取决于温度 T 与物质的量</text>
-            <text x="210" y="90" fill="#15803d" fontSize="11" fontWeight="600">3. 液柱/活塞平衡先受力分析找压强 p，再列 pV/T=C</text>
-          </svg>
-        </DiagramFrame>
-      );
     case 'atom':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 120" className="w-full max-w-[500px]">
-            {[24, 46, 72, 102].map((y, idx) => (
-              <g key={y}>
-                <line x1="36" y1={y} x2="176" y2={y} stroke="#0e7490" strokeWidth="1.6" />
-                <text x="16" y={y + 4} fontSize="10" fill="#475569">n={4 - idx}</text>
-              </g>
-            ))}
-            <line x1="115" y1="24" x2="115" y2="102" stroke="#dc2626" strokeWidth="2" />
-            <text x="122" y="64" fontSize="10" fill="#dc2626" fontWeight="700">hν = E_m − E_n</text>
-            <text x="200" y="38" fill="#0e7490" fontSize="11" fontWeight="600">1. 玻尔能级跃迁：吸收光子能量必须恰好等于能级差</text>
-            <text x="200" y="64" fill="#b45309" fontSize="11" fontWeight="600">2. 光电效应：E_km = hν − W₀（最大初动能只看频率）</text>
-            <text x="200" y="90" fill="#15803d" fontSize="11" fontWeight="600">3. 核反应：质量数/电荷数守恒，亏损能量 ΔE = Δmc²</text>
-          </svg>
-        </DiagramFrame>
-      );
     case 'lab_phy':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 120" className="w-full max-w-[500px]">
-            <rect x="24" y="24" width="165" height="72" rx="6" fill="#ffffff" stroke="#0e7490" strokeWidth="1.4" />
-            <text x="36" y="46" fill="#0e7490" fontSize="11" fontWeight="700">力学纸带：Δx = aT²</text>
-            <text x="36" y="66" fill="#334155" fontSize="10.5">逐差法求 a，中间时刻求 v</text>
-            <text x="36" y="84" fill="#b45309" fontSize="10.5">游标不估读 · 螺旋估读三位</text>
-            <text x="205" y="42" fill="#0e7490" fontSize="11" fontWeight="600">1. 电表改装与多用电表“红进黑出”</text>
-            <text x="205" y="66" fill="#15803d" fontSize="11" fontWeight="600">2. 伏安法：Rx ≫ RA 内接，Rx ≪ RV 外接</text>
-            <text x="205" y="90" fill="#b45309" fontSize="11" fontWeight="600">3. 测 E、r 用 U-I 图线截距与斜率，防系统误差</text>
-          </svg>
-        </DiagramFrame>
-      );
     case 'sensor':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 115" className="w-full max-w-[500px]">
-            <rect x="22" y="20" width="396" height="75" rx="8" fill="#ffffff" stroke="#0e7490" strokeWidth="1.3" />
-            <text x="38" y="44" fill="#0e7490" fontSize="12" fontWeight="700">传感器本质：非电学量（力/热/光）→ 电阻/电容变化 → 闭合电路动态分析</text>
-            <text x="38" y="66" fill="#334155" fontSize="11">• NTC 热敏电阻 T↑ → R↓ | 光敏电阻照度↑ → R↓ | 金属热电阻 T↑ → R↑</text>
-            <text x="38" y="84" fill="#b45309" fontSize="11" fontWeight="600">• 动态判定口诀：“串反并同”快判电流电压表与继电器吸合阈值</text>
-          </svg>
-        </DiagramFrame>
-      );
     case 'relativity':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 115" className="w-full max-w-[500px]">
-            <rect x="22" y="20" width="396" height="75" rx="8" fill="#ffffff" stroke="#0e7490" strokeWidth="1.3" />
-            <text x="38" y="44" fill="#0e7490" fontSize="12" fontWeight="700">狭义相对论与时空观：光速不变 + 惯性系物理规律等效</text>
-            <text x="38" y="66" fill="#334155" fontSize="11">• 动钟变慢 Δt = Δτ / √(1−v²/c²) | 动尺缩短 l = l₀√(1−v²/c²)（仅沿运动方向）</text>
-            <text x="38" y="84" fill="#b45309" fontSize="11" fontWeight="600">• 质能方程 E = mc² 与麦克斯韦电磁波谱（无线电→红外→可见→紫外→X→γ）</text>
-          </svg>
-        </DiagramFrame>
-      );
+    case 'critical_mech':
+    case 'compound_field':
+    case 'exp_opt_thermo_pro':
+      return <PhyTopicDiagram kind={kind} />;
 
     // 化学补充 (11)
     case 'classify':
@@ -625,17 +601,31 @@ export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
           <svg viewBox="0 0 440 118" className="w-full max-w-[500px]">
             <rect x="18" y="18" width="404" height="82" rx="8" fill="#ffffff" stroke="#c2410c" strokeWidth="1.3" />
             <text x="34" y="42" fill="#c2410c" fontSize="12" fontWeight="700">
-              {kind === 'mole' && '物质的量核心枢纽：m/M = n = V/Vm = c·V = N/NA'}
-              {kind === 'ionic' && '离子共存 & 反应顺序：先酸碱中和，再强氧化先与强还原反应'}
-              {kind === 'periodic' && '位-构-性三角推演：金属性/非金属性 · 半径 · 第一电离能反常'}
-              {kind === 'orbital' && '基态电子排布三原则：能量最低 + 泡利 + 洪特（Cr 3d⁵4s¹ / Cu 3d¹⁰4s¹）'}
-              {kind === 'enthalpy' && '盖斯定律与活化能：ΔH = E正 − E逆 = 反应物总键能 − 生成物总键能'}
-              {kind === 'metal' && 'Na / Al / Fe / Cu 四大金属价态转化与两性 Al(OH)₃ 图像'}
-              {kind === 'nonmetal' && 'Cl / S / N 价态-类别二维图：歧化归中 + 浓稀酸氧化性差异'}
-              {kind === 'classify' && '电解质/胶体丁达尔效应/酸性碱性氧化物定义精准辨析'}
-              {kind === 'organic_base' && '甲烷/乙烯/苯/乙醇/乙酸空间共面判断与同分异构体等效氢数法'}
-              {kind === 'polymer' && '加聚（打开双键）vs 缩聚（脱小分子）逆推单体断键法'}
-              {kind === 'chem_lab' && '除杂防倒吸气密性检查 · 仪器选型（滴定管/容量瓶/分液漏斗）'}
+              <SciSvgText
+                text={
+                  kind === 'mole'
+                    ? '物质的量核心枢纽：m/M = n = V/Vm = c·V = N/NA'
+                    : kind === 'ionic'
+                    ? '离子共存 & 反应顺序：先酸碱中和，再强氧化先与强还原反应'
+                    : kind === 'periodic'
+                    ? '位-构-性三角推演：金属性/非金属性 · 半径 · 第一电离能反常'
+                    : kind === 'orbital'
+                    ? '基态电子排布三原则：能量最低 + 泡利 + 洪特（Cr 3d⁵4s¹ / Cu 3d¹⁰4s¹）'
+                    : kind === 'enthalpy'
+                    ? '盖斯定律与活化能：ΔH = E正 − E逆 = 反应物总键能 − 生成物总键能'
+                    : kind === 'metal'
+                    ? 'Na / Al / Fe / Cu 四大金属价态转化与两性 Al(OH)₃ 图像'
+                    : kind === 'nonmetal'
+                    ? 'Cl / S / N 价态-类别二维图：歧化归中 + 浓稀酸氧化性差异'
+                    : kind === 'classify'
+                    ? '电解质/胶体丁达尔效应/酸性碱性氧化物定义精准辨析'
+                    : kind === 'organic_base'
+                    ? '甲烷/乙烯/苯/乙醇/乙酸空间共面判断与同分异构体等效氢数法'
+                    : kind === 'polymer'
+                    ? '加聚（打开双键）vs 缩聚（脱小分子）逆推单体断键法'
+                    : '除杂防倒吸气密性检查 · 仪器选型（滴定管/容量瓶/分液漏斗）'
+                }
+              />
             </text>
             <text x="34" y="65" fill="#334155" fontSize="11">
               • 紧扣人教版教材实验原理与四川卷选择题“正误判断高频踩分句”
@@ -647,7 +637,29 @@ export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
         </DiagramFrame>
       );
 
-    // 生物补充 (12)
+    // 生物核心与 750 进阶 (全转接复杂高清交互大图)
+    case 'photocurve':
+      return <BioPhotoMetabolismDiagram initialTab="curve" />;
+    case 'metabolic_eco_pro':
+      return <BioPhotoMetabolismDiagram initialTab="chloroplast" />;
+    case 'pedigree':
+      return <BioPedigreeAndLinkageDiagram initialTab="pedigree" />;
+    case 'linkage_pedigree':
+      return <BioPedigreeAndLinkageDiagram initialTab="linkage" />;
+    case 'neuro':
+      return <BioNeuroHormoneDiagram initialTab="potential" />;
+    case 'loop':
+      return <BioNeuroHormoneDiagram initialTab="synapse" />;
+    case 'hormone':
+      return <BioNeuroHormoneDiagram initialTab="axis" />;
+    case 'immune':
+      return <BioImmuneDiagram />;
+    case 'biotech':
+      return <BioGeneEngineeringDiagram initialTab="ligation" />;
+    case 'pcr_mutagenesis':
+      return <BioGeneEngineeringDiagram initialTab="pcr" />;
+    case 'celldiv':
+      return <BioCellDivDiagram />;
     case 'microscope':
     case 'biomol':
     case 'organelle':
@@ -655,67 +667,26 @@ export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
     case 'enzyme':
     case 'dna':
     case 'evolution':
-    case 'hormone':
     case 'ecology':
-    case 'biotech':
     case 'celleng':
     case 'bio_lab':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 118" className="w-full max-w-[500px]">
-            <rect x="18" y="18" width="404" height="82" rx="8" fill="#ffffff" stroke="#15803d" strokeWidth="1.3" />
-            <text x="34" y="42" fill="#15803d" fontSize="12" fontWeight="700">
-              {kind === 'microscope' && '原核 vs 真核细胞边界：有无核膜包被细胞核；病毒无细胞结构'}
-              {kind === 'biomol' && '元素与大分子：碳链骨架（多糖/蛋白质/核酸）与斐林/双缩脲显色'}
-              {kind === 'organelle' && '生物膜系统流水线：核糖体 → 内质网 → 高尔基体 → 细胞膜胞吐'}
-              {kind === 'membrane' && '跨膜运输矩阵：自由扩散/协助扩散（不耗能）vs 主动运输/胞吞胞吐（耗ATP）'}
-              {kind === 'enzyme' && '酶降低活化能但不改平衡点；ATP 水解吸能与合成放能偶联'}
-              {kind === 'dna' && '中心法则全链：半保留复制 → 转录（RNA聚合酶）→ 翻译（核糖体tRNA）'}
-              {kind === 'evolution' && '变异与现代进化论：突变重组提供原材料 → 自然选择定向改变基因频率'}
-              {kind === 'hormone' && '植物激素两重性（生长素极性运输）与五大激素协同拮抗关系'}
-              {kind === 'ecology' && '生态系统结构与能量传递：10%~20%逐级递减，物质循环全球往复'}
-              {kind === 'biotech' && '基因工程四步曲：PCR引物扩增 → 双酶切防自身环化 → 载体筛选'}
-              {kind === 'celleng' && '植物组织培养（脱/再分化）vs 动物体细胞核移植 & 单克隆抗体制备'}
-              {kind === 'bio_lab' && '实验设计三原则：单一变量 + 等量对照 + 重复（因果长句规范书写）'}
-            </text>
-            <text x="34" y="65" fill="#334155" fontSize="11">
-              • 对照人教版教材黑体字原话，重点突破“因为…所以…导致…”因果链答题模板
-            </text>
-            <text x="34" y="85" fill="#b45309" fontSize="11" fontWeight="600">
-              • 点击下方细分考点与真题，直接检验对高频实验细节的精准度
-            </text>
-          </svg>
-        </DiagramFrame>
-      );
+      return <BioTopicDiagram kind={kind} />;
 
-    // 数学补充 (6)
+    // 数学核心与 750 进阶
+    case 'trig':
+    case 'deriv':
+    case 'conic':
+    case 'normal':
     case 'setlogic':
     case 'func':
     case 'vector':
     case 'solid3d':
     case 'sequence':
     case 'counting':
-      return (
-        <DiagramFrame>
-          <svg viewBox="0 0 440 122" className="w-full max-w-[500px]">
-            <rect x="18" y="16" width="404" height="90" rx="8" fill="#ffffff" stroke="#1d4ed8" strokeWidth="1.3" />
-            <text x="34" y="40" fill="#1d4ed8" fontSize="12" fontWeight="700">
-              {kind === 'setlogic' && '集合与不等式图谱：先验空集 A=∅ · 再用“一正二定三相等”'}
-              {kind === 'func' && '函数四性图像矩阵：定义域优先 → 单调奇偶 → 对称中心/周期推导'}
-              {kind === 'vector' && '平面向量双路径：基底线性分解（定比分点）vs 建系坐标数量积'}
-              {kind === 'solid3d' && '立体几何模型库：线面垂直判定 → 长方体补形外接球 → 空间向量法向量'}
-              {kind === 'sequence' && '数列递推与求和：aₙ=Sₙ−Sₙ₋₁ 必验 n=1 · 错位相减 · 裂项相消'}
-              {kind === 'counting' && '计数与二项式：先分类再分步 · 捆绑插空定序 · 赋值法令 x=1 / −1'}
-            </text>
-            <text x="34" y="64" fill="#334155" fontSize="11">
-              • 严格对标全国新课标 II 卷 19 题结构（选填 73 分 + 解答 77 分稳步抢分）
-            </text>
-            <text x="34" y="86" fill="#059669" fontSize="11" fontWeight="600">
-              • 数形结合：所有抽象方程均先在草稿纸画草图或建系标坐标再动笔算
-            </text>
-          </svg>
-        </DiagramFrame>
-      );
+    case 'deriv_homomorph':
+    case 'conic_new19':
+    case 'geo_comb_pro':
+      return <MathTopicDiagram kind={kind} />;
 
     // 语文 (7)
     case 'cn_info':
@@ -781,19 +752,10 @@ export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
         </DiagramFrame>
       );
 
-    // 750 压轴进阶扩展图解 (18)
-    case 'critical_mech':
-    case 'compound_field':
-    case 'exp_opt_thermo_pro':
+    // 750 压轴进阶扩展图解：化/语/英保留摘要，理/生/数已在上方路由高清交互图
     case 'dist_titration':
     case 'crystal_synth':
     case 'bipolar_process_pro':
-    case 'linkage_pedigree':
-    case 'pcr_mutagenesis':
-    case 'metabolic_eco_pro':
-    case 'deriv_homomorph':
-    case 'conic_new19':
-    case 'geo_comb_pro':
     case 'cn_narrative':
     case 'cn_dialectic':
     case 'cn_classics_logic':
@@ -801,42 +763,18 @@ export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
     case 'en_continuation_pro':
     case 'en_listening_payoff': {
       const accentColor =
-        kind === 'critical_mech' || kind === 'compound_field' || kind === 'exp_opt_thermo_pro'
-          ? '#0e7490'
-          : kind === 'dist_titration' || kind === 'crystal_synth' || kind === 'bipolar_process_pro'
+        kind === 'dist_titration' || kind === 'crystal_synth' || kind === 'bipolar_process_pro'
           ? '#c2410c'
-          : kind === 'linkage_pedigree' || kind === 'pcr_mutagenesis' || kind === 'metabolic_eco_pro'
-          ? '#15803d'
-          : kind === 'deriv_homomorph' || kind === 'conic_new19' || kind === 'geo_comb_pro'
-          ? '#1d4ed8'
           : kind === 'cn_narrative' || kind === 'cn_dialectic' || kind === 'cn_classics_logic'
           ? '#b45309'
           : '#6d28d9';
       const line1 =
-        kind === 'critical_mech'
-          ? '750进阶·板块与传送带：共速瞬间校验 a_共 ≤ μg，v-t 面积累加相对生热'
-          : kind === 'compound_field'
-          ? '750进阶·复合场配速法：v₁ = F_恒/(qB) 抵消恒力，双棒不等距分列动量定理'
-          : kind === 'exp_opt_thermo_pro'
-          ? '750进阶·非线性曲线交点 U=½(E−Ir) + 全反射光斑 R=h/√(n²−1) + 等温叠加'
-          : kind === 'dist_titration'
+        kind === 'dist_titration'
           ? '750进阶·δ-pH 与竞争平衡：交叉点直读 pKa，双指示剂 V₁ < V₂ 锁定混合碱'
           : kind === 'crystal_synth'
           ? '750进阶·晶胞 1/8 坐标 {¼,¾} 与酚/胺成醚酰胺保护合成链'
           : kind === 'bipolar_process_pro'
           ? '750进阶·双极膜 1 mol e⁻ 拆 1 mol H₂O + 流程双边界 pH 控域与 Πₘⁿ'
-          : kind === 'linkage_pedigree'
-          ? '750进阶·系谱+电泳+致死：份数缩水查纯合致死，对称两多两少定连锁互换率'
-          : kind === 'pcr_mutagenesis'
-          ? '750进阶·引物 5′ 端加酶切位点（保 3′ 延伸）+ 假手术/减法/回补验证闭环'
-          : kind === 'metabolic_eco_pro'
-          ? '750进阶·骤变 C₃/C₅ 示踪 + 液滴空白校正 + 粪便归上一级与饲料扣除精算'
-          : kind === 'deriv_homomorph'
-          ? '750进阶·导数压轴：指对同构化 f(A)≥f(B)、隐零点代换、F(x)=f(x)−f(2x₀−x)'
-          : kind === 'conic_new19'
-          ? '750进阶·平移齐次化 mx′+ny′=1 直出定点 + 19 题全概率递推 P_{n+1}=aP_n+b'
-          : kind === 'geo_comb_pro'
-          ? '750进阶·极化恒等式 PA·PB=PM²−¼AB² + 导数对称对偶 T=4|b−a| + 同余 mod 4'
           : kind === 'cn_narrative'
           ? '750进阶·有限/全知叙事视角张力 + 信息迁移“理论术语⇄案例细节”绑定'
           : kind === 'cn_dialectic'
@@ -849,24 +787,18 @@ export const ExtendedDiagramSvg: React.FC<{ kind: string }> = ({ kind }) => {
           ? '750进阶·读后续写 23+ 五感微动作独立主格 + 强调句 that 与垂悬分词扫雷'
           : '750进阶·听力 30/30 同义重构 + 七选五过渡桥 + 续写伏笔闭环与倒装虚拟';
       const line2 =
-        kind === 'critical_mech' || kind === 'compound_field' || kind === 'exp_opt_thermo_pro'
-          ? '• 核心判据：脱离 N=0 且 a₁=a₂；双棒冲量比 L₁:L₂；双灯并/串等效电源斜率加倍或折半'
-          : kind === 'dist_titration' || kind === 'crystal_synth' || kind === 'bipolar_process_pro'
+        kind === 'dist_titration' || kind === 'crystal_synth' || kind === 'bipolar_process_pro'
           ? '• 压轴规范：多反应 Kp 用平衡瞬时总 n_总；流程上限代主金属真实浓度；双极膜Δm扣气固'
-          : kind === 'linkage_pedigree' || kind === 'pcr_mutagenesis' || kind === 'metabolic_eco_pro'
-          ? '• 长句铁律：雄配子败育单列乘积；同尾酶拼接失效；细胞因子双通路协同与饲料能量剔除'
-          : kind === 'deriv_homomorph' || kind === 'conic_new19' || kind === 'geo_comb_pro'
-          ? '• 阅卷扣分线：ALG 必先 3 行证出再代；齐次化定点需还原+(x₀,y₀)；轴+心对称周期乘 4'
           : '• 高分升档线：严查时态/模态/因果篡改、古诗用典双层对照、续写回扣首段物象伏笔';
       return (
         <DiagramFrame>
           <svg viewBox="0 0 460 116" className="w-full max-w-[520px]">
             <rect x="16" y="14" width="428" height="88" rx="8" fill="#ffffff" stroke={accentColor} strokeWidth="1.4" />
             <text x="30" y="38" fill={accentColor} fontSize="11.5" fontWeight="700">
-              {line1}
+              <SciSvgText text={line1} />
             </text>
             <text x="30" y="62" fill="#334155" fontSize="10.5">
-              {line2}
+              <SciSvgText text={line2} />
             </text>
             <text x="30" y="84" fill="#0f172a" fontSize="10.5" fontWeight="600">
               • 对标总计划 750 分满分突破模块 · 点开下方原子分支逐点打通压轴最后 150 分
@@ -910,7 +842,7 @@ export const MicroSlotBadge: React.FC<{
     <svg viewBox="0 0 28 24" className="h-3.5 w-4 shrink-0" aria-hidden="true">
       <DiagramInnerPaths kind={visual.diagramKind} subject={subject} />
     </svg>
-    <span className="truncate max-w-[110px]">{visual.slotTag}</span>
+    <span className="truncate max-w-[110px]"><SciText text={visual.slotTag} bold={false} /></span>
   </span>
 );
 
@@ -923,6 +855,7 @@ export const LeafVisualPlaceholderCard: React.FC<{
   onToggleMastery?: () => void;
   compact?: boolean;
 }> = ({ leaf, masteryVal = 0, onToggleMastery, compact = false }) => {
+  const [previewOpen, setPreviewOpen] = useState(false);
   const kindMeta = ATOM_KIND_META[leaf.atomKind] || ATOM_KIND_META.point;
   const ink = SUBJ_ACCENT[leaf.subjectKey] || '#1d4ed8';
   const tb: TextbookPageMapping = leaf.textbookRef;
@@ -939,7 +872,8 @@ export const LeafVisualPlaceholderCard: React.FC<{
       : 'text-emerald-800 border-emerald-200 bg-emerald-50/70';
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 space-y-2.5 text-xs shadow-2xs">
+    <>
+      <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 space-y-2.5 text-xs shadow-2xs">
       {/* Header Row: Tier + Title + Mastery Toggle */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -957,7 +891,7 @@ export const LeafVisualPlaceholderCard: React.FC<{
             )}
           </div>
           <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-            {leaf.label}
+            <SciText text={leaf.label} />
           </div>
         </div>
         {onToggleMastery && (
@@ -977,22 +911,35 @@ export const LeafVisualPlaceholderCard: React.FC<{
         )}
       </div>
 
-      {/* Visual Topology Placeholder Frame + Formula Preview */}
-      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/80 p-2.5 flex items-center gap-3">
-        <div className="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-md border border-slate-200 bg-white p-1">
+      {/* Visual Topology Preview Trigger + Formula Preview */}
+      <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setPreviewOpen(true)}
+          title="点击打开本考点高清原理大图"
+          className="group relative flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-md border border-slate-200 bg-white p-1 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition-colors"
+        >
           <svg viewBox="0 0 28 24" className="h-8 w-10" aria-hidden="true">
             <DiagramInnerPaths kind={vis.diagramKind} subject={leaf.subjectKey} />
           </svg>
-        </div>
+        </button>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-500">
-            <span className="font-semibold" style={{ color: ink }}>
-              视觉图谱占位：{vis.slotTag}
-            </span>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="inline-flex items-center gap-1 font-semibold hover:underline cursor-pointer text-left"
+              style={{ color: ink }}
+            >
+              <Maximize2 className="h-3 w-3 shrink-0" />
+              <span>
+                图解：<SciText text={vis.slotTag} bold={false} />（点击看大图）
+              </span>
+            </button>
             <span className="font-mono-num">{tb.anchor}</span>
           </div>
           <div className="rounded bg-white border border-slate-200 px-2 py-1 font-mono-num text-[11px] font-semibold text-slate-900 break-words">
-            {leaf.formula}
+            <SciText text={leaf.formula} />
           </div>
         </div>
       </div>
@@ -1009,7 +956,7 @@ export const LeafVisualPlaceholderCard: React.FC<{
         </div>
         <div className="text-[10px] text-slate-700 leading-relaxed">
           <span className="font-semibold text-slate-800">{hf.examTags.slice(0, 3).join(' · ')}</span>
-          {!compact && hf.sichuanFocus ? ` — ${hf.sichuanFocus}` : ''}
+          {!compact && hf.sichuanFocus ? <> — <SciText text={hf.sichuanFocus} /></> : null}
         </div>
       </div>
 
@@ -1018,11 +965,11 @@ export const LeafVisualPlaceholderCard: React.FC<{
         <div className="space-y-1.5 text-[11px] leading-relaxed">
           <div className="text-slate-700">
             <span className="font-bold text-emerald-800 mr-1">应用法则：</span>
-            {leaf.applicationRule}
+            <SciText text={leaf.applicationRule} />
           </div>
           <div className="text-red-800 bg-red-50/60 border border-red-100 rounded-md px-2 py-1">
             <span className="font-bold mr-1">考场防错：</span>
-            {leaf.pitfall}
+            <SciText text={leaf.pitfall} />
           </div>
         </div>
       )}
@@ -1037,5 +984,15 @@ export const LeafVisualPlaceholderCard: React.FC<{
         <span className="font-mono-num font-bold text-slate-800">{tb.pages}</span>
       </div>
     </div>
+
+      <DiagramLightboxModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title={`${leaf.label} — ${vis.slotTag}`}
+        caption={`${leaf.formula} · ${leaf.applicationRule}`}
+      >
+        <ExtendedDiagramSvg kind={vis.diagramKind} />
+      </DiagramLightboxModal>
+    </>
   );
 };

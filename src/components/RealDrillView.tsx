@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookmarkCheck,
   Building2,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  Copy,
   Database,
   Download,
   Eye,
@@ -14,17 +12,14 @@ import {
   FileCode2,
   FileText,
   Filter,
-  Loader2,
+  GitBranch,
   MapPin,
-  RotateCcw,
-  Send,
+  Scale,
   Sparkles,
-  Target,
   X,
   XCircle,
 } from 'lucide-react';
 import {
-  ALL_CHAPTERS,
   LESSON_MAP,
   REAL_EXAMS,
   SICHUAN_DRILLS,
@@ -43,19 +38,31 @@ import {
   MunicipalMockPaper,
   SichuanCity,
 } from '../data/municipalMocks';
-import { RealExamItem, RealExamPaper, SichuanDrillItem, SubjectKey, WorkbenchState } from '../types/workbench';
+import { findMatchedGeneWithMeta } from '../data/questionGenes';
 import {
-  BigQuestionTemplateResult,
-  GeneratedDrillQuestion,
-  OpenGradeResult,
-  generateBigQuestionTemplate,
-  generateMeceDrill,
-  gradeOpenAnswer,
-} from '../services/aiService';
+  QuestionTelemetryInput,
+  RealExamItem,
+  RealExamPaper,
+  SichuanDrillItem,
+  SubjectKey,
+  WorkbenchState,
+} from '../types/workbench';
+import { computeDigitalTwinSnapshot } from '../utils/digitalTwinEngine';
+import {
+  QuestionTwinCornerBadge,
+  TelemetryConfirmBar,
+  TelemetryObserverCard,
+  TelemetryResultStrip,
+  useQuestionTelemetryController,
+} from '../utils/questionTelemetry';
+import { SciText } from '../utils/sciText';
+import { buildRubricForRealExamItem } from '../utils/rubricGrader';
+import { ExaminerGraderPanel } from './ExaminerGraderPanel';
+import { QuestionFigure } from './QuestionFigures';
 
 interface RealDrillViewProps {
   state: WorkbenchState;
-  initialMode?: 'sichuan' | 'real' | 'municipal' | 'ai';
+  initialMode?: 'sichuan' | 'real' | 'municipal';
   initialYear?: string;
   highlightLessonId?: string | null;
   onClearHighlightLesson?: () => void;
@@ -64,8 +71,17 @@ interface RealDrillViewProps {
     meta: { generatedAt: string; totalInjected: number; coveredYears: number[] },
     strategy?: 'merge' | 'replace'
   ) => void;
-  onAnswerDrill: (item: SichuanDrillItem, pickedIdx: number) => void;
-  onAnswerRealMcq: (item: RealExamItem, year: number, picked: number | number[]) => void;
+  onAnswerDrill: (
+    item: SichuanDrillItem,
+    pickedIdx: number,
+    telemetry?: QuestionTelemetryInput
+  ) => void;
+  onAnswerRealMcq: (
+    item: RealExamItem,
+    year: number,
+    picked: number | number[],
+    telemetry?: QuestionTelemetryInput
+  ) => void;
   onLogOpenMistake: (payload: {
     subj: SubjectKey;
     chapId?: string;
@@ -78,6 +94,7 @@ interface RealDrillViewProps {
     trap: string;
   }) => void;
   onOpenLesson: (lessonId: string) => void;
+  onOpenGenes?: (geneId?: string) => void;
 }
 
 export const RealDrillView: React.FC<RealDrillViewProps> = ({
@@ -91,11 +108,13 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
   onAnswerRealMcq,
   onLogOpenMistake,
   onOpenLesson,
+  onOpenGenes,
 }) => {
   const effectiveRealExams = useMemo(
     () => mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams),
     [state.injectedExams]
   );
+  const twinByQKey = useMemo(() => computeDigitalTwinSnapshot(state).byQKey, [state]);
 
   const availableYears = useMemo(
     () => Object.keys(effectiveRealExams).sort((a, b) => Number(b) - Number(a)),
@@ -107,7 +126,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
     [effectiveRealExams]
   );
 
-  const [mode, setMode] = useState<'sichuan' | 'real' | 'municipal' | 'ai'>(initialMode || 'real');
+  const [mode, setMode] = useState<'sichuan' | 'real' | 'municipal'>(initialMode || 'real');
   const [trackFilter, setTrackFilter] = useState<'all' | 'sichuan' | 'gaokao1'>('all');
   const [subjFilter, setSubjFilter] = useState<'all' | SubjectKey>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'single' | 'multi' | 'open'>('all');
@@ -116,24 +135,14 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
   const [blindMode, setBlindMode] = useState<boolean>(true);
   const [crossYearLessonOnly, setCrossYearLessonOnly] = useState<boolean>(false);
   const [openMaterials, setOpenMaterials] = useState<Record<string, boolean>>({});
-  const [multiDraft, setMultiDraft] = useState<Record<string, number[]>>({});
+  const telemetryCtrl = useQuestionTelemetryController();
 
   // Municipal Mocks filters & state
   const [cityFilter, setCityFilter] = useState<'all' | SichuanCity>('all');
   const [roundFilter, setRoundFilter] = useState<'all' | MockRound>('all');
   const [selectedPaperId, setSelectedPaperId] = useState<'all' | string>('all');
   const [municipalAnswers, setMunicipalAnswers] = useState<Record<string, number | number[]>>({});
-  const [municipalMultiDraft, setMunicipalMultiDraft] = useState<Record<string, number[]>>({});
   const [municipalOpenRefVisible, setMunicipalOpenRefVisible] = useState<Record<string, boolean>>({});
-
-  // AI Big Question Analysis Template state
-  const [bigTemplateLoading, setBigTemplateLoading] = useState<Record<string, boolean>>({});
-  const [bigTemplateResults, setBigTemplateResults] = useState<Record<string, BigQuestionTemplateResult>>({});
-  const [bigTemplateErrors, setBigTemplateErrors] = useState<Record<string, string>>({});
-  const [bigTemplateOpen, setBigTemplateOpen] = useState<Record<string, boolean>>({});
-  const [bigTemplateThoughts, setBigTemplateThoughts] = useState<Record<string, string>>({});
-  const [bigTemplateSynced, setBigTemplateSynced] = useState<Record<string, boolean>>({});
-  const [copiedTemplateId, setCopiedTemplateId] = useState<string | null>(null);
 
   // Template Script Engine & State Injection Panel state
   const [tplPanelOpen, setTplPanelOpen] = useState<boolean>(false);
@@ -162,21 +171,10 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
     }
   }, [highlightLessonId]);
 
-  // Open question AI rubric grader state
+  // Open question draft & reference answer visibility state
   const [openDrafts, setOpenDrafts] = useState<Record<string, string>>({});
-  const [openResults, setOpenResults] = useState<Record<string, OpenGradeResult>>({});
-  const [openLoading, setOpenLoading] = useState<Record<string, boolean>>({});
-  const [openErrors, setOpenErrors] = useState<Record<string, string>>({});
   const [openRefVisible, setOpenRefVisible] = useState<Record<string, boolean>>({});
-
-  // AI MECE drill generator state
-  const [aiSubj, setAiSubj] = useState<SubjectKey>('math');
-  const [aiChapId, setAiChapId] = useState('ma3');
-  const [aiFocus, setAiFocus] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiQuestions, setAiQuestions] = useState<GeneratedDrillQuestion[]>([]);
-  const [aiAnswers, setAiAnswers] = useState<Record<number, number>>({});
+  const [openGraderVisible, setOpenGraderVisible] = useState<Record<string, boolean>>({});
 
   const filteredDrills = useMemo(() => {
     return SICHUAN_DRILLS.filter((d) => {
@@ -328,81 +326,13 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
     };
   }, [filteredMunicipalEntries, municipalAnswers, state.real]);
 
-  const handleGenerateBigQuestionTemplate = async (
-    item: RealExamItem | MunicipalMockItem,
-    city?: string,
-    round?: string
+  const handleAnswerMunicipalMcq = (
+    item: MunicipalMockItem,
+    picked: number | number[],
+    telemetryInput?: QuestionTelemetryInput
   ) => {
-    setBigTemplateLoading((prev) => ({ ...prev, [item.id]: true }));
-    setBigTemplateErrors((prev) => ({ ...prev, [item.id]: '' }));
-    setBigTemplateOpen((prev) => ({ ...prev, [item.id]: true }));
-
-    try {
-      const studentThought = bigTemplateThoughts[item.id] || openDrafts[item.id] || '';
-      const result = await generateBigQuestionTemplate({
-        subjectName: SUBJECTS[item.subj].name,
-        questionStem: item.q,
-        knowledgeTags: item.knowledgeTags || [item.lesson || '综合大题'],
-        city: (item as MunicipalMockItem).city || city || '名校模考',
-        round: (item as MunicipalMockItem).round || round || '诊断统考',
-        referenceAnswer: `${item.a ? String(item.a) + '\n' : ''}${item.why || ''}`,
-        studentThoughts: studentThought,
-      });
-      setBigTemplateResults((prev) => ({ ...prev, [item.id]: result }));
-    } catch (err) {
-      setBigTemplateErrors((prev) => ({
-        ...prev,
-        [item.id]: err instanceof Error ? err.message : '大题解析模版生成失败',
-      }));
-    } finally {
-      setBigTemplateLoading((prev) => ({ ...prev, [item.id]: false }));
-    }
-  };
-
-  const handleSyncThoughtToMistakes = (
-    item: RealExamItem | MunicipalMockItem,
-    tpl: BigQuestionTemplateResult,
-    city?: string,
-    round?: string
-  ) => {
-    const studentThought = (bigTemplateThoughts[item.id] || openDrafts[item.id] || '').trim();
-    const cityStr = (item as MunicipalMockItem).city || city || '四川名校';
-    const roundStr = (item as MunicipalMockItem).round || round || '诊断模考';
-    const sourceName = `${cityStr}·${roundStr}·第${item.no}题（大题规范采分模版）`;
-
-    const formattedScoring = tpl.scoringSteps
-      .map((s, idx) => `[采分步 ${idx + 1}] ${s.stepName} (${s.scoreWeight})\n${s.content}`)
-      .join('\n\n');
-
-    onLogOpenMistake({
-      subj: item.subj,
-      source: sourceName,
-      q: item.q,
-      correctChoice: `【${tpl.templateTitle}】\n\n【题眼定位与动笔动作】\n${tpl.firstAction}\n\n【官方参考答案】\n${item.a ? String(item.a) : item.why || '详见解析'}`,
-      why: `【核心考点原理与适用前提】\n${tpl.coreTheorems.join('\n')}\n\n【分步采分规范表】\n${formattedScoring}\n\n【高频失分陷阱】\n${tpl.pitfalls.join('；')}\n\n【考场杀招迁移口诀】\n${tpl.methodTransfer}\n\n【原题解析】\n${item.why || ''}`,
-      trap: tpl.suggestedTrap || '推导跳步',
-    });
-
-    setBigTemplateSynced((prev) => ({ ...prev, [item.id]: true }));
-  };
-
-  const handleCopyTemplateText = (item: RealExamItem | MunicipalMockItem, tpl: BigQuestionTemplateResult) => {
-    const text = `${tpl.templateTitle}\n\n` +
-      `【题眼定位与动笔动作】\n${tpl.firstAction}\n\n` +
-      `【核心原理与适用前提】\n${tpl.coreTheorems.join('\n')}\n\n` +
-      `【高考分步采分规范】\n` +
-      tpl.scoringSteps.map((s, i) => `${i + 1}. ${s.stepName} (${s.scoreWeight})\n   ${s.content}`).join('\n') +
-      `\n\n【高频失分陷阱】\n${tpl.pitfalls.join('\n')}\n\n` +
-      `【考场杀招迁移口诀】\n${tpl.methodTransfer}`;
-
-    navigator.clipboard?.writeText(text);
-    setCopiedTemplateId(item.id);
-    setTimeout(() => setCopiedTemplateId(null), 2500);
-  };
-
-  const handleAnswerMunicipalMcq = (item: MunicipalMockItem, picked: number | number[]) => {
     setMunicipalAnswers((prev) => ({ ...prev, [item.id]: picked }));
-    onAnswerRealMcq(item, item.mockYear, picked);
+    onAnswerRealMcq(item, item.mockYear, picked, telemetryInput);
   };
 
   const handleRunTemplateInjection = () => {
@@ -443,293 +373,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const aiChaptersForSubj = useMemo(
-    () => ALL_CHAPTERS.filter((c) => c.subj === aiSubj),
-    [aiSubj]
-  );
-
-  const handleSubjChangeForAi = (sk: SubjectKey) => {
-    setAiSubj(sk);
-    const first = ALL_CHAPTERS.find((c) => c.subj === sk);
-    if (first) setAiChapId(first.id);
-  };
-
-  const handleGradeOpen = async (item: RealExamItem, paper: typeof activePaper) => {
-    const draft = (openDrafts[item.id] || '').trim();
-    if (!draft) return;
-    setOpenLoading((p) => ({ ...p, [item.id]: true }));
-    setOpenErrors((p) => ({ ...p, [item.id]: '' }));
-    try {
-      const matObj = item.mat && paper ? paper.materials[item.mat] : undefined;
-      const matText = matObj ? `\n【${matObj.title}】\n${matObj.text}` : '';
-      const result = await gradeOpenAnswer({
-        subjectName: SUBJECTS[item.subj].name,
-        questionStem: `${item.q}${matText}`,
-        referenceAnswer: `${item.a ? String(item.a) + '\n' : ''}解析：${item.why}`,
-        studentAnswer: draft,
-      });
-      setOpenResults((p) => ({ ...p, [item.id]: result }));
-      if (result.estimatedScore < result.maxScore * 0.7 && result.suggestedTrap) {
-        onLogOpenMistake({
-          subj: item.subj,
-          source: `${paper?.year || year}真题第${item.no}题（AI主观批改）`,
-          q: item.q,
-          correctChoice: item.a ? String(item.a) : item.why || '',
-          why: `未命中得分点：${result.missingKeywords.join('、') || item.why}`,
-          trap: result.suggestedTrap,
-        });
-      }
-    } catch (err) {
-      setOpenErrors((p) => ({
-        ...p,
-        [item.id]: err instanceof Error ? err.message : '批改失败',
-      }));
-    } finally {
-      setOpenLoading((p) => ({ ...p, [item.id]: false }));
-    }
-  };
-
-  const handleGenerateAiDrill = async () => {
-    const chap = ALL_CHAPTERS.find((c) => c.id === aiChapId) || aiChaptersForSubj[0];
-    if (!chap) return;
-    setAiLoading(true);
-    setAiError(null);
-    setAiQuestions([]);
-    setAiAnswers({});
-    try {
-      const topTraps = Object.entries(state.trapStat)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 3)
-        .map(([k, v]) => `${k}(${v}次)`)
-        .join('、');
-      const res = await generateMeceDrill({
-        subjectName: SUBJECTS[aiSubj].name,
-        chapterName: chap.name,
-        textbook: chap.book,
-        weakTraps: topTraps,
-        focusTopic: aiFocus,
-      });
-      setAiQuestions(res.questions || []);
-    } catch (err) {
-      setAiError(err instanceof Error ? err.message : '生成失败');
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
-  const handlePickAiDrill = (qi: number, oi: number, q: GeneratedDrillQuestion) => {
-    if (aiAnswers[qi] !== undefined) return;
-    setAiAnswers((p) => ({ ...p, [qi]: oi }));
-    if (oi !== q.a) {
-      const chap = ALL_CHAPTERS.find((c) => c.id === aiChapId);
-      onLogOpenMistake({
-        subj: aiSubj,
-        source: `AI靶向特训 · ${chap?.name.replace(/^[^·]*·\s*/, '') || aiSubj}`,
-        q: q.q,
-        correctChoice: q.opts[q.a] || '',
-        why: `${q.why}（避坑：${q.pitfall}）`,
-        trap: q.traps?.[oi] || '概念混淆',
-      });
-    }
-  };
-
-  const renderBigQuestionTemplateSection = (
-    item: RealExamItem | MunicipalMockItem,
-    cityStr?: string,
-    roundStr?: string
-  ) => {
-    const loading = !!bigTemplateLoading[item.id];
-    const tpl = bigTemplateResults[item.id];
-    const err = bigTemplateErrors[item.id];
-    const open = !!bigTemplateOpen[item.id];
-    const synced = !!bigTemplateSynced[item.id];
-    const isCopied = copiedTemplateId === item.id;
-
-    return (
-      <div className="rounded-xl border border-indigo-200/90 bg-indigo-50/30 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-indigo-600" />
-            <span className="text-xs font-bold text-indigo-950">
-              AI 考场大题解析与分步踩分模版（对标高考采分细则）
-            </span>
-            {tpl && (
-              <span className="rounded-md bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
-                已生成模版
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {!tpl && !loading && (
-              <button
-                type="button"
-                onClick={() => handleGenerateBigQuestionTemplate(item, cityStr, roundStr)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 cursor-pointer"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>生成大题解析模版</span>
-              </button>
-            )}
-            {loading && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>AI 正在研判考点并拆解踩分模版…</span>
-              </span>
-            )}
-            {tpl && (
-              <button
-                type="button"
-                onClick={() => setBigTemplateOpen((prev) => ({ ...prev, [item.id]: !open }))}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer"
-              >
-                {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                <span>{open ? '收起模版' : '展开查看模版'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {err && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
-            {err}
-          </div>
-        )}
-
-        {tpl && open && (
-          <div className="space-y-3.5 pt-1">
-            {/* Template Header & Actions */}
-            <div className="rounded-lg border border-indigo-200 bg-white p-3.5 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2">
-                <h4 className="text-xs sm:text-sm font-bold text-indigo-950 flex items-center gap-1.5">
-                  <BookmarkCheck className="h-4 w-4 text-indigo-600 shrink-0" />
-                  <span>{tpl.templateTitle}</span>
-                </h4>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCopyTemplateText(item, tpl)}
-                    className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
-                  >
-                    {isCopied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                    <span>{isCopied ? '已复制' : '复制模版'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleGenerateBigQuestionTemplate(item, cityStr, roundStr)}
-                    title="重新生成"
-                    className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    <span>重析</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* First Action: 15 seconds */}
-              <div className="rounded-md bg-amber-50/80 border border-amber-200/80 p-2.5 text-xs space-y-1">
-                <div className="font-bold text-amber-900 flex items-center gap-1">
-                  <span>⚡ 题眼突破与前 15 秒动笔动作：</span>
-                </div>
-                <p className="text-amber-950 leading-relaxed font-medium">{tpl.firstAction}</p>
-              </div>
-
-              {/* Core Theorems */}
-              <div className="rounded-md bg-slate-50 border border-slate-200 p-2.5 text-xs space-y-1.5">
-                <div className="font-bold text-slate-800">📚 核心考点原理与适用前提核对：</div>
-                <ul className="list-disc list-inside space-y-1 text-slate-700">
-                  {tpl.coreTheorems.map((thm, ti) => (
-                    <li key={ti}>{thm}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Scoring Steps */}
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-indigo-900">🎯 高考阅卷分步采分规范表：</div>
-                <div className="grid grid-cols-1 gap-2">
-                  {tpl.scoringSteps.map((step, si) => (
-                    <div
-                      key={si}
-                      className="rounded-lg border border-indigo-100 bg-indigo-50/50 p-2.5 text-xs space-y-1"
-                    >
-                      <div className="flex items-center justify-between font-bold text-indigo-900">
-                        <span>{step.stepName}</span>
-                        <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] text-indigo-800">
-                          采分权重：{step.scoreWeight}
-                        </span>
-                      </div>
-                      <p className="text-slate-800 leading-relaxed font-sans">{step.content}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Pitfalls & Kill Move */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div className="rounded-md bg-red-50/80 border border-red-200/70 p-2.5 space-y-1">
-                  <div className="font-bold text-red-900">⚠️ 高频失分陷阱：</div>
-                  <ul className="list-disc list-inside space-y-0.5 text-red-950">
-                    {tpl.pitfalls.map((pf, pfi) => (
-                      <li key={pfi}>{pf}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-md bg-emerald-50/80 border border-emerald-200/70 p-2.5 space-y-1">
-                  <div className="font-bold text-emerald-900">🚀 考场杀招迁移口诀：</div>
-                  <p className="text-emerald-950 leading-relaxed font-medium">{tpl.methodTransfer}</p>
-                  <div className="text-[11px] text-emerald-800 font-semibold pt-1">
-                    对应归因：{tpl.suggestedTrap}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Student Reflection & Pipeline Sync */}
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor={`thoughts-${item.id}`} className="font-bold text-slate-900">
-                  ✍️ 我的现场推导草稿 / 解题思路反思笔记：
-                </label>
-                <span className="text-[11px] text-slate-500">
-                  输入你的草稿要点，同步后将作为「我的作答」存入错题流水线
-                </span>
-              </div>
-              <textarea
-                id={`thoughts-${item.id}`}
-                rows={3}
-                value={bigTemplateThoughts[item.id] || openDrafts[item.id] || ''}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setBigTemplateThoughts((prev) => ({ ...prev, [item.id]: val }));
-                  setOpenDrafts((prev) => ({ ...prev, [item.id]: val }));
-                }}
-                placeholder="记录你的关键算式、卡壳的地方或漏掉的前提（例：忘记分类讨论 a>0 还是 a<=0；第一步切线斜率算错符号…）"
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/60 p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-hidden"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleSyncThoughtToMistakes(item, tpl, cityStr, roundStr)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 cursor-pointer"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>一键同步思路至错题回炉流水线</span>
-                </button>
-
-                {synced && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>已成功归入错题回炉流水线（艾宾浩斯复习已排期）</span>
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="space-y-5">
       {/* Mode Switch + Blind Mode + Dynamic 2011-2026 Year Selector */}
@@ -764,16 +407,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
               <Building2 className="h-3.5 w-3.5" />
               <span>川内名市模考库 ({totalMunicipalCount})</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setMode('ai')}
-              className={`inline-flex items-center gap-1 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                mode === 'ai' ? 'bg-cyan-700 text-white' : 'text-cyan-800 hover:bg-white'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>AI MECE 靶向出题</span>
-            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -793,7 +426,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                 </span>
               </button>
             )}
-            {mode !== 'ai' && (
               <button
                 type="button"
                 onClick={() => setBlindMode((v) => !v)}
@@ -806,7 +438,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                 {blindMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 <span>{blindMode ? '盲做模式已开启（隐藏考点/难度提示）' : '切回盲做模式'}</span>
               </button>
-            )}
           </div>
         </div>
 
@@ -1058,7 +689,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
           </div>
         )}
 
-        {mode !== 'ai' && (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -1112,7 +742,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
               </div>
             )}
           </div>
-        )}
       </div>
 
       {/* Collapsible 2011-2026 Template Generator Script & State Injection Panel */}
@@ -1326,26 +955,54 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
 
           {filteredDrills.map((item, idx) => {
             const ans = state.drill[item.id];
+            const qKey = `drill:${item.id}`;
+            const draft = telemetryCtrl.getDraft(qKey);
+            const tele = state.telemetry?.[qKey];
+            const twinEv = twinByQKey[qKey];
             const sub = SUBJECTS[item.subj];
             const ink = SUBJECT_INK[item.subj];
             const showMeta = !blindMode || Boolean(ans);
+            const drillGeneMeta = findMatchedGeneWithMeta({
+              id: item.id,
+              subj: item.subj,
+              no: item.tag,
+              q: item.q,
+              why: item.why,
+              a: String(item.a),
+              knowledgeTags: [item.tag],
+              lesson: item.lessonId,
+              chapId: item.chapId,
+            });
             return (
-              <div
+              <TelemetryObserverCard
                 key={item.id}
+                qKey={qKey}
+                active={!ans}
+                onVisibilityChange={telemetryCtrl.setCardVisible}
                 className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-num text-slate-500">#{idx + 1}</span>
                     <span className="font-bold" style={{ color: ink }}>
                       {sub.name}
                     </span>
                     {showMeta ? (
                       <>
-                        <span className="text-slate-600">· {item.tag}</span>
+                        <span className="text-slate-600">· <SciText text={item.tag} /></span>
                         <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
                           {item.difficulty}
                         </span>
+                        {drillGeneMeta && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenGenes?.(drillGeneMeta.gene.id)}
+                            className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-800 hover:border-blue-500 cursor-pointer"
+                          >
+                            <Sparkles className="w-2.5 h-2.5" />
+                            <span>考的是同一个模型：{drillGeneMeta.coreModel}</span>
+                          </button>
+                        )}
                       </>
                     ) : (
                       <span className="text-[11px] text-amber-700 font-medium">
@@ -1353,46 +1010,81 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                       </span>
                     )}
                   </div>
-                  {showMeta && item.lessonId && LESSON_MAP[item.lessonId] && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenLesson(item.lessonId!)}
-                      className="font-semibold text-blue-700 hover:underline cursor-pointer"
-                    >
-                      对应第 {LESSON_MAP[item.lessonId].no} 讲 →
-                    </button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {ans && (
+                      <QuestionTwinCornerBadge telemetry={tele} resolvedEvent={twinEv} />
+                    )}
+                    {showMeta && item.lessonId && LESSON_MAP[item.lessonId] && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenLesson(item.lessonId!)}
+                        className="font-semibold text-blue-700 hover:underline cursor-pointer"
+                      >
+                        对应第 {LESSON_MAP[item.lessonId].no} 讲 →
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <p className="text-sm font-medium leading-relaxed text-slate-900">{item.q}</p>
+                <SciText as="p" className="text-sm font-medium leading-relaxed text-slate-900" text={item.q} />
+                <QuestionFigure itemId={item.id} subject={item.subj} />
 
                 <div className="grid grid-cols-1 gap-2">
                   {item.opts.map((opt, oi) => {
                     const letter = ['A', 'B', 'C', 'D'][oi];
                     const picked = ans?.picked === oi;
+                    const isPreselected = !ans && draft.pickedSingle === oi;
                     const correct = oi === item.a;
                     let cls = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-blue-400 hover:bg-white';
                     if (ans) {
                       if (correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
                       else if (picked) cls = 'border-red-400 bg-red-50 text-red-900';
                       else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+                    } else if (isPreselected) {
+                      cls = 'border-blue-600 bg-blue-50 text-blue-950 font-semibold';
                     }
                     return (
                       <button
                         key={oi}
                         type="button"
                         disabled={Boolean(ans)}
-                        onClick={() => onAnswerDrill(item, oi)}
+                        onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, Boolean(ans))}
+                        onClick={() =>
+                          telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
+                            onAnswerDrill(item, p, tInput)
+                          )
+                        }
                         className={`w-full rounded-lg border px-3.5 py-2.5 text-left text-xs flex items-start gap-2.5 ${cls} ${
                           ans ? 'cursor-default' : 'cursor-pointer'
                         }`}
                       >
                         <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                        <span>{opt}</span>
+                        <SciText text={opt} />
                       </button>
                     );
                   })}
                 </div>
+
+                {!ans && (
+                  <TelemetryConfirmBar
+                    qKey={qKey}
+                    draft={draft}
+                    elapsedSec={telemetryCtrl.getElapsedSec(qKey)}
+                    helpHintText={item.pitfall}
+                    explanationText={item.why}
+                    onSelectConfidence={(c) => telemetryCtrl.setConfidence(qKey, c)}
+                    onRequestHelp={(ht) => telemetryCtrl.markHelpRequested(qKey, ht)}
+                    onViewExplanation={(open) => telemetryCtrl.markExplanationViewed(qKey, open)}
+                    onAddScratchStroke={(st) => telemetryCtrl.appendScratchpadStroke(qKey, st)}
+                    onClearScratchpad={() => telemetryCtrl.clearScratchpad(qKey)}
+                    onChangeScratchNote={(note) => telemetryCtrl.setScratchpadNote(qKey, note)}
+                    onSubmit={() =>
+                      telemetryCtrl.submitSingle(qKey, (p, tInput) =>
+                        onAnswerDrill(item, p, tInput)
+                      )
+                    }
+                  />
+                )}
 
                 {ans && (
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1.5">
@@ -1404,29 +1096,39 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                       ) : (
                         <span className="text-red-600 flex items-center gap-1">
                           <XCircle className="h-3.5 w-3.5" /> 已收入错题回炉
-                          {item.traps[ans.picked] ? `（错因：${item.traps[ans.picked]}）` : ''}
+                          {item.traps[ans.picked] ? (
+                            <>
+                              （错因：<SciText text={item.traps[ans.picked]} />）
+                            </>
+                          ) : null}
                         </span>
                       )}
                     </div>
-                    <p className="leading-relaxed text-slate-700">{item.why}</p>
-                    <p className="text-amber-800 font-medium">避坑提醒：{item.pitfall}</p>
+                    <SciText as="p" className="leading-relaxed text-slate-700" text={item.why} />
+                    <p className="text-amber-800 font-medium">
+                      避坑提醒：<SciText text={item.pitfall} />
+                    </p>
+                    <TelemetryResultStrip telemetry={tele} resolvedEvent={twinEv} />
                   </div>
                 )}
-              </div>
+              </TelemetryObserverCard>
             );
           })}
         </div>
       )}
 
-      {/* Mode 2: Verbatim Real Exams + Blind Solve + AI Open Grader */}
+      {/* Mode 2: Verbatim Real Exams + Blind Solve */}
       {mode === 'real' && (
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-bold text-slate-900">
-                {highlightLessonId && crossYearLessonOnly && LESSON_MAP[highlightLessonId]
-                  ? `跨年份专题真题（第 ${LESSON_MAP[highlightLessonId].no} 讲 · ${LESSON_MAP[highlightLessonId].title}）`
-                  : year === 'all'
+                {highlightLessonId && crossYearLessonOnly && LESSON_MAP[highlightLessonId] ? (
+                  <>
+                    跨年份专题真题（第 {LESSON_MAP[highlightLessonId].no} 讲 ·{' '}
+                    <SciText text={LESSON_MAP[highlightLessonId].title} />）
+                  </>
+                ) : year === 'all'
                   ? trackFilter === 'gaokao1'
                     ? '2017–2026 近10年新高考 I 卷地区真题全库'
                     : trackFilter === 'sichuan'
@@ -1444,7 +1146,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
             {(!blindMode || !crossYearLessonOnly) && (
               <p className="text-xs text-slate-600">
                 {year === 'all'
-                  ? '已打通 2011–2026 四川自主命题/全国 III/全国甲/新课标 II+选考，以及 2017–2026 全国 I / 新高考 I 卷地区真题。支持盲做、错题回炉与主观大题 AI 逐项采分。'
+                  ? '已打通 2011–2026 四川自主命题/全国 III/全国甲/新课标 II+选考，以及 2017–2026 全国 I / 新高考 I 卷地区真题。支持盲做、错题回炉与主观大题参考答案对照。'
                   : activePaper?.note}
               </p>
             )}
@@ -1453,7 +1155,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
               {filteredRealEntries.length > displayedRealEntries.length
                 ? `（已渲染前 ${displayedRealEntries.length} 题）`
                 : ''}
-              （{blindMode ? '盲做中：作答后再显示关联讲次与解析' : '已开启讲次透视'}；主观大题可直接输入思路，由 AI 按采分点批改）
+              （{blindMode ? '盲做中：作答后再显示关联讲次与解析' : '已开启讲次透视'}；主观大题可记录作答草稿并对照参考答案）
             </p>
           </div>
 
@@ -1465,6 +1167,10 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
             const recorded = state.real[item.id];
             const answered = recorded !== undefined;
             const showSpoiler = !blindMode || answered;
+            const realQKey = `real:${item.id}`;
+            const realTele = state.telemetry?.[realQKey];
+            const realTwinEv = twinByQKey[realQKey];
+            const realGeneMeta = findMatchedGeneWithMeta(item);
 
             return (
               <div
@@ -1509,29 +1215,44 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                       </span>
                     )}
                   </div>
-                  {showSpoiler && item.lesson && LESSON_MAP[item.lesson] ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenLesson(item.lesson!)}
-                      className="font-semibold text-blue-700 hover:underline cursor-pointer"
-                    >
-                      关联第 {LESSON_MAP[item.lesson].no} 讲 →
-                    </button>
-                  ) : !showSpoiler ? (
-                    <span className="text-[11px] font-medium text-amber-700">
-                      盲做保密（答题后揭晓考点）
-                    </span>
-                  ) : null}
+                  <div className="flex items-center gap-2">
+                    {answered && item.type !== 'open' && (
+                      <QuestionTwinCornerBadge telemetry={realTele} resolvedEvent={realTwinEv} />
+                    )}
+                    {showSpoiler && item.lesson && LESSON_MAP[item.lesson] ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenLesson(item.lesson!)}
+                        className="font-semibold text-blue-700 hover:underline cursor-pointer"
+                      >
+                        关联第 {LESSON_MAP[item.lesson].no} 讲 →
+                      </button>
+                    ) : !showSpoiler ? (
+                      <span className="text-[11px] font-medium text-amber-700">
+                        盲做保密（答题后揭晓考点）
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
 
-                {showSpoiler && item.knowledgeTags && item.knowledgeTags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 text-[11px]">
-                    {item.knowledgeTags.map((tag) => (
+                {showSpoiler && ((item.knowledgeTags && item.knowledgeTags.length > 0) || realGeneMeta) && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    {realGeneMeta && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenGenes?.(realGeneMeta.gene.id)}
+                        className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 font-bold text-blue-800 hover:border-blue-500 cursor-pointer"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>考的是同一个模型：{realGeneMeta.coreModel}</span>
+                      </button>
+                    )}
+                    {item.knowledgeTags?.map((tag) => (
                       <span
                         key={tag}
                         className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-600"
                       >
-                        考点：{tag}
+                        考点：<SciText text={tag} />
                       </span>
                     ))}
                   </div>
@@ -1545,192 +1266,233 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                       className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 cursor-pointer"
                     >
                       {matOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                      <span>{matOpen ? `收起：${matObj.title}` : `展开阅读材料：${matObj.title}`}</span>
+                      <span>
+                        {matOpen ? '收起：' : '展开阅读材料：'}
+                        <SciText text={matObj.title} />
+                      </span>
                     </button>
                     {matOpen && (
                       <div className="mt-2.5 max-h-[280px] overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-700 border-t border-slate-200 pt-2.5">
-                        {matObj.text}
+                        <SciText text={matObj.text} />
                       </div>
                     )}
                   </div>
                 )}
 
-                <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-slate-900">{item.q}</p>
+                <SciText
+                  as="p"
+                  className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-slate-900"
+                  text={item.q}
+                />
+                <QuestionFigure itemId={item.id} subject={item.subj} />
 
                 {/* Single / Multi choice */}
-                {item.type !== 'open' && item.opts && (
-                  <div className="space-y-2">
-                    {item.opts.map((opt, oi) => {
-                      const letter = ['A', 'B', 'C', 'D'][oi] || String(oi + 1);
-                      const isMulti = item.type === 'multi';
-                      const draftArr = multiDraft[item.id] || [];
-                      const correctSet = Array.isArray(item.a) ? item.a : [item.a as number];
-                      const pickedSet = Array.isArray(recorded)
-                        ? recorded
-                        : typeof recorded === 'number'
-                        ? [recorded]
-                        : [];
+                {item.type !== 'open' && item.opts && (() => {
+                  const qKey = `real:${item.id}`;
+                  const draft = telemetryCtrl.getDraft(qKey);
+                  const tele = state.telemetry?.[qKey];
+                  const isMulti = item.type === 'multi';
+                  return (
+                    <TelemetryObserverCard
+                      qKey={qKey}
+                      active={!answered}
+                      onVisibilityChange={telemetryCtrl.setCardVisible}
+                      className="space-y-2"
+                    >
+                      {item.opts.map((opt, oi) => {
+                        const letter = ['A', 'B', 'C', 'D'][oi] || String(oi + 1);
+                        const correctSet = Array.isArray(item.a) ? item.a : [item.a as number];
+                        const pickedSet = Array.isArray(recorded)
+                          ? recorded
+                          : typeof recorded === 'number'
+                          ? [recorded]
+                          : [];
 
-                      let cls = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-blue-400 hover:bg-white';
-                      if (answered) {
-                        if (correctSet.includes(oi)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
-                        else if (pickedSet.includes(oi)) cls = 'border-red-400 bg-red-50 text-red-900';
-                        else cls = 'border-slate-200 bg-slate-50 text-slate-400';
-                      } else if (isMulti && draftArr.includes(oi)) {
-                        cls = 'border-blue-600 bg-blue-50 text-blue-900 font-semibold';
-                      }
+                        let cls = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-blue-400 hover:bg-white';
+                        if (answered) {
+                          if (correctSet.includes(oi)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
+                          else if (pickedSet.includes(oi)) cls = 'border-red-400 bg-red-50 text-red-900';
+                          else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+                        } else if (
+                          (isMulti && draft.pickedMulti.includes(oi)) ||
+                          (!isMulti && draft.pickedSingle === oi)
+                        ) {
+                          cls = 'border-blue-600 bg-blue-50 text-blue-900 font-semibold';
+                        }
 
-                      return (
-                        <button
-                          key={oi}
-                          type="button"
-                          disabled={answered}
-                          onClick={() => {
+                        return (
+                          <button
+                            key={oi}
+                            type="button"
+                            disabled={answered}
+                            onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, answered)}
+                            onClick={() => {
+                              if (isMulti) {
+                                telemetryCtrl.toggleMultiOption(qKey, oi);
+                              } else {
+                                telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
+                                  onAnswerRealMcq(item, paperYear, p, tInput)
+                                );
+                              }
+                            }}
+                            className={`w-full rounded-lg border px-3.5 py-2 text-left text-xs flex items-start gap-2 ${cls} ${
+                              answered ? 'cursor-default' : 'cursor-pointer'
+                            }`}
+                          >
+                            <span className="font-mono-num font-bold shrink-0">{letter}.</span>
+                            <SciText text={opt} />
+                          </button>
+                        );
+                      })}
+
+                      {!answered && (
+                        <TelemetryConfirmBar
+                          qKey={qKey}
+                          draft={draft}
+                          isMulti={isMulti}
+                          elapsedSec={telemetryCtrl.getElapsedSec(qKey)}
+                          helpHintText={
+                            item.knowledgeTags && item.knowledgeTags.length > 0
+                              ? `关联考点：${item.knowledgeTags.join(' · ')}`
+                              : '先核对临界条件、正负号方向与守恒/平衡适用前提。'
+                          }
+                          explanationText={item.why}
+                          onSelectConfidence={(c) => telemetryCtrl.setConfidence(qKey, c)}
+                          onRequestHelp={(ht) => telemetryCtrl.markHelpRequested(qKey, ht)}
+                          onViewExplanation={(open) => telemetryCtrl.markExplanationViewed(qKey, open)}
+                          onAddScratchStroke={(st) => telemetryCtrl.appendScratchpadStroke(qKey, st)}
+                          onClearScratchpad={() => telemetryCtrl.clearScratchpad(qKey)}
+                          onChangeScratchNote={(note) => telemetryCtrl.setScratchpadNote(qKey, note)}
+                          onSubmit={() => {
                             if (isMulti) {
-                              setMultiDraft((p) => {
-                                const cur = p[item.id] || [];
-                                const next = cur.includes(oi)
-                                  ? cur.filter((x) => x !== oi)
-                                  : [...cur, oi].sort();
-                                return { ...p, [item.id]: next };
-                              });
+                              telemetryCtrl.submitMulti(qKey, (arr, tInput) =>
+                                onAnswerRealMcq(item, paperYear, arr, tInput)
+                              );
                             } else {
-                              onAnswerRealMcq(item, paperYear, oi);
+                              telemetryCtrl.submitSingle(qKey, (p, tInput) =>
+                                onAnswerRealMcq(item, paperYear, p, tInput)
+                              );
                             }
                           }}
-                          className={`w-full rounded-lg border px-3.5 py-2 text-left text-xs flex items-start gap-2 ${cls} ${
-                            answered ? 'cursor-default' : 'cursor-pointer'
+                        />
+                      )}
+
+                      {recorded !== undefined && (
+                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
+                          <div className="font-bold text-emerald-700">
+                            参考答案：
+                            {(Array.isArray(item.a) ? item.a : [item.a as number])
+                              .map((i) => ['A', 'B', 'C', 'D'][i])
+                              .join('')}
+                          </div>
+                          <SciText as="p" className="leading-relaxed text-slate-700" text={item.why} />
+                          <TelemetryResultStrip telemetry={tele} resolvedEvent={realTwinEv} />
+                        </div>
+                      )}
+                    </TelemetryObserverCard>
+                  );
+                })()}
+
+                {/* Open-ended Question Draft, Examiner Grader & Reference Answer */}
+                {item.type === 'open' && (() => {
+                  const openRubric = openGraderVisible[item.id]
+                    ? buildRubricForRealExamItem(item)
+                    : null;
+                  return (
+                    <div className="space-y-3">
+                      <textarea
+                        rows={3}
+                        value={openDrafts[item.id] || ''}
+                        onChange={(e) => setOpenDrafts((p) => ({ ...p, [item.id]: e.target.value }))}
+                        placeholder="输入你的完整思路、方程式/物理方程、生物因果长句或翻译/作文要点..."
+                        className="w-full rounded-lg border border-slate-300 bg-slate-50/70 p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-hidden"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenGraderVisible((p) => ({ ...p, [item.id]: !p[item.id] }))
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                            openGraderVisible[item.id]
+                              ? 'border-blue-600 bg-blue-600 text-white'
+                              : 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
                           }`}
                         >
-                          <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                          <span>{opt}</span>
+                          <Scale className="w-3.5 h-3.5" />
+                          {openGraderVisible[item.id] ? '收起阅卷采分模拟' : '阅卷人采分模拟 & Diff'}
                         </button>
-                      );
-                    })}
-
-                    {item.type === 'multi' && recorded === undefined && (
-                      <button
-                        type="button"
-                        disabled={(multiDraft[item.id] || []).length === 0}
-                        onClick={() => onAnswerRealMcq(item, paperYear, multiDraft[item.id] || [])}
-                        className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
-                      >
-                        提交多选答案
-                      </button>
-                    )}
-
-                    {recorded !== undefined && (
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
-                        <div className="font-bold text-emerald-700">
-                          参考答案：
-                          {(Array.isArray(item.a) ? item.a : [item.a as number])
-                            .map((i) => ['A', 'B', 'C', 'D'][i])
-                            .join('')}
-                        </div>
-                        <p className="leading-relaxed text-slate-700">{item.why}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Open-ended Question + AI Rubric Grader */}
-                {item.type === 'open' && (
-                  <div className="space-y-3">
-                    <textarea
-                      rows={3}
-                      value={openDrafts[item.id] || ''}
-                      onChange={(e) => setOpenDrafts((p) => ({ ...p, [item.id]: e.target.value }))}
-                      placeholder="输入你的完整思路、方程式/物理方程、生物因果长句或翻译/作文要点..."
-                      className="w-full rounded-lg border border-slate-300 bg-slate-50/70 p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-                    />
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={!!openLoading[item.id] || !(openDrafts[item.id] || '').trim()}
-                        onClick={() => handleGradeOpen(item, paper)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-cyan-800 disabled:opacity-50 cursor-pointer"
-                      >
-                        {openLoading[item.id] ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Sparkles className="h-3.5 w-3.5" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenRefVisible((p) => ({ ...p, [item.id]: !p[item.id] }))
+                          }
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        >
+                          {openRefVisible[item.id] ? '隐藏官方参考答案' : '查看官方参考答案'}
+                        </button>
+                        {openRubric?.matchedGene && onOpenGenes && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenGenes(openRubric.matchedGene!.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700 cursor-pointer"
+                          >
+                            <GitBranch className="w-3.5 h-3.5" />
+                            <span>同源基因：{openRubric.matchedGene.code}</span>
+                          </button>
                         )}
-                        <span>{openLoading[item.id] ? '正在按采分点批改…' : 'AI 按四川细则批改得分'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenRefVisible((p) => ({ ...p, [item.id]: !p[item.id] }))
-                        }
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
-                      >
-                        {openRefVisible[item.id] ? '隐藏官方参考答案' : '直接看官方参考答案'}
-                      </button>
+                        {(openDrafts[item.id] || '').trim() && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onLogOpenMistake({
+                                subj: item.subj,
+                                chapId: item.chapId,
+                                lessonId: item.lesson,
+                                source: `${paper?.year || year}真题第${item.no}题（主观大题自检）`,
+                                q: item.q,
+                                myChoice: openDrafts[item.id],
+                                correctChoice: item.a ? String(item.a) : item.why || '',
+                                why: item.why || '对照参考答案自查步骤与采分关键词',
+                                trap: '推导跳步',
+                              })
+                            }
+                            className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 cursor-pointer"
+                          >
+                            归入错题回炉
+                          </button>
+                        )}
+                      </div>
+
+                      {openGraderVisible[item.id] && openRubric && (
+                        <ExaminerGraderPanel
+                          rubricKey={`real-open-${item.id}`}
+                          steps={openRubric.steps}
+                          sampleFlawedAnswer={openRubric.sampleFlawed}
+                          sampleStandardAnswer={openRubric.sampleStandard}
+                          initialStudentAnswer={openDrafts[item.id] || ''}
+                          compact
+                        />
+                      )}
+
+                      {openRefVisible[item.id] && (
+                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
+                          <div className="font-bold text-emerald-700">参考答案与解析：</div>
+                          {item.a !== undefined && item.a !== '' && (
+                            <SciText as="p" className="whitespace-pre-wrap text-slate-900" text={String(item.a)} />
+                          )}
+                          {item.why && (
+                            <SciText
+                              as="p"
+                              className="text-slate-600 border-t border-slate-200 pt-1.5 whitespace-pre-wrap"
+                              text={item.why}
+                            />
+                          )}
+                        </div>
+                      )}
                     </div>
-
-                    {openErrors[item.id] && (
-                      <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
-                        {openErrors[item.id]}
-                      </div>
-                    )}
-
-                    {openResults[item.id] && (
-                      <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 text-xs space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-blue-800">AI 阅卷逐项采分报告</span>
-                          <span className="font-mono-num text-base font-bold text-cyan-700">
-                            {openResults[item.id].estimatedScore} / {openResults[item.id].maxScore} 分
-                          </span>
-                        </div>
-                        <div className="space-y-1.5">
-                          {openResults[item.id].rubricBreakdown.map((rb, rbi) => (
-                            <div key={rbi} className="flex items-start gap-2">
-                              <span
-                                className={`font-bold shrink-0 ${
-                                  rb.hit ? 'text-emerald-700' : 'text-red-600'
-                                }`}
-                              >
-                                {rb.hit ? '[命中]' : '[漏分]'}
-                              </span>
-                              <span className="text-slate-700">
-                                <b>{rb.criterion}：</b>
-                                {rb.feedback}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                        {openResults[item.id].missingKeywords?.length > 0 && (
-                          <div className="text-amber-800 font-semibold">
-                            漏写关键词：{openResults[item.id].missingKeywords.join('、')}
-                          </div>
-                        )}
-                        <div className="rounded-lg border border-emerald-200 bg-white p-2.5 text-slate-800">
-                          <div className="font-bold text-emerald-700 mb-1">规范高分改写：</div>
-                          {openResults[item.id].polishedVersion}
-                        </div>
-                      </div>
-                    )}
-
-                    {openRefVisible[item.id] && (
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
-                        <div className="font-bold text-emerald-700">参考答案与解析：</div>
-                        {item.a !== undefined && item.a !== '' && (
-                          <p className="whitespace-pre-wrap text-slate-900">{String(item.a)}</p>
-                        )}
-                        {item.why && (
-                          <p className="text-slate-600 border-t border-slate-200 pt-1.5 whitespace-pre-wrap">{item.why}</p>
-                        )}
-                      </div>
-                    )}
-
-                    {/* AI Big Question Template Section for Real Exams */}
-                    {renderBigQuestionTemplateSection(
-                      item,
-                      item.paperLabel || `${paperYear}年高考真题`,
-                      item.province || '全国新课标II卷/四川自主命题'
-                    )}
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             );
           })}
@@ -1787,7 +1549,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
               </div>
             </div>
             <p className="text-xs text-slate-600">
-              汇聚成都市（一诊/二诊）、绵阳市（一诊/二诊）、德阳市、南充市（适应性联考）、泸州市与宜宾市高三精选大题与压轴题。所有题目均支持按考点标签一键生成「AI 考场分步采分模版」，并支持将解题思路与失分反思同步至错题回炉流水线。
+              汇聚成都市（一诊/二诊）、绵阳市（一诊/二诊）、德阳市、南充市（适应性联考）、泸州市与宜宾市高三精选大题与压轴题，支持盲做核对与官方参考解析自查。
             </p>
           </div>
 
@@ -1802,6 +1564,10 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
               const recorded = state.real[item.id] ?? municipalAnswers[item.id];
               const answered = recorded !== undefined;
               const showSpoiler = !blindMode || answered;
+              const muniQKey = `municipal:${item.id}`;
+              const muniTele = state.telemetry?.[muniQKey];
+              const muniTwinEv = twinByQKey[muniQKey];
+              const muniGeneMeta = findMatchedGeneWithMeta(item);
 
               return (
                 <div
@@ -1828,139 +1594,251 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                         </span>
                       )}
                     </div>
-                    {showSpoiler && item.lesson && LESSON_MAP[item.lesson] ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenLesson(item.lesson!)}
-                        className="font-semibold text-blue-700 hover:underline cursor-pointer"
-                      >
-                        关联第 {LESSON_MAP[item.lesson].no} 讲 →
-                      </button>
-                    ) : !showSpoiler ? (
-                      <span className="text-[11px] font-medium text-amber-700">
-                        盲做保密（作答后揭晓考点）
-                      </span>
-                    ) : null}
+                    <div className="flex items-center gap-2">
+                      {answered && item.type !== 'open' && (
+                        <QuestionTwinCornerBadge telemetry={muniTele} resolvedEvent={muniTwinEv} />
+                      )}
+                      {showSpoiler && item.lesson && LESSON_MAP[item.lesson] ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenLesson(item.lesson!)}
+                          className="font-semibold text-blue-700 hover:underline cursor-pointer"
+                        >
+                          关联第 {LESSON_MAP[item.lesson].no} 讲 →
+                        </button>
+                      ) : !showSpoiler ? (
+                        <span className="text-[11px] font-medium text-amber-700">
+                          盲做保密（作答后揭晓考点）
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
 
-                  {showSpoiler && item.knowledgeTags && item.knowledgeTags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 text-[11px]">
-                      {item.knowledgeTags.map((tag) => (
+                  {showSpoiler && ((item.knowledgeTags && item.knowledgeTags.length > 0) || muniGeneMeta) && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      {muniGeneMeta && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenGenes?.(muniGeneMeta.gene.id)}
+                          className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 font-bold text-blue-800 hover:border-blue-500 cursor-pointer"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          <span>考的是同一个模型：{muniGeneMeta.coreModel}</span>
+                        </button>
+                      )}
+                      {item.knowledgeTags?.map((tag) => (
                         <span
                           key={tag}
                           className="rounded-md border border-indigo-100 bg-indigo-50/70 px-2 py-0.5 font-medium text-indigo-800"
                         >
-                          考点：{tag}
+                          考点：<SciText text={tag} />
                         </span>
                       ))}
                       {item.gaokaoFit && (
                         <span className="text-[11px] text-slate-500 self-center">
-                          （{item.gaokaoFit}）
+                          （<SciText text={item.gaokaoFit} />）
                         </span>
                       )}
                     </div>
                   )}
 
-                  <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-slate-900">
-                    {item.q}
-                  </p>
+                  <SciText
+                    as="p"
+                    className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-slate-900"
+                    text={item.q}
+                  />
+                  <QuestionFigure itemId={item.id} subject={item.subj} />
 
                   {/* Single / Multi choice options */}
-                  {item.type !== 'open' && item.opts && (
-                    <div className="space-y-2">
-                      {item.opts.map((opt, oi) => {
-                        const letter = ['A', 'B', 'C', 'D'][oi] || String(oi + 1);
-                        const isMulti = item.type === 'multi';
-                        const draftArr = municipalMultiDraft[item.id] || [];
-                        const correctSet = Array.isArray(item.a) ? item.a : [item.a as number];
-                        const pickedSet = Array.isArray(recorded)
-                          ? recorded
-                          : typeof recorded === 'number'
-                          ? [recorded]
-                          : [];
+                  {item.type !== 'open' && item.opts && (() => {
+                    const qKey = `municipal:${item.id}`;
+                    const draft = telemetryCtrl.getDraft(qKey);
+                    const tele = state.telemetry?.[qKey];
+                    const isMulti = item.type === 'multi';
+                    return (
+                      <TelemetryObserverCard
+                        qKey={qKey}
+                        active={!answered}
+                        onVisibilityChange={telemetryCtrl.setCardVisible}
+                        className="space-y-2"
+                      >
+                        {item.opts.map((opt, oi) => {
+                          const letter = ['A', 'B', 'C', 'D'][oi] || String(oi + 1);
+                          const correctSet = Array.isArray(item.a) ? item.a : [item.a as number];
+                          const pickedSet = Array.isArray(recorded)
+                            ? recorded
+                            : typeof recorded === 'number'
+                            ? [recorded]
+                            : [];
 
-                        let cls = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-blue-400 hover:bg-white';
-                        if (answered) {
-                          if (correctSet.includes(oi)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
-                          else if (pickedSet.includes(oi)) cls = 'border-red-400 bg-red-50 text-red-900';
-                          else cls = 'border-slate-200 bg-slate-50 text-slate-400';
-                        } else if (isMulti && draftArr.includes(oi)) {
-                          cls = 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold';
-                        }
+                          let cls = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-blue-400 hover:bg-white';
+                          if (answered) {
+                            if (correctSet.includes(oi)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
+                            else if (pickedSet.includes(oi)) cls = 'border-red-400 bg-red-50 text-red-900';
+                            else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+                          } else if (
+                            (isMulti && draft.pickedMulti.includes(oi)) ||
+                            (!isMulti && draft.pickedSingle === oi)
+                          ) {
+                            cls = 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold';
+                          }
 
-                        return (
-                          <button
-                            key={oi}
-                            type="button"
-                            disabled={answered}
-                            onClick={() => {
+                          return (
+                            <button
+                              key={oi}
+                              type="button"
+                              disabled={answered}
+                              onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, answered)}
+                              onClick={() => {
+                                if (isMulti) {
+                                  telemetryCtrl.toggleMultiOption(qKey, oi);
+                                } else {
+                                  telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
+                                    handleAnswerMunicipalMcq(item, p, tInput)
+                                  );
+                                }
+                              }}
+                              className={`w-full rounded-lg border px-3.5 py-2 text-left text-xs flex items-start gap-2 ${cls} ${
+                                answered ? 'cursor-default' : 'cursor-pointer'
+                              }`}
+                            >
+                              <span className="font-mono-num font-bold shrink-0">{letter}.</span>
+                              <SciText text={opt} />
+                            </button>
+                          );
+                        })}
+
+                        {!answered && (
+                          <TelemetryConfirmBar
+                            qKey={qKey}
+                            draft={draft}
+                            isMulti={isMulti}
+                            elapsedSec={telemetryCtrl.getElapsedSec(qKey)}
+                            helpHintText={
+                              item.knowledgeTags && item.knowledgeTags.length > 0
+                                ? `关联考点：${item.knowledgeTags.join(' · ')}`
+                                : item.gaokaoFit || '先标出临界条件与单位量纲再核对选项。'
+                            }
+                            explanationText={item.why}
+                            onSelectConfidence={(c) => telemetryCtrl.setConfidence(qKey, c)}
+                            onRequestHelp={(ht) => telemetryCtrl.markHelpRequested(qKey, ht)}
+                            onViewExplanation={(open) => telemetryCtrl.markExplanationViewed(qKey, open)}
+                            onAddScratchStroke={(st) => telemetryCtrl.appendScratchpadStroke(qKey, st)}
+                            onClearScratchpad={() => telemetryCtrl.clearScratchpad(qKey)}
+                            onChangeScratchNote={(note) => telemetryCtrl.setScratchpadNote(qKey, note)}
+                            onSubmit={() => {
                               if (isMulti) {
-                                setMunicipalMultiDraft((p) => {
-                                  const cur = p[item.id] || [];
-                                  const next = cur.includes(oi)
-                                    ? cur.filter((x) => x !== oi)
-                                    : [...cur, oi].sort();
-                                  return { ...p, [item.id]: next };
-                                });
+                                telemetryCtrl.submitMulti(qKey, (arr, tInput) =>
+                                  handleAnswerMunicipalMcq(item, arr, tInput)
+                                );
                               } else {
-                                handleAnswerMunicipalMcq(item, oi);
+                                telemetryCtrl.submitSingle(qKey, (p, tInput) =>
+                                  handleAnswerMunicipalMcq(item, p, tInput)
+                                );
                               }
                             }}
-                            className={`w-full rounded-lg border px-3.5 py-2 text-left text-xs flex items-start gap-2 ${cls} ${
-                              answered ? 'cursor-default' : 'cursor-pointer'
-                            }`}
-                          >
-                            <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                            <span>{opt}</span>
-                          </button>
-                        );
-                      })}
+                          />
+                        )}
 
-                      {item.type === 'multi' && recorded === undefined && (
+                        {recorded !== undefined && (
+                          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
+                            <div className="font-bold text-emerald-700">
+                              参考答案：
+                              {(Array.isArray(item.a) ? item.a : [item.a as number])
+                                .map((i) => ['A', 'B', 'C', 'D'][i])
+                                .join('')}
+                            </div>
+                            <SciText as="p" className="leading-relaxed text-slate-700" text={item.why} />
+                            <TelemetryResultStrip telemetry={tele} resolvedEvent={muniTwinEv} />
+                          </div>
+                        )}
+                      </TelemetryObserverCard>
+                    );
+                  })()}
+
+                  {/* Official Reference & Examiner Grader for Municipal Mocks */}
+                  <div className="pt-1 space-y-2.5">
+                    {item.type === 'open' && (
+                      <textarea
+                        rows={2}
+                        value={openDrafts[item.id] || ''}
+                        onChange={(e) => setOpenDrafts((p) => ({ ...p, [item.id]: e.target.value }))}
+                        placeholder="写下你的解答要点，再点击下方开启「阅卷人采分模拟 & Diff」核查失分点..."
+                        className="w-full rounded-lg border border-slate-300 bg-slate-50/70 p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-hidden"
+                      />
+                    )}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {item.type === 'open' && (
                         <button
                           type="button"
-                          disabled={(municipalMultiDraft[item.id] || []).length === 0}
-                          onClick={() => handleAnswerMunicipalMcq(item, municipalMultiDraft[item.id] || [])}
-                          className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+                          onClick={() =>
+                            setOpenGraderVisible((p) => ({ ...p, [item.id]: !p[item.id] }))
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                            openGraderVisible[item.id]
+                              ? 'border-blue-600 bg-blue-600 text-white'
+                              : 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
+                          }`}
                         >
-                          提交多选答案
+                          <Scale className="w-3.5 h-3.5" />
+                          {openGraderVisible[item.id] ? '收起阅卷采分模拟' : '阅卷人采分模拟 & Diff'}
                         </button>
                       )}
-
-                      {recorded !== undefined && (
-                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
-                          <div className="font-bold text-emerald-700">
-                            参考答案：
-                            {(Array.isArray(item.a) ? item.a : [item.a as number])
-                              .map((i) => ['A', 'B', 'C', 'D'][i])
-                              .join('')}
-                          </div>
-                          <p className="leading-relaxed text-slate-700">{item.why}</p>
-                        </div>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMunicipalOpenRefVisible((p) => ({ ...p, [item.id]: !p[item.id] }))
+                        }
+                        className="text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                      >
+                        {municipalOpenRefVisible[item.id] ? '▲ 收起官方参考答案' : '▼ 查看官方参考答案与原始解析'}
+                      </button>
                     </div>
-                  )}
-
-                  {/* AI Big Question Template Section for Open/Subjective questions and high-yield items */}
-                  {renderBigQuestionTemplateSection(item, item.city, item.round)}
-
-                  {/* Official Reference toggle */}
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMunicipalOpenRefVisible((p) => ({ ...p, [item.id]: !p[item.id] }))
-                      }
-                      className="text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
-                    >
-                      {municipalOpenRefVisible[item.id] ? '▲ 收起官方参考答案' : '▼ 查看官方参考答案与原始解析'}
-                    </button>
+                    {item.type === 'open' && openGraderVisible[item.id] && (() => {
+                      const munRubric = buildRubricForRealExamItem(item);
+                      return (
+                        <div className="space-y-2">
+                          {munRubric.matchedGene && onOpenGenes && (
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() => onOpenGenes(munRubric.matchedGene!.id)}
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700 cursor-pointer"
+                              >
+                                <GitBranch className="w-3 h-3" />
+                                <span>查看同源母题变式（{munRubric.matchedGene.code}）</span>
+                              </button>
+                            </div>
+                          )}
+                          <ExaminerGraderPanel
+                            rubricKey={`mun-open-${item.id}`}
+                            steps={munRubric.steps}
+                            sampleFlawedAnswer={munRubric.sampleFlawed}
+                            sampleStandardAnswer={munRubric.sampleStandard}
+                            initialStudentAnswer={openDrafts[item.id] || ''}
+                            compact
+                          />
+                        </div>
+                      );
+                    })()}
                     {municipalOpenRefVisible[item.id] && (
                       <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
                         <div className="font-bold text-emerald-700">官方参考答案：</div>
-                        <p className="whitespace-pre-wrap text-slate-900">{String(item.a)}</p>
+                        <p className="whitespace-pre-wrap text-slate-900">
+                          {item.type === 'open' ? (
+                            <SciText text={String(item.a)} />
+                          ) : (
+                            (Array.isArray(item.a) ? item.a : [item.a as number])
+                              .map((i) => ['A', 'B', 'C', 'D'][i])
+                              .join('')
+                          )}
+                        </p>
                         {item.why && (
-                          <p className="text-slate-600 border-t border-slate-200 pt-1.5">{item.why}</p>
+                          <SciText
+                            as="p"
+                            className="text-slate-600 border-t border-slate-200 pt-1.5 whitespace-pre-wrap"
+                            text={item.why}
+                          />
                         )}
                       </div>
                     )}
@@ -1969,137 +1847,6 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
               );
             })
           )}
-        </div>
-      )}
-
-      {/* Mode 4: AI MECE Targeted Drill Generator */}
-      {mode === 'ai' && (
-        <div className="space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Target className="h-4 w-4 text-cyan-700" /> AI MECE 靶向出题器（双步自检模式）
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                选定你要突击的四川教材章节与细分考点，AI 会开启深度推理自检答案后生成「易 · 中 · 难」3 道靶向诊断题，答错自动归入错题本
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <label className="text-xs font-medium text-slate-600">
-                选择科目
-                <select
-                  value={aiSubj}
-                  onChange={(e) => handleSubjChangeForAi(e.target.value as SubjectKey)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-                >
-                  {SUBJECT_ORDER.map((sk) => (
-                    <option key={sk} value={sk}>
-                      {SUBJECTS[sk].name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs font-medium text-slate-600">
-                选择章节（对齐教材版本）
-                <select
-                  value={aiChapId}
-                  onChange={(e) => setAiChapId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-                >
-                  {aiChaptersForSubj.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs font-medium text-slate-600">
-                指定细分子考点（可选）
-                <input
-                  type="text"
-                  value={aiFocus}
-                  onChange={(e) => setAiFocus(e.target.value)}
-                  placeholder="例：外接球半径 / 电荷守恒 / PCR引物"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400"
-                />
-              </label>
-            </div>
-
-            <button
-              type="button"
-              disabled={aiLoading}
-              onClick={handleGenerateAiDrill}
-              className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-800 disabled:opacity-50 cursor-pointer"
-            >
-              {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              <span>{aiLoading ? 'AI 正在深度演算并自检 3 道题…' : '立即生成 3 道四川高价值靶向诊断题'}</span>
-            </button>
-
-            {aiError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                {aiError}
-              </div>
-            )}
-          </div>
-
-          {aiQuestions.map((q, qi) => {
-            const picked = aiAnswers[qi];
-            const answered = picked !== undefined;
-            return (
-              <div
-                key={qi}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
-              >
-                <div className="text-xs font-bold text-cyan-800">
-                  第 {qi + 1} 题 · 梯度：{q.difficulty}
-                </div>
-                <p className="text-sm font-medium leading-relaxed text-slate-900">{q.q}</p>
-                <div className="space-y-2">
-                  {q.opts.map((opt, oi) => {
-                    const letter = ['A', 'B', 'C', 'D'][oi] || String(oi + 1);
-                    let cls = 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-blue-400 hover:bg-white';
-                    if (answered) {
-                      if (oi === q.a) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
-                      else if (picked === oi) cls = 'border-red-400 bg-red-50 text-red-900';
-                      else cls = 'border-slate-200 bg-slate-50 text-slate-400';
-                    }
-                    return (
-                      <button
-                        key={oi}
-                        type="button"
-                        disabled={answered}
-                        onClick={() => handlePickAiDrill(qi, oi, q)}
-                        className={`w-full rounded-lg border px-3.5 py-2.5 text-left text-xs flex items-start gap-2.5 ${cls} ${
-                          answered ? 'cursor-default' : 'cursor-pointer'
-                        }`}
-                      >
-                        <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                        <span>{opt}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {answered && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
-                    <div className="font-bold">
-                      {picked === q.a ? (
-                        <span className="text-emerald-700">回答正确</span>
-                      ) : (
-                        <span className="text-red-600">
-                          答错，已加入错题回炉（错因：{q.traps?.[picked] || '概念混淆'}）
-                        </span>
-                      )}
-                    </div>
-                    <p className="leading-relaxed text-slate-700">{q.why}</p>
-                    <p className="text-amber-800 font-medium">点破陷阱：{q.pitfall}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       )}
     </div>

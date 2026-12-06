@@ -28,10 +28,13 @@ import {
 } from '../data/curriculum';
 import { DISTILLED_METHODOLOGIES } from '../data/eliteSchoolResources';
 import { MockExamRecord, SubjectKey, WorkbenchState } from '../types/workbench';
+import { computeDigitalTwinSnapshot } from '../utils/digitalTwinEngine';
+import { SciText } from '../utils/sciText';
 
 interface ScorePlanViewProps {
   state: WorkbenchState;
   onAddExam: (exam: MockExamRecord) => void;
+  onOpenTwin?: (subj?: SubjectKey) => void;
 }
 
 const PLAY_INK_MAP: Record<string, string> = {
@@ -43,7 +46,12 @@ const PLAY_INK_MAP: Record<string, string> = {
   '英语': '#6d28d9',
 };
 
-export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }) => {
+export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
+  state,
+  onAddExam,
+  onOpenTwin,
+}) => {
+  const twin = computeDigitalTwinSnapshot(state);
   const [name, setName] = useState('');
   const [date, setDate] = useState(todayIso());
   const [scores, setScores] = useState<Record<SubjectKey, number>>({ ...state.base });
@@ -166,6 +174,32 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
                 </text>
               ))}
             </svg>
+          </div>
+
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="text-slate-700">
+              <b className="text-emerald-900">数字孪生 7 天区间预测：</b>
+              排雷+ROI 预测区间{' '}
+              <b className="font-mono-num text-emerald-800">
+                {twin.forecastDay7CorrectedBand[0]}–{twin.forecastDay7CorrectedBand[1]} 分
+              </b>{' '}
+              vs 放任假会区间{' '}
+              <b className="font-mono-num text-slate-700">
+                {twin.forecastDay7UncorrectedBand[0]}–{twin.forecastDay7UncorrectedBand[1]} 分
+              </b>
+              （区间净优势 <b className="font-mono-num text-emerald-700">+{twin.netDelta7Day.toFixed(1)} 分</b> · 波动带 ±<span className="font-mono-num">{twin.examSwingAmplitude}</span> 分）
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {onOpenTwin && (
+                <button
+                  type="button"
+                  onClick={() => onOpenTwin()}
+                  className="font-semibold text-blue-700 hover:underline cursor-pointer"
+                >
+                  打开数字孪生双曲线与漏洞雷达 →
+                </button>
+              )}
+            </div>
           </div>
 
           {/* 6 subject bars */}
@@ -378,16 +412,16 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
               <span className="font-bold text-amber-700">{ph.k}</span>
               <span className="font-mono-num text-slate-500">{ph.d}</span>
             </div>
-            <h4 className="text-sm font-bold text-slate-900">{ph.t}</h4>
-            <p className="text-xs leading-relaxed text-slate-600">{ph.goal}</p>
+            <h4 className="text-sm font-bold text-slate-900"><SciText text={ph.t} /></h4>
+            <SciText as="p" className="text-xs leading-relaxed text-slate-600" text={ph.goal} />
             {ph.emotionNote && (
               <div className="rounded-lg border border-rose-200/80 bg-rose-50/60 px-2.5 py-2 text-[11px] leading-relaxed text-rose-900">
-                {ph.emotionNote}
+                <SciText text={ph.emotionNote} />
               </div>
             )}
             <ul className="space-y-1.5 pt-1 text-xs text-slate-700">
               {ph.items.map((it, i) => (
-                <li key={i}>• {it}</li>
+                <li key={i}>• <SciText text={it} /></li>
               ))}
             </ul>
           </div>
@@ -430,7 +464,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
                 </div>
                 <ul className="space-y-1 text-[11px] leading-relaxed text-slate-700">
                   {pl.items.map((it, i) => (
-                    <li key={i}>• {it}</li>
+                    <li key={i}>• <SciText text={it} /></li>
                   ))}
                 </ul>
               </div>
@@ -466,7 +500,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
           <li className="flex items-start gap-2">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 mt-0.5" />
             <span>
-              <b>5 项服务端 AI 能力护航</b>：讲义内部脉络第一性原理深挖、随堂追问助教、合书白纸默写实时批改、主观题采分阅卷、MECE 双步自检靶向命题。
+              <b>全量离线本地闭环引擎</b>：98 讲底层脉络与跨科同构桥、四层原子知识拓扑、合书白纸自检、名市模考大题与艾宾浩斯错题流水线全部本地即时运行。
             </span>
           </li>
         </ul>
@@ -527,14 +561,14 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
                 </span>
               </div>
 
-              <p className="text-slate-700 leading-relaxed">{activeMethod.coreMechanism}</p>
+              <SciText as="p" className="text-slate-700 leading-relaxed" text={activeMethod.coreMechanism} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1.5">
                   <div className="font-bold text-emerald-900">取其精华（保留并每日落地）</div>
                   <ul className="space-y-1 text-[11px] text-emerald-950 leading-relaxed">
                     {activeMethod.takeEssence.map((item, idx) => (
-                      <li key={idx}>✓ {item}</li>
+                      <li key={idx}>✓ <SciText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -543,7 +577,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
                   <div className="font-bold text-rose-900">去其糟粕（冲刺期必须剔除）</div>
                   <ul className="space-y-1 text-[11px] text-rose-950 leading-relaxed">
                     {activeMethod.discardDross.map((item, idx) => (
-                      <li key={idx}>✕ {item}</li>
+                      <li key={idx}>✕ <SciText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -553,7 +587,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
                 <div className="font-bold text-slate-800">融入 25 天冲刺的具体执行步：</div>
                 <ul className="space-y-1 text-slate-700">
                   {activeMethod.howToApplyIn25Days.map((step, idx) => (
-                    <li key={idx}>• {step}</li>
+                    <li key={idx}>• <SciText text={step} /></li>
                   ))}
                 </ul>
               </div>
@@ -566,7 +600,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({ state, onAddExam }
                         <div className="font-bold text-[11px]" style={{ color: SUBJECT_INK[sk] }}>
                           {SUBJECTS[sk].name}
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">{desc}</p>
+                        <SciText as="p" className="mt-1 text-[11px] text-slate-600 leading-relaxed" text={desc} />
                       </div>
                     )
                   )}

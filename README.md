@@ -2,19 +2,17 @@
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Run and deploy your AI Studio app
+# 750 作战台 · 四川新高考物化生提分工作台
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/ddb8ebe3-ef7d-44ed-9547-7f125dd56c7c
+面向四川新高考二卷（语数英全国二卷 + 物理教科版 + 化生人教版）的全科知识链、教材映射、真题特训、错题回炉与分数规划本地工作台。
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Run the app:
    `npm run dev`
+3. Build for production:
+   `npm run build && npm run start`

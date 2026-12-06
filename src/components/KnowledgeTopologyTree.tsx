@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import * as d3 from 'd3';
+import { SciSvgText, SciText, truncateSciLabel } from '../utils/sciText';
 import {
   ArrowRight,
   BookOpen,
@@ -39,6 +40,7 @@ import {
   CROSS_LINKS,
   LESSONS,
   LESSON_MAP,
+  LESSON_VISUAL_MAP,
   MASTERY_STYLE_META,
   REAL_EXAMS,
   SICHUAN_DRILLS,
@@ -52,7 +54,6 @@ import {
 } from '../data/curriculum';
 import { MASTERY_750_DEPENDENCY_SPECS, MASTERY_750_LESSON_IDS } from '../data/mastery750';
 import { MUNICIPAL_MOCKS } from '../data/municipalMocks';
-import { LESSON_VISUAL_MAP } from '../data/enrichment';
 import {
   DeepAtomNode,
   DeepBranchNode,
@@ -160,13 +161,13 @@ function summarizeConceptLine(raw: string, maxLen = 17): string {
   const cleaned = raw
     .replace(/\*\*/g, '')
     .replace(/【[^】]+】/g, '')
-    .replace(/[（(][^）)]{0,14}[）)]/g, '')
+    .replace(/(?<![A-Za-z_^])[（(][^）)]{0,14}[）)]/g, '')
     .trim();
   const afterColon = cleaned.includes('：') ? cleaned.split('：').slice(1).join('：').trim() : cleaned;
   const candidate = afterColon.length >= 6 ? afterColon : cleaned;
   const firstClause = candidate.split(/[。；;！!]/)[0].trim();
   if (!firstClause) return '';
-  return firstClause.length > maxLen ? `${firstClause.slice(0, maxLen)}…` : firstClause;
+  return truncateSciLabel(firstClause, maxLen);
 }
 
 function mixHex(hexA: string, hexB: string, t: number): string {
@@ -395,7 +396,7 @@ function buildGraphData(
     ls.forEach((l) => {
       depthById[l.id] = 0;
     });
-    for (let pass = 0; pass < 4; pass++) {
+    for (let pass = 0; pass < ls.length; pass++) {
       ls.forEach((l) => {
         l.links.forEach((lk) => {
           const tgt = LESSON_MAP[lk.id];
@@ -2759,12 +2760,10 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                     <DiagramInnerPaths kind={br.visualPlaceholder.diagramKind} subject={br.subjectKey} />
                   </g>
                   <text x={44} y={17} fontSize="10.8" fontWeight="700" fill="#0f172a">
-                    {br.label.slice(0, 12)}
-                    {br.label.length > 12 ? '…' : ''}
+                    <SciSvgText text={truncateSciLabel(br.label, 13)} />
                   </text>
                   <text x={44} y={31.5} fontSize="9.2" fontWeight="500" fill="#334155">
-                    {br.visualPlaceholder.slotTag.slice(0, 14)}
-                    {br.visualPlaceholder.slotTag.length > 14 ? '…' : ''}
+                    <SciSvgText text={truncateSciLabel(br.visualPlaceholder.slotTag, 15)} />
                   </text>
                   <text
                     x={44}
@@ -2950,8 +2949,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                         : ATOM_KIND_META[atom.atomKind]?.short || '·'}
                     </text>
                     <text x={40} y={16} fontSize="10.2" fontWeight="700" fill="#0f172a">
-                      {atom.label.slice(0, 13)}
-                      {atom.label.length > 13 ? '…' : ''}
+                      <SciSvgText text={truncateSciLabel(atom.label, 14)} />
                     </text>
                     <text
                       x={40}
@@ -2961,11 +2959,10 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                       fill="#1e40af"
                       fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                     >
-                      {atom.visualPlaceholder.equationGlyph.slice(0, 19)}
-                      {atom.visualPlaceholder.equationGlyph.length > 19 ? '…' : ''}
+                      <SciSvgText text={truncateSciLabel(atom.visualPlaceholder.equationGlyph, 20)} />
                     </text>
                     <text x={40} y={42} fontSize="8.4" fontWeight="500" fill="#475569">
-                      用：{summarizeConceptLine(atom.applicationRule, 16)}
+                      <SciSvgText text={`用：${summarizeConceptLine(atom.applicationRule, 16)}`} />
                     </text>
                   </g>
                 </g>
@@ -3020,8 +3017,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                 ? heat.fillColor
                 : m.fill;
 
-            const shortTitle = (les.short || les.title).slice(0, 11);
-            const fullShortSource = les.short || les.title;
+            const shortTitle = truncateSciLabel(les.short || les.title, 12);
             const intuitionText = lessonIntuitionMap[les.id] || summarizeConceptLine(les.sub, 16);
             const diagKind = LESSON_TO_DIAGRAM_KIND[les.id] || 'default';
 
@@ -3209,12 +3205,10 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                     fontWeight={isSelectedNode ? '700' : '600'}
                     fill="#0f172a"
                   >
-                    {shortTitle}
-                    {fullShortSource.length > 11 ? '…' : ''}
+                    <SciSvgText text={shortTitle} />
                   </text>
                   <text x={48} y={47.5} fontSize="9" fontWeight="500" fill="#475569">
-                    {intuitionText.slice(0, 15)}
-                    {intuitionText.length > 15 ? '…' : ''}
+                    <SciSvgText text={truncateSciLabel(intuitionText, 16)} />
                   </text>
 
                   {depth === 1 && (
@@ -3476,11 +3470,11 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                   >
                     <div className="flex items-center justify-between gap-1.5 text-[11px]">
                       <span className="font-semibold text-blue-900 truncate">
-                        第{inc.lesson.no}讲 {inc.lesson.short || inc.lesson.title}
+                        第{inc.lesson.no}讲 <SciText text={inc.lesson.short || inc.lesson.title} />
                       </span>
                       <ArrowRight className="h-3 w-3 text-blue-600 shrink-0" />
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate mt-0.5">{inc.why}</div>
+                    <div className="text-[11px] text-slate-500 truncate mt-0.5"><SciText text={inc.why} /></div>
                   </button>
                 ))}
               </div>
@@ -3495,19 +3489,19 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
           <div className="lg:col-span-6 flex flex-col justify-between gap-2 rounded-lg bg-blue-50/40 border border-blue-200/80 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <span className="font-semibold text-blue-900">
-                02 · 本讲核心直觉 · 第 {selectedLesson.no} 讲 {selectedLesson.title}
+                02 · 本讲核心直觉 · 第 {selectedLesson.no} 讲 <SciText text={selectedLesson.title} />
               </span>
               <span className="font-mono-num text-slate-500">
                 {SUBJECTS[selectedLesson.chain].name} · {selectedBranches.length} 组原子点
               </span>
             </div>
             <p className="text-[13px] font-medium text-slate-900 leading-relaxed">
-              {selectedDeepGuide.firstPrinciple}
+              <SciText text={selectedDeepGuide.firstPrinciple} />
             </p>
             {selectedLesson.nail && (
               <div className="text-xs text-slate-700 leading-relaxed border-t border-blue-200/60 pt-2">
                 <span className="font-semibold text-blue-900">考场钉死：</span>
-                {selectedLesson.nail}
+                <SciText text={selectedLesson.nail} />
               </div>
             )}
           </div>
@@ -3531,11 +3525,11 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                   >
                     <div className="flex items-center justify-between gap-1.5 text-[11px]">
                       <span className="font-semibold text-emerald-800 truncate">
-                        流向第{out.lesson.no}讲 {out.lesson.short || out.lesson.title}
+                        流向第{out.lesson.no}讲 <SciText text={out.lesson.short || out.lesson.title} />
                       </span>
                       <ArrowRight className="h-3 w-3 text-emerald-600 shrink-0" />
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate mt-0.5">{out.why}</div>
+                    <div className="text-[11px] text-slate-500 truncate mt-0.5"><SciText text={out.why} /></div>
                   </button>
                 ))}
                 {selectedConns.outgoing.length === 0 &&
@@ -3550,16 +3544,16 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                         className="w-full text-left rounded-md border border-slate-200 bg-white px-2.5 py-1.5 hover:border-blue-400 transition-colors cursor-pointer"
                       >
                         <div className="text-[11px] font-semibold text-blue-900 truncate">
-                          跨科同构 · {cl.concept}
+                          跨科同构 · <SciText text={cl.concept} />
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate mt-0.5">{cl.principle}</div>
+                        <div className="text-[11px] text-slate-500 truncate mt-0.5"><SciText text={cl.principle} /></div>
                       </button>
                     );
                   })}
               </div>
             ) : (
               <div className="text-xs text-slate-600 leading-relaxed">
-                {summarizeConceptLine(selectedDeepGuide.mutationPath, 42)}
+                <SciText text={summarizeConceptLine(selectedDeepGuide.mutationPath, 42)} />
               </div>
             )}
           </div>
@@ -3810,13 +3804,13 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                 </span>
               ) : selectedAtom ? (
                 <span>
-                  3层公式：<b className="text-blue-700">{selectedAtom.label}</b> ·{' '}
+                  3层公式：<b className="text-blue-700"><SciText text={selectedAtom.label} /></b> ·{' '}
                   <b className="font-mono-num text-cyan-800">{selectedAtom.textbookRef.pages}</b> ·{' '}
                   <span className="text-indigo-700 font-semibold">{selectedAtom.highFreqExams.frequencyTier}</span>
                 </span>
               ) : selectedBranch ? (
                 <span>
-                  2层原子：<b className="text-blue-700">{selectedBranch.label}</b> ·{' '}
+                  2层原子：<b className="text-blue-700"><SciText text={selectedBranch.label} /></b> ·{' '}
                   <b className="font-mono-num text-cyan-800">{selectedBranch.atoms.length}公式点</b>
                 </span>
               ) : (
@@ -3838,12 +3832,16 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
               <LessonDiagramThumb lessonId={selectedLesson.id} subject={selectedLesson.chain} size="sm" />
               <div className="min-w-0">
                 <div className="text-xs font-bold text-slate-900 truncate">
-                  第 {selectedLesson.no} 讲 · {selectedLesson.short || selectedLesson.title}
+                  第 {selectedLesson.no} 讲 · <SciText text={selectedLesson.short || selectedLesson.title} />
                 </div>
                 <div className="text-[11px] text-slate-500 truncate">
-                  {selectedAtom
-                    ? `三级公式点：${selectedAtom.label} (${selectedAtom.textbookRef.pages})`
-                    : `${selectedBranches.length} 二级原子点 / ${selectedBranches.reduce((a, b) => a + b.atoms.length, 0)} 三级公式点`}
+                  {selectedAtom ? (
+                    <>
+                      三级公式点：<SciText text={selectedAtom.label} /> ({selectedAtom.textbookRef.pages})
+                    </>
+                  ) : (
+                    `${selectedBranches.length} 二级原子点 / ${selectedBranches.reduce((a, b) => a + b.atoms.length, 0)} 三级公式点`
+                  )}
                 </div>
               </div>
             </div>
@@ -3970,23 +3968,23 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
 
                 <div className="rounded-xl border border-blue-200 bg-white p-3.5 space-y-1.5">
                   <div className="font-bold text-slate-900">具体关联知识点脉络</div>
-                  <p className="leading-relaxed text-slate-700">{edgeDetailInfo.edge.why}</p>
+                  <p className="leading-relaxed text-slate-700"><SciText text={edgeDetailInfo.edge.why} /></p>
                 </div>
 
                 {edgeDetailInfo.edge.crossLink && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-2.5">
                     <div className="font-bold text-amber-900 flex items-center gap-1.5">
                       <Layers className="h-3.5 w-3.5" />
-                      <span>第一性原理同构：{edgeDetailInfo.edge.crossLink.concept}</span>
+                      <span>第一性原理同构：<SciText text={edgeDetailInfo.edge.crossLink.concept} /></span>
                     </div>
-                    <p className="leading-relaxed text-slate-700">{edgeDetailInfo.edge.crossLink.insight}</p>
+                    <p className="leading-relaxed text-slate-700"><SciText text={edgeDetailInfo.edge.crossLink.insight} /></p>
                     <div className="grid grid-cols-1 gap-2 rounded-lg border border-amber-200/80 bg-white p-2.5">
                       <div>
                         <span className="font-bold text-blue-700">
                           {edgeDetailInfo.edge.crossLink.formulaMap.leftLabel}：
                         </span>
                         <span className="font-mono-num text-slate-800">
-                          {edgeDetailInfo.edge.crossLink.formulaMap.leftExpr}
+                          <SciText text={edgeDetailInfo.edge.crossLink.formulaMap.leftExpr} />
                         </span>
                       </div>
                       <div>
@@ -3994,12 +3992,12 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                           {edgeDetailInfo.edge.crossLink.formulaMap.rightLabel}：
                         </span>
                         <span className="font-mono-num text-slate-800">
-                          {edgeDetailInfo.edge.crossLink.formulaMap.rightExpr}
+                          <SciText text={edgeDetailInfo.edge.crossLink.formulaMap.rightExpr} />
                         </span>
                       </div>
                     </div>
                     <div className="rounded-lg border border-emerald-200 bg-white p-2.5 text-emerald-900 font-medium">
-                      考场迁移破题术：{edgeDetailInfo.edge.crossLink.examTransfer}
+                      考场迁移破题术：<SciText text={edgeDetailInfo.edge.crossLink.examTransfer} />
                     </div>
                   </div>
                 )}
@@ -4028,7 +4026,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                             </button>
                           )}
                         </div>
-                        <p className="text-slate-800 line-clamp-2 leading-relaxed">{item.q}</p>
+                        <p className="text-slate-800 line-clamp-2 leading-relaxed"><SciText text={item.q} /></p>
                       </div>
                     ))}
                   </div>
@@ -4075,9 +4073,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                     </div>
 
                     <h3 className="text-base font-bold text-slate-900 leading-snug">
-                      {selectedLesson.title}
+                      <SciText text={selectedLesson.title} />
                     </h3>
-                    <p className="text-xs leading-relaxed text-slate-600">{selectedLesson.sub}</p>
+                    <p className="text-xs leading-relaxed text-slate-600"><SciText text={selectedLesson.sub} /></p>
                   </div>
                 </div>
 
@@ -4115,7 +4113,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                   <div className="rounded-lg border border-cyan-200 bg-cyan-50/50 p-3 text-xs space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-cyan-900">
-                        {selectedBranch.nodeTier}：{selectedBranch.label}
+                        {selectedBranch.nodeTier}：<SciText text={selectedBranch.label} />
                         {selectedBranch.isExpandedJsonNode && (
                           <span className="ml-1.5 text-[10px] font-semibold text-indigo-700">· JSON扩充</span>
                         )}
@@ -4234,12 +4232,12 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                         </span>
                       </div>
                       <p className="text-[13px] font-medium text-slate-900 leading-relaxed">
-                        {selectedDeepGuide.firstPrinciple}
+                        <SciText text={selectedDeepGuide.firstPrinciple} />
                       </p>
                       {selectedLesson.nail && (
                         <p className="text-xs text-slate-600 leading-relaxed">
                           <span className="font-semibold text-slate-800">核心结论：</span>
-                          {selectedLesson.nail}
+                          <SciText text={selectedLesson.nail} />
                         </p>
                       )}
                     </div>
@@ -4257,13 +4255,13 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                         <div className="rounded-lg border border-red-200/80 bg-white p-2.5 space-y-1">
                           <div className="font-semibold text-red-700">× 常见直觉误区</div>
                           <p className="text-slate-600 leading-relaxed">
-                            {selectedDeepGuide.contrast.wrongIntuition}
+                            <SciText text={selectedDeepGuide.contrast.wrongIntuition} />
                           </p>
                         </div>
                         <div className="rounded-lg border border-emerald-200/80 bg-white p-2.5 space-y-1">
                           <div className="font-semibold text-emerald-700">✓ 底层严谨真相</div>
                           <p className="text-slate-700 leading-relaxed">
-                            {selectedDeepGuide.contrast.rigorousTruth}
+                            <SciText text={selectedDeepGuide.contrast.rigorousTruth} />
                           </p>
                         </div>
                       </div>
@@ -4288,10 +4286,10 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                             className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1"
                           >
                             <div className="text-[11px] font-semibold text-blue-900">
-                              看见：{trg.cue}
+                              看见：<SciText text={trg.cue} />
                             </div>
                             <div className="text-[11px] text-slate-700 leading-relaxed">
-                              动作：{trg.action}
+                              动作：<SciText text={trg.action} />
                             </div>
                           </div>
                         ))}
@@ -4313,11 +4311,11 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                 className="w-full text-left rounded-lg border border-slate-200 bg-white px-2.5 py-2 hover:border-blue-400 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                                  <span className="font-semibold text-slate-900 truncate">{atom.label}</span>
+                                  <span className="font-semibold text-slate-900 truncate"><SciText text={atom.label} /></span>
                                   <span className="font-mono-num text-blue-800 shrink-0">{atom.textbookRef.pages}</span>
                                 </div>
                                 <div className="font-mono-num text-[11px] text-blue-700 mt-0.5 truncate">
-                                  {atom.formula}
+                                  <SciText text={atom.formula} />
                                 </div>
                               </button>
                             ))}
@@ -4410,7 +4408,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                       )}
                                     </div>
                                     <p className="text-xs font-medium text-slate-900 line-clamp-2 leading-relaxed">
-                                      {item.q}
+                                      <SciText text={item.q} />
                                     </p>
                                   </div>
                                   {isOpen ? (
@@ -4423,9 +4421,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                 {isOpen && (
                                   <div className="border-t border-slate-100 bg-slate-50/60 p-3 space-y-2.5 text-xs">
                                     {materialTitle && (
-                                      <div className="text-[11px] font-semibold text-slate-500">材料：{materialTitle}</div>
+                                      <div className="text-[11px] font-semibold text-slate-500">材料：<SciText text={materialTitle} /></div>
                                     )}
-                                    <p className="whitespace-pre-wrap leading-relaxed text-slate-900">{item.q}</p>
+                                    <p className="whitespace-pre-wrap leading-relaxed text-slate-900"><SciText text={item.q} /></p>
                                     {item.type !== 'open' && item.opts && onAnswerRealMcq ? (
                                       <div className="space-y-1.5">
                                         {item.opts.map((opt, oi) => {
@@ -4451,7 +4449,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                                     const cur = p[item.id] || [];
                                                     const next = cur.includes(oi)
                                                       ? cur.filter((x) => x !== oi)
-                                                      : [...cur, oi].sort();
+                                                      : [...cur, oi].sort((a, b) => a - b);
                                                     return { ...p, [item.id]: next };
                                                   });
                                                 } else {
@@ -4463,7 +4461,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                               }`}
                                             >
                                               <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                                              <span>{opt}</span>
+                                              <span><SciText text={opt} /></span>
                                             </button>
                                           );
                                         })}
@@ -4482,16 +4480,16 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                             <div className="font-bold text-emerald-700">
                                               答案：{correctSet.map((i) => ['A', 'B', 'C', 'D'][i]).join('')}
                                             </div>
-                                            <p className="text-slate-700 leading-relaxed">{item.why}</p>
+                                            <p className="text-slate-700 leading-relaxed"><SciText text={item.why} /></p>
                                           </div>
                                         )}
                                       </div>
                                     ) : (
                                       <div className="rounded border border-slate-200 bg-white p-2.5 space-y-1">
                                         <div className="font-bold text-emerald-700">参考答案：</div>
-                                        <p className="whitespace-pre-wrap text-slate-800">{String(item.a)}</p>
+                                        <p className="whitespace-pre-wrap text-slate-800"><SciText text={String(item.a)} /></p>
                                         {item.why && (
-                                          <p className="text-slate-600 pt-1 border-t border-slate-100">{item.why}</p>
+                                          <p className="text-slate-600 pt-1 border-t border-slate-100"><SciText text={item.why} /></p>
                                         )}
                                       </div>
                                     )}
@@ -4528,7 +4526,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-xs font-medium text-slate-900 line-clamp-2 leading-relaxed">{d.q}</p>
+                                    <p className="text-xs font-medium text-slate-900 line-clamp-2 leading-relaxed"><SciText text={d.q} /></p>
                                   </div>
                                   {isOpen ? (
                                     <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
@@ -4539,7 +4537,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
 
                                 {isOpen && (
                                   <div className="border-t border-slate-100 bg-slate-50/60 p-3 space-y-2.5 text-xs">
-                                    <p className="leading-relaxed text-slate-900">{d.q}</p>
+                                    <p className="leading-relaxed text-slate-900"><SciText text={d.q} /></p>
                                     {onAnswerDrill && (
                                       <div className="space-y-1.5">
                                         {d.opts.map((opt, oi) => {
@@ -4565,14 +4563,14 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                               }`}
                                             >
                                               <span className="font-mono-num font-bold shrink-0">{letter}.</span>
-                                              <span>{opt}</span>
+                                              <span><SciText text={opt} /></span>
                                             </button>
                                           );
                                         })}
                                         {ans && (
                                           <div className="rounded border border-slate-200 bg-white p-2 space-y-1">
-                                            <p className="text-slate-700 leading-relaxed">{d.why}</p>
-                                            <p className="text-amber-800 font-medium">避坑：{d.pitfall}</p>
+                                            <p className="text-slate-700 leading-relaxed"><SciText text={d.why} /></p>
+                                            <p className="text-amber-800 font-medium">避坑：<SciText text={d.pitfall} /></p>
                                           </div>
                                         )}
                                       </div>
@@ -4651,8 +4649,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                             }`}
                           >
-                            {br.label.slice(0, 10)}
-                            {br.label.length > 10 ? '…' : ''} ({br.atoms.length})
+                            <SciText text={truncateSciLabel(br.label, 11)} /> ({br.atoms.length})
                           </button>
                         ))}
                       </div>
@@ -4682,9 +4679,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                     {br.textbookRef.pages}
                                   </span>
                                 </div>
-                                <div className="font-bold text-slate-900">{br.label}</div>
+                                <div className="font-bold text-slate-900"><SciText text={br.label} /></div>
                                 <div className="text-[11px] text-slate-600">
-                                  {br.textbookRef.book} · {br.textbookRef.section}
+                                  {br.textbookRef.book} · <SciText text={br.textbookRef.section} />
                                 </div>
                                 <MicroSlotBadge
                                   visual={br.visualPlaceholder}
@@ -4761,7 +4758,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                               className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 space-y-1.5 text-xs hover:border-amber-400 cursor-pointer"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-bold text-amber-900">{cl.concept}</span>
+                                <span className="font-bold text-amber-900"><SciText text={cl.concept} /></span>
                                 {peer && (
                                   <span className="inline-flex items-center gap-1.5 font-semibold text-blue-700 shrink-0">
                                     <LessonDiagramThumb lessonId={peer.id} subject={peer.chain} />
@@ -4769,7 +4766,7 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[11px] text-slate-700 leading-relaxed">{cl.insight}</p>
+                              <p className="text-[11px] text-slate-700 leading-relaxed"><SciText text={cl.insight} /></p>
                             </div>
                           );
                         })}
@@ -4784,7 +4781,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                         <p className="text-xs text-slate-500">本讲为本支线根基起点模块。</p>
                       ) : (
                         selectedConns.incoming.map((inc) => {
-                          const edgeObj = linkById[`causal:${inc.lesson.id}->${selectedLesson.id}`];
+                          const edgeObj =
+                            linkById[`causal:${inc.lesson.id}->${selectedLesson.id}`] ||
+                            linkById[`dep:${inc.lesson.id}->${selectedLesson.id}`];
                           return (
                             <div
                               key={inc.lesson.id}
@@ -4794,9 +4793,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                               <LessonDiagramThumb lessonId={inc.lesson.id} subject={inc.lesson.chain} />
                               <div>
                                 <div className="font-bold text-blue-700">
-                                  第 {inc.lesson.no} 讲 {inc.lesson.short || inc.lesson.title} → 本讲
+                                  第 {inc.lesson.no} 讲 <SciText text={inc.lesson.short || inc.lesson.title} /> → 本讲
                                 </div>
-                                <div className="text-[11px] text-slate-600 mt-0.5">{inc.why}</div>
+                                <div className="text-[11px] text-slate-600 mt-0.5"><SciText text={inc.why} /></div>
                               </div>
                             </div>
                           );
@@ -4812,7 +4811,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                         <p className="text-xs text-slate-500">本讲为该板块综合收口节点。</p>
                       ) : (
                         selectedConns.outgoing.map((out) => {
-                          const edgeObj = linkById[`causal:${selectedLesson.id}->${out.lesson.id}`];
+                          const edgeObj =
+                            linkById[`causal:${selectedLesson.id}->${out.lesson.id}`] ||
+                            linkById[`dep:${selectedLesson.id}->${out.lesson.id}`];
                           return (
                             <div
                               key={out.lesson.id}
@@ -4822,9 +4823,9 @@ export const KnowledgeTopologyTree: React.FC<KnowledgeTopologyTreeProps> = React
                               <LessonDiagramThumb lessonId={out.lesson.id} subject={out.lesson.chain} />
                               <div>
                                 <div className="font-bold text-emerald-700">
-                                  本讲 → 第 {out.lesson.no} 讲 {out.lesson.short || out.lesson.title}
+                                  本讲 → 第 {out.lesson.no} 讲 <SciText text={out.lesson.short || out.lesson.title} />
                                 </div>
-                                <div className="text-[11px] text-slate-600 mt-0.5">{out.why}</div>
+                                <div className="text-[11px] text-slate-600 mt-0.5"><SciText text={out.why} /></div>
                               </div>
                             </div>
                           );

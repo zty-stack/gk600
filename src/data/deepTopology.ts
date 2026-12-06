@@ -10,6 +10,7 @@ import {
 } from './curriculum';
 import { getLessonDeepGuide } from './lessonEnrichment';
 import { Lesson, SubjectKey } from '../types/workbench';
+import { truncateSciLabel } from '../utils/sciText';
 import {
   CuratedSecondarySpec,
   DeepAtomKind,
@@ -412,7 +413,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
         visualPlaceholder: {
           diagramKind: diagKind,
           slotTag,
-          equationGlyph: formula.length > 26 ? `${formula.slice(0, 26)}…` : formula,
+          equationGlyph: truncateSciLabel(formula, 27),
           placeholderCaption: `${slotTag} · ${chapter.book} ${chapterPages}`,
         },
         chapId: chapter.id,
@@ -452,7 +453,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
           visualPlaceholder: {
             diagramKind: diagKind,
             slotTag: '教材实验装置与误差图',
-            equationGlyph: formula.length > 26 ? `${formula.slice(0, 26)}…` : formula,
+            equationGlyph: truncateSciLabel(formula, 27),
             placeholderCaption: `实验图谱 · ${chapter.book} ${chapterPages}`,
           },
         });
@@ -477,7 +478,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
         visualPlaceholder: {
           diagramKind: diagKind,
           slotTag: '教材节次考纲核查',
-          equationGlyph: atoms[0].formula.slice(0, 24),
+          equationGlyph: truncateSciLabel(atoms[0].formula, 24),
           placeholderCaption: `${chapter.book} · ${sectionStr}`,
         },
         chapId: chapter.id,
@@ -522,7 +523,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
       visualPlaceholder: {
         diagramKind: diagKind,
         slotTag: '题干信号→动作流程图',
-        equationGlyph: tr.cue.length > 26 ? `${tr.cue.slice(0, 26)}…` : tr.cue,
+        equationGlyph: truncateSciLabel(tr.cue, 27),
         placeholderCaption: `触发链路 · 第 ${lesson.no} 讲（${fallbackPages}）`,
       },
     });
@@ -563,7 +564,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
       visualPlaceholder: {
         diagramKind: diagKind,
         slotTag: b.t === 'warn' ? '高频失分雷区警示' : '核心结论公式卡',
-        equationGlyph: formula.length > 26 ? `${formula.slice(0, 26)}…` : formula,
+        equationGlyph: truncateSciLabel(formula, 27),
         placeholderCaption: `${fallbackBook} ${fallbackPages} · 第${lesson.no}讲讲义`,
       },
     });
@@ -594,7 +595,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
         frequencyTier: d.difficulty === '难' ? '高频压轴' : '必考核心',
         examTags: [d.tag, `四川特训第${lesson.no}讲`],
         questionTypes: ['选择题', '四川诊断压轴变式'],
-        sichuanFocus: `${d.why.slice(0, 48)}${d.why.length > 48 ? '…' : ''}`,
+        sichuanFocus: truncateSciLabel(d.why, 49),
         linkedYears: ['2025四川', '2024新课标'],
       },
       visualPlaceholder: {
@@ -624,7 +625,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
       visualPlaceholder: {
         diagramKind: diagKind,
         slotTag: '题干信号→步骤模板',
-        equationGlyph: triggerLeaves[0].formula.slice(0, 24),
+        equationGlyph: truncateSciLabel(triggerLeaves[0].formula, 24),
         placeholderCaption: `${fallbackBook} ${fallbackPages}`,
       },
       atoms: triggerLeaves,

@@ -377,6 +377,15 @@ function cleanText(raw: string): string {
   return raw.replace(/\*\*/g, '').trim();
 }
 
+function withEndPeriod(raw: string): string {
+  const s = cleanText(raw).replace(/[。.;；]+$/, '');
+  return s ? `${s}。` : '';
+}
+
+function normalizePunctuation(raw: string): string {
+  return raw.replace(/。。+/g, '。');
+}
+
 function buildKnowledgeTags(lesson: Lesson, chap?: ChapterItem): string[] {
   const tags = new Set<string>();
   tags.add(`第${lesson.no}讲·${lesson.short || lesson.title.slice(0, 10)}`);
@@ -408,14 +417,16 @@ function buildSingleTemplateItem(
   const truthA = cleanText(deep.contrast.rigorousTruth);
   const truthB = cleanText(lesson.nail || deep.firstPrinciple);
   const trap1 = cleanText(deep.contrast.wrongIntuition);
-  const trap2 = cleanText(lesson.hook.tip);
+  const trap2 = deep.triggers[1]
+    ? `面对「${cleanText(deep.triggers[1].cue)}」时只需凭直觉套用常见结论，无需核验推导前提`
+    : '只要记住常规结论口诀，任何变式条件都无需重新验证适用前提';
   const trap3 =
     deep.triggers[0]
-      ? `遇到「${deep.triggers[0].cue}」时不需要分析前提，直接忽略边界条件套用常规结论即可`
+      ? `遇到「${cleanText(deep.triggers[0].cue)}」时不需要分析前提，直接忽略边界条件套用常规结论即可`
       : '只要记住最终二级推论，中间推导的适用条件与守恒边界可一并省略';
   const trap4 =
     tb?.hw
-      ? `该模块在考试中从不结合教材实验或课后题（${tb.hw.slice(0, 16)}）设问，仅靠纯记忆即可拿满分`
+      ? `该模块在考试中从不结合教材实验或课后题（${cleanText(tb.hw).slice(0, 16)}）设问，仅靠纯记忆即可拿满分`
       : '该专题属于孤立冷门考点，与上下游知识链及其他学科规律毫无关联';
 
   // Rotate correct answer deterministically across A/B/C/D so blind-solve has zero position bias
@@ -439,7 +450,9 @@ function buildSingleTemplateItem(
       q: `【${year} 四川对标模板 · ${slot.subType}】围绕「${lesson.title}」核心考点（${knowledgeTags[0]}）：${quizMatch.q}`,
       opts: quizMatch.opts.slice(0, 4),
       a: quizMatch.a,
-      why: `【模板核验解析｜考点：${knowledgeTags.join(' / ')}】${quizMatch.why}｜教材溯源：${chap?.book || SUBJECTS_DATA[subj].note}。`,
+      why: normalizePunctuation(
+        `【模板核验解析｜考点：${knowledgeTags.join(' / ')}】${quizMatch.why}｜教材溯源：${withEndPeriod(chap?.book || SUBJECTS_DATA[subj].note)}`
+      ),
     };
   }
 
@@ -459,7 +472,7 @@ function buildSingleTemplateItem(
       q: `【${year} 四川仿真模板 · ${slot.subType}】${drillMatch.q}`,
       opts: drillMatch.opts.slice(0, 4),
       a: drillMatch.a,
-      why: `【模板核验解析｜避坑：${drillMatch.pitfall}】${drillMatch.why}`,
+      why: normalizePunctuation(`【模板核验解析｜避坑：${drillMatch.pitfall}】${drillMatch.why}`),
     };
   }
 
@@ -491,7 +504,9 @@ function buildSingleTemplateItem(
     q: `【${year} 四川命题模板 · ${slot.subType}】${slot.promptFrame}（对应专题：第 ${lesson.no} 讲「${lesson.title}」${secHint}）：`,
     opts,
     a: targetIdx,
-    why: `【正确答案：${['A', 'B', 'C', 'D'][targetIdx]}｜第一性原理】${deep.firstPrinciple}｜易错对比：${deep.contrast.wrongIntuition} → 正解应为：${deep.contrast.rigorousTruth}`,
+    why: normalizePunctuation(
+      `【正确答案：${['A', 'B', 'C', 'D'][targetIdx]}｜第一性原理】${deep.firstPrinciple}｜易错对比：${deep.contrast.wrongIntuition} → 正解应为：${deep.contrast.rigorousTruth}`
+    ),
   };
 }
 
@@ -510,32 +525,53 @@ function buildMultiTemplateItem(
 
   const t1 = cleanText(deep.contrast.rigorousTruth);
   const t2 = deep.triggers[0]
-    ? `遇到「${deep.triggers[0].cue}」时，标准动作是：${cleanText(deep.triggers[0].action)}`
+    ? `遇到「${cleanText(deep.triggers[0].cue)}」时，标准动作是：${cleanText(deep.triggers[0].action)}`
     : cleanText(lesson.nail || deep.firstPrinciple);
   const t3 = deep.triggers[1]
-    ? `遇到「${deep.triggers[1].cue}」时，标准动作是：${cleanText(deep.triggers[1].action)}`
+    ? `遇到「${cleanText(deep.triggers[1].cue)}」时，标准动作是：${cleanText(deep.triggers[1].action)}`
     : cleanText(deep.firstPrinciple);
 
   const w1 = cleanText(deep.contrast.wrongIntuition);
-  const w2 = cleanText(lesson.hook.tip);
+  const w2 = deep.triggers[0]
+    ? `遇到「${cleanText(deep.triggers[0].cue)}」时不需要分析约束条件，可以直接按单一固定模板套算到底`
+    : '该专题所有规律在任意条件下均无例外地直接成立，可忽略边界限定词';
 
-  // Rotate between 2-correct and 3-correct valid sets deterministically
-  const pattern = (Number(year) + variantIdx) % 3;
+  // Strictly honor 2-choice prompt frames ("两项" / "双选"), otherwise allow 2- or 3-choice valid sets
+  const requiresTwoChoices =
+    slot.promptFrame.includes('两项') || slot.subType.includes('双选');
   let opts: string[];
   let ans: number[];
 
-  if (pattern === 0) {
-    // A, C correct (0, 2)
-    opts = [t1, w1, t2, w2];
-    ans = [0, 2];
-  } else if (pattern === 1) {
-    // B, D correct (1, 3)
-    opts = [w1, t1, w2, t2];
-    ans = [1, 3];
+  if (requiresTwoChoices) {
+    const pattern2 = (Number(year) + variantIdx) % 4;
+    if (pattern2 === 0) {
+      opts = [t1, w1, t2, w2];
+      ans = [0, 2];
+    } else if (pattern2 === 1) {
+      opts = [w1, t1, w2, t2];
+      ans = [1, 3];
+    } else if (pattern2 === 2) {
+      opts = [t1, w1, w2, t2];
+      ans = [0, 3];
+    } else {
+      opts = [w1, t1, t2, w2];
+      ans = [1, 2];
+    }
   } else {
-    // A, B, D correct (0, 1, 3)
-    opts = [t1, t2, w1, t3];
-    ans = [0, 1, 3];
+    const pattern = (Number(year) + variantIdx) % 3;
+    if (pattern === 0) {
+      // A, C correct (0, 2)
+      opts = [t1, w1, t2, w2];
+      ans = [0, 2];
+    } else if (pattern === 1) {
+      // B, D correct (1, 3)
+      opts = [w1, t1, w2, t2];
+      ans = [1, 3];
+    } else {
+      // A, B, D correct (0, 1, 3)
+      opts = [t1, t2, w1, t3];
+      ans = [0, 1, 3];
+    }
   }
 
   const chapPtStr = chap?.pts?.slice(0, 2).join('；') || lesson.sub;
@@ -555,7 +591,9 @@ function buildMultiTemplateItem(
     q: `【${year} 四川多选模板 · ${slot.subType}】${slot.promptFrame}（考查考点：${chapPtStr}；${tb?.sections?.[0] || lesson.title}）：`,
     opts,
     a: ans,
-    why: `【多选核验解析｜正确选项：${ans.map((i) => ['A', 'B', 'C', 'D'][i]).join('')}】核心原理：${deep.firstPrinciple}｜排雷关键：${deep.contrast.wrongIntuition}。演化规律：${deep.mutationPath}`,
+    why: normalizePunctuation(
+      `【多选核验解析｜正确选项：${ans.map((i) => ['A', 'B', 'C', 'D'][i]).join('')}】核心原理：${deep.firstPrinciple}｜排雷关键：${deep.contrast.wrongIntuition}。演化规律：${deep.mutationPath}`
+    ),
   };
 }
 
@@ -577,8 +615,10 @@ function buildOpenTemplateItem(
     .filter((b): b is { t: 'key'; x: string } => b.t === 'key')
     .map((b) => cleanText(b.x));
 
-  const labInfo = tb?.labs?.length ? `必做实验原型：${tb.labs.join('；')}。` : '';
-  const hwInfo = tb?.hw ? `教材母题来源：${tb.hw}。` : '';
+  const isScienceSubj = subj === 'phy' || subj === 'chem' || subj === 'bio';
+  const labPrefix = isScienceSubj ? '必做实验原型：' : '教材活动/情境原型：';
+  const labInfo = tb?.labs?.length ? `${labPrefix}${withEndPeriod(tb.labs.join('；'))}` : '';
+  const hwInfo = tb?.hw ? `教材母题来源：${withEndPeriod(tb.hw)}` : '';
   const triggerList = deep.triggers
     .map((tr, i) => `（${i + 1}）若出现「${tr.cue}」→ ${tr.action}`)
     .join('\n');
@@ -587,11 +627,13 @@ function buildOpenTemplateItem(
     ? stepsBlock.items.map((st, i) => `${i + 1}. ${cleanText(st)}`).join('\n')
     : keyBlocks.map((k, i) => `${i + 1}. ${k}`).join('\n');
 
-  const refAnswer = [
-    `【采分点 1 · 核心模型/第一性原理（4分）】${deep.firstPrinciple}`,
-    `【采分点 2 · 标准化推导与动作链（6分）】\n${refSteps || cleanText(lesson.nail)}`,
-    `【采分点 3 · 边界条件与防扣分检查（${Math.max(2, slot.score - 10)}分）】${deep.contrast.rigorousTruth}`,
-  ].join('\n');
+  const refAnswer = normalizePunctuation(
+    [
+      `【采分点 1 · 核心模型/第一性原理（4分）】${deep.firstPrinciple}`,
+      `【采分点 2 · 标准化推导与动作链（6分）】\n${refSteps || cleanText(lesson.nail)}`,
+      `【采分点 3 · 边界条件与防扣分检查（${Math.max(2, slot.score - 10)}分）】${deep.contrast.rigorousTruth}`,
+    ].join('\n')
+  );
 
   return {
     id,
@@ -605,9 +647,13 @@ function buildOpenTemplateItem(
     difficulty: slot.difficulty,
     isTemplate: true,
     score: slot.score,
-    q: `【${year} 四川主观大题模板 · ${slot.subType} · ${slot.score}分】\n专题：第 ${lesson.no} 讲《${lesson.title}》（${chap?.name || SUBJECTS_DATA[subj].name}）\n${labInfo}${hwInfo}\n结合考场演化链（${deep.mutationPath}），${slot.promptFrame}：\n① 写出本题最底层的守恒/推导出发点（第一性原理）；\n② 针对下列关键触发条件写出对应得分步骤：\n${triggerList}\n③ 指出本题最容易丢步骤分的边界限定词。`,
+    q: normalizePunctuation(
+      `【${year} 四川主观大题模板 · ${slot.subType} · ${slot.score}分】\n专题：第 ${lesson.no} 讲《${lesson.title}》（${chap?.name || SUBJECTS_DATA[subj].name}）\n${labInfo}${hwInfo}\n结合考场演化链（${deep.mutationPath}），${slot.promptFrame}：\n① 写出本题最底层的守恒/推导出发点（第一性原理）；\n② 针对下列关键触发条件写出对应得分步骤：\n${triggerList}\n③ 指出本题最容易丢步骤分的边界限定词。`
+    ),
     a: refAnswer,
-    why: `【四川阅卷细则与失分排查】90% 丢分点在于「${deep.contrast.wrongIntuition}」。请用下方 AI 采分点批改器检验自己的规范作答是否命中全部得分关键词。`,
+    why: normalizePunctuation(
+      `【四川阅卷细则与失分排查】90% 丢分点在于「${deep.contrast.wrongIntuition}」。请对照下方参考答案检验自己的规范作答是否命中全部得分关键词。`
+    ),
   };
 }
 
@@ -796,7 +842,7 @@ export function generateSichuanExamTemplates(
         title:
           basePaper?.title ||
           `${year} 年四川高考真题与题型全覆盖模板库（语数英+物化生）`,
-        note: `已自动补齐 ${year} 年语数英、物化生全题型（单选/多选/主观解答）与高频考点标签模板，可直接盲做或 AI 批改。`,
+        note: `已自动补齐 ${year} 年语数英、物化生全题型（单选/多选/主观解答）与高频考点标签模板，可直接盲做并对照参考答案自查。`,
         materials: {},
         items: generatedItems,
       };

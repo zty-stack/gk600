@@ -738,7 +738,7 @@ export const MASTERY_750_LESSONS: Lesson[] = [
       { t: 'h', x: '一、指对同构三大黄金变形与常用切线放缩' },
       {
         t: 'key',
-        x: '同构核心母式：**x · eˣ = e^{x + ln x}**（x > 0），以及 **eˣ + x ≥ a ln x + ln a** ⇒ 统一改写为 **eˣ + x ≥ e^{ln(ax)} + ln(ax)**，构造函数 g(t) = eᵗ + t（单调递增），直接去函数符号得 **x ≥ ln(ax)**！',
+        x: '同构核心母式：**x · eˣ = e^{x + ln x}**（x > 0），以及 **eˣ + x − ln x ≥ ax + ln a**（a > 0）⇒ 移项凑项得 **eˣ + x ≥ e^{ln(ax)} + ln(ax)**，构造函数 g(t) = eᵗ + t（单调递增），直接去函数符号得 **x ≥ ln(ax)**！',
       },
       {
         t: 'p',
@@ -762,17 +762,17 @@ export const MASTERY_750_LESSONS: Lesson[] = [
     nail: '指对同构先统一写成 f(A) ≥ f(B)；隐零点先设方程再用“指数=多项式”代换降阶；极值点偏移构造 F(x)=f(x)−f(2x₀−x) 必写 ALG 证明过程。',
     quiz: [
       {
-        q: '若对任意 x > 0，不等式 e^{2x} − ln x ≥ a x + ln a（a > 0）恒成立，利用指对同构构造函数 g(t) = eᵗ + t 可将其等价转化为对任意 x > 0 恒成立的简单不等式：',
+        q: '若对任意 x > 0，不等式 e^{2x} + 2x − ln x ≥ ax + ln a（a > 0）恒成立，利用指对同构构造函数 g(t) = eᵗ + t 可将其等价转化为对任意 x > 0 恒成立的简单不等式：',
         opts: [
           '2x ≥ ln(ax)',
-          'e^{2x} ≥ ax',
+          '2x ≥ ax',
           '2x ≥ x + ln a',
           'x + ln x ≥ ln a',
         ],
         a: 0,
-        why: '移项得 e^{2x} + 2x ≥ ax + ln(ax) + ln x ? 注意：左边为 e^{2x} + 2x = g(2x)，右边 ax + ln(ax) = e^{ln(ax)} + ln(ax) = g(ln(ax))！因为 g(t) = eᵗ + t 在 R 上单调递增，所以等价于 2x ≥ ln(ax)，即 a ≤ e^{2x}/x（求导易得最小值为 2e）。',
+        why: '移项得 e^{2x} + 2x ≥ ax + ln a + ln x = ax + ln(ax)。左边为 e^{2x} + 2x = g(2x)，右边为 e^{ln(ax)} + ln(ax) = g(ln(ax))。因为 g(t) = eᵗ + t 在 R 上严格单调递增，所以等价于 2x ≥ ln(ax)，即 a ≤ e^{2x}/x（求导易得最小值为 2e）。',
         d: 3,
-        traps: [{ oi: 1, t: '推导跳步', x: '原式变形是 e^{2x}+2x ≥ e^{ln(ax)}+ln(ax)，去掉单调函数 g 后得到 2x ≥ ln(ax)，而不是直接 e^{2x} ≥ ax。' }],
+        traps: [{ oi: 1, t: '推导跳步', x: '原式变形是 e^{2x}+2x ≥ e^{ln(ax)}+ln(ax)，去掉单调函数 g 后得到 2x ≥ ln(ax)，右边仍保留 ln。' }],
       },
       {
         q: '已知函数 f(x) = x − a ln x（a > 0）在 x₁ < x₂ 处满足 f(x₁) = f(x₂)，若要证明 x₁ + x₂ > 2a，在采用构造法证明极值点偏移时，最标准的辅助函数是：',
@@ -1410,7 +1410,7 @@ export const MASTERY_750_DRILLS: SichuanDrillItem[] = [
     lessonId: 'phy22',
     tag: '弹簧连接体分离临界',
     difficulty: '难',
-    q: '光滑水平面上物块 A（质量 m）与 B（质量 2m）用轻弹簧相连静止，现对 B 施加水平向右恒力 F，待稳定前某一瞬间或突然撤去 F。若改为 A、B 并排靠在一起不粘连，A 左端连着墙边轻弹簧，推压 B 使弹簧压缩后静止释放，A、B 恰分离的瞬间：',
+    q: '光滑水平面上物块 A（质量 m）与 B（质量 2m）并排靠在一起不粘连，A 左端连着固定在墙上的轻弹簧，推压 B 使弹簧压缩后静止释放，A、B 恰分离的瞬间：',
     opts: [
       '弹簧恰好恢复原长，且此时 A、B 间弹力为零、加速度相同',
       '弹簧仍处于压缩状态，A 对 B 仍有向左拉力',
@@ -1477,11 +1477,11 @@ export const MASTERY_750_DRILLS: SichuanDrillItem[] = [
     tag: '从性遗传与分离比变式',
     difficulty: '难',
     q: '已知人类某种性状由常染色体一对等位基因 H/h 控制，属于从性遗传：男性中 HH、Hh 均表现为早秃，hh 正常；女性中仅 HH 表现为早秃，Hh、hh 均正常。现有一对早秃夫妇结婚，所生第一个孩子为正常女孩，若再生一个孩子，表现为早秃的概率是：',
-    opts: ['1 / 2', '3 / 8', '1 / 4', '5 / 8'],
+    opts: ['3 / 4', '3 / 8', '1 / 2', '1 / 4'],
     a: 0,
-    why: '早秃丈夫基因型为 HH 或 Hh，早秃妻子基因型必为 HH！但注意：若妻子为 HH，孩子必含 H，不可能生出 hh 正常女孩！ Wait — 女性正常可以是 Hh 或 hh，所以孩子 Hh 女孩就正常！于是丈夫必为 Hh 或 HH？如果丈夫 Hh、妻子 HH，后代 1/2 HH（男女都秃）、1/2 Hh（男秃、女正常）。等等：第一个孩子是“正常女孩”说明至少能生出 Hh（若丈夫 HH×HH 全是 HH 全秃，不可能生正常女孩），故丈夫必为 Hh，妻子必为 HH！再生一个孩子：1/2 HH（全秃），1/2 Hh（1/2 男秃 + 1/2 女正常），因此再生一个孩子表现早秃的概率 = 1/2 + 1/2 × 1/2 = 3/4？Wait！Let us re-verify! If Hh × HH -> 1/2 HH (always bald: 1/2) + 1/2 Hh (only male is bald: 1/2 * 1/2 = 1/4). Total = 3/4!',
-    pitfall: '请重新核对：先由“正常女孩”和母亲早秃（必 HH）唯一锁定父母基因型为 Hh × HH，再按性别加权计算 1/2(HH) + 1/2×1/2(Hh男) = 3/4！',
-    traps: ['计算失误', '审题失误', '推导跳步', '以偏概全'],
+    why: '母亲早秃（女性仅 HH 早秃）故基因型必为 HH；夫妇第一个孩子为正常女孩，因母必传 H，女儿基因型必为 Hh，故父亲必传 h（且父早秃），因此父亲基因型必为 Hh！Hh × HH 后代：1/2 HH（无论男女皆早秃），1/2 Hh（仅男孩早秃，占 1/2×1/2=1/4；女孩正常）。故再生一个孩子表现为早秃的概率为 1/2 + 1/4 = 3/4！',
+    pitfall: '先由“正常女孩”和母亲早秃（必 HH）唯一锁定父母基因型为 Hh × HH，再按性别加权计算 1/2(HH) + 1/2×1/2(Hh男) = 3/4。',
+    traps: ['', '审题失误', '推导跳步', '以偏概全'],
   },
   {
     id: 'sc-750-bio-2',
@@ -1512,7 +1512,7 @@ export const MASTERY_750_DRILLS: SichuanDrillItem[] = [
     q: '若不等式 x·eˣ − a(x + ln x + 1) ≥ 0 对任意 x > 0 恒成立（其中 a > 0），则实数 a 的最大值为：',
     opts: ['e', '1', '1 / e', 'e²'],
     a: 1,
-    why: '利用 x·eˣ = e^{x+ln x} 同构变形：令 t = x + ln x ∈ R，不等式化为 eᵗ ≥ a(t + 1)，即 a ≤ eᵗ / (t + 1)？注意当 t < −1 时符号！Wait：若 a > 0 且要求对所有 x > 0（即对所有 t ∈ R）都满足 eᵗ ≥ a(t + 1)，首先当 t > −1 时 a ≤ eᵗ/(t+1)；设 φ(t) = eᵗ/(t+1)，求导得 φ′(t) = t·eᵗ/(t+1)²，故 t=0 时 φ(t) 取极小值 φ(0) = 1！且当 a=1 时 eᵗ ≥ t+1 对所有 t ∈ R（包括 t ≤ −1）恒成立！因此 a 的最大值为 1。',
+    why: '利用 x·eˣ = e^{x+ln x} 同构变形：令 t = x + ln x（x > 0 时 t 取遍 R），不等式化为 eᵗ ≥ a(t + 1)。当 t ≤ −1 时，因 a > 0 有 a(t + 1) ≤ 0 < eᵗ 自动成立；当 t > −1 时，需 a ≤ eᵗ/(t + 1)。设 φ(t) = eᵗ/(t + 1)（t > −1），求导得 φ′(t) = t·eᵗ/(t + 1)²，故 t = 0 时 φ(t) 取最小值 φ(0) = 1。因此 a 的最大值为 1（也可由切线放缩 eᵗ ≥ t + 1 直接验证 a = 1 对全体 t ∈ R 成立）。',
     pitfall: '忘记由常用切线不等式 eᵗ ≥ t + 1 直接看出 t=0 取等且全实数域成立，错算成 e 或 1/e。',
     traps: ['公式记错', '', '计算失误', '推导跳步'],
   },
@@ -1525,8 +1525,8 @@ export const MASTERY_750_DRILLS: SichuanDrillItem[] = [
     difficulty: '难',
     q: '在一次传球游戏中，甲第 1 次把球传给乙（记第 1 次传球后球在甲手中的概率 P₁ = 0）。此后每次接球者等可能地传给其余 2 人之一（共有甲、乙、丙 3 人）。记第 n 次传球后球在甲手中的概率为 P_n，则 P₄ 等于：',
     opts: ['1 / 4', '3 / 8', '5 / 16', '7 / 24'],
-    a: 0,
-    why: '若第 n 次球在甲手中（P_n），则第 n+1 次甲必传给乙或丙，在甲手中概率为 0；若不在甲手中（1 − P_n），则乙/丙各有 1/2 概率传给甲。故 P_{n+1} = (1 − P_n)·(1/2) = −½P_n + ½。由 P₁ = 0 递推：P₂ = ½，P₃ = ¼，P₄ = ⅜？Wait：check arithmetic! P₁=0 ⇒ P₂=1/2 ⇒ P₃= −1/4 + 1/2 = 1/4 ⇒ P₄ = −1/8 + 1/2 = 3/8! Let us set correct answer index 1 (3/8)!!',
+    a: 1,
+    why: '若第 n 次球在甲手中（P_n），则第 n+1 次甲必传给乙或丙，在甲手中概率为 0；若不在甲手中（1 − P_n），则乙/丙各有 1/2 概率传给甲。故 P_{n+1} = (1 − P_n)·(1/2) = −½P_n + ½。由 P₁ = 0 递推得：P₂ = ½，P₃ = −¼ + ½ = ¼，P₄ = −⅛ + ½ = 3/8。',
     pitfall: '递推代算第 3 项或第 4 项时漏掉负号，或误把三人传球概率当成 1/3（接球人不能传给自己，故是 1/2）。',
     traps: ['计算失误', '', '审题失误', '公式记错'],
   },
@@ -1609,16 +1609,6 @@ export const MASTERY_750_DRILLS: SichuanDrillItem[] = [
   ...MASTERY_750_EXTRA_DRILLS,
 ];
 
-// Fix arithmetic check on sc-750-bio-1 in drills right here!
-// Let's double check sc-750-bio-1:
-// Hh (male bald) x HH (female bald) -> kids: 1/2 HH (both sexes bald = 1/2), 1/2 Hh (male bald, female normal -> 1/2 * 1/2 = 1/4 bald, 1/4 normal).
-// Wait: total probability of next child being bald = 1/2 + 1/4 = 3/4! Notice opts in sc-750-bio-1 didn't have '3 / 4'!
-// Let's fix sc-750-bio-1 opts & a right now so it's 100% mathematically rigorous!
-MASTERY_750_DRILLS[4].opts = ['3 / 4', '3 / 8', '1 / 2', '1 / 4'];
-MASTERY_750_DRILLS[4].a = 0;
-MASTERY_750_DRILLS[4].why =
-  '母亲早秃（女性仅 HH 早秃）故基因型必为 HH；夫妇第一个孩子为正常女孩，因母必传 H，女儿基因型必为 Hh，故父亲必传 h（且父早秃），因此父亲基因型必为 Hh！Hh × HH 后代：1/2 HH（无论男女皆早秃），1/2 Hh（仅男孩早秃，占 1/2×1/2=1/4；女孩正常）。故再生一个孩子表现为早秃的概率为 1/2 + 1/4 = 3/4！';
-
 export const MASTERY_750_CROSS_LINKS: CrossLink[] = [
   {
     id: 'cl-homomorph-scale',
@@ -1629,7 +1619,7 @@ export const MASTERY_750_CROSS_LINKS: CrossLink[] = [
     insight: '数学指对同构把 eˣ + x 压成单调函数 g(t) 秒求零点极值；物理板块与弹簧临界同样是通过“共速 v_共”与“相对位移 Δx”把多变量轨迹压成单调能损函数求极值。',
     formulaMap: {
       leftLabel: '数学导数同构',
-      leftExpr: 'g(t) = eᵗ + t 单调 ⇒ x eˣ ≥ e^{ln a} 降阶为 x ≥ ln(a)',
+      leftExpr: 'g(t) = eᵗ + t 单调 ⇒ eˣ + x ≥ e^{ln a} + ln a 降阶为 x ≥ ln(a)',
       rightLabel: '物理临界极值',
       rightExpr: '共速 v_共 ⇒ 最大弹性势能 ΔEp_max = ½μv₀²（约化质量）',
     },

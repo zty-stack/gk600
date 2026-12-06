@@ -171,14 +171,17 @@ export interface CrossLink {
 export interface MistakeRecord {
   id: string;
   subj: SubjectKey;
+  kcId?: string;
   chapId?: string;
   lessonId?: string;
+  telemetryEventId?: string;
   source: string;
   q: string;
   myChoice?: string;
   correctChoice: string;
   why: string;
   trap: TrapType | string;
+  causalRootId?: CausalRootId;
   addedAt: string;
   nextReviewAt: string;
   reviewCount: number;
@@ -193,6 +196,89 @@ export interface MockExamRecord {
 }
 
 export type MoodLevel = 'flow' | 'steady' | 'tired' | 'anxious';
+
+export type CognitiveMasteryClass =
+  | 'true_mastery'
+  | 'pseudo_mastery'
+  | 'lucky_guess'
+  | 'unmastered';
+
+export type QuestionConfidence = 'sure' | 'unsure' | 'guess';
+
+export interface TelemetryPausePoint {
+  atSec: number;
+  durationSec: number;
+  phase: 'reading' | 'drafting' | 'option_compare';
+}
+
+export interface ScratchpadStroke {
+  points: [number, number][];
+  color?: string;
+}
+
+export type TelemetryHelpType = 'hook_tip' | 'textbook_hint' | 'step_hint';
+
+export interface QuestionTelemetryInput {
+  timeSec: number;
+  hesitationCount: number;
+  answerSwitches: number;
+  confidence?: QuestionConfidence;
+  difficulty?: '易' | '中' | '难' | 1 | 2 | 3;
+  sourceKind?: 'quiz' | 'drill' | 'real' | 'municipal' | 'open';
+  subj?: SubjectKey;
+  kcId?: string;
+  chapId?: string;
+  lessonId?: string;
+  label?: string;
+  trap?: TrapType | string;
+  pausePoints?: TelemetryPausePoint[];
+  pauseCount?: number;
+  longestPauseSec?: number;
+  viewedExplanation?: boolean;
+  explanationViewSec?: number;
+  helpRequested?: boolean;
+  helpCount?: number;
+  helpTypes?: TelemetryHelpType[];
+  hasScratchpad?: boolean;
+  scratchpadStrokeCount?: number;
+  scratchpadStrokes?: ScratchpadStroke[];
+  scratchpadNote?: string;
+}
+
+export interface QuestionAttemptTelemetry {
+  key: string;
+  kcId?: string;
+  sourceKind: 'quiz' | 'drill' | 'real' | 'municipal' | 'open';
+  subj: SubjectKey;
+  chapId?: string;
+  lessonId?: string;
+  label: string;
+  ok: boolean;
+  timeSec: number;
+  hesitationCount: number;
+  answerSwitches: number;
+  pausePoints?: TelemetryPausePoint[];
+  pauseCount?: number;
+  longestPauseSec?: number;
+  viewedExplanation?: boolean;
+  explanationViewSec?: number;
+  helpRequested?: boolean;
+  helpCount?: number;
+  helpTypes?: TelemetryHelpType[];
+  hasScratchpad?: boolean;
+  scratchpadStrokeCount?: number;
+  scratchpadStrokes?: ScratchpadStroke[];
+  scratchpadNote?: string;
+  confidence: QuestionConfidence;
+  trap?: TrapType | string;
+  isVariant?: boolean;
+  isTransferContext?: boolean;
+  difficulty?: '易' | '中' | '难' | 1 | 2 | 3;
+  masteryClass: CognitiveMasteryClass;
+  stabilityScore: number;
+  reasonText: string;
+  recordedAt: string;
+}
 
 export interface PhaseInfo {
   k: string;
@@ -216,7 +302,7 @@ export interface WorkbenchState {
   target: Record<SubjectKey, number>;
   exams: MockExamRecord[];
   pts: Record<string, 0 | 1 | 2>;
-  cardState: Record<string, { box: number; due: string; reps: number }>;
+  cardState: Record<string, CardFsrsState>;
   wrongs: MistakeRecord[];
   done: Record<string, string[]>;
   pomo: Record<string, number>;
@@ -226,12 +312,824 @@ export interface WorkbenchState {
   real: Record<string, number | number[]>;
   drill: Record<string, { picked: number; ok: boolean }>;
   recallScores: Record<string, { score: number; date: string; verdict: string }>;
+  telemetry?: Record<string, QuestionAttemptTelemetry>;
+  telemetryStream?: TelemetryEventRecord[];
   moodByDate?: Record<string, MoodLevel>;
+  energyByDate?: Record<string, EnergyCheckIn>;
+  flowProtectionStats?: {
+    protectedSessions: number;
+    protectedMinutes: number;
+    anxietyInterventions: number;
+  };
   injectedExams?: Record<string, RealExamPaper>;
   templateMeta?: {
     generatedAt: string;
     totalInjected: number;
     coveredYears: number[];
   };
+  immunityChecks?: Record<
+    string,
+    { count: number; lastVerifiedAt: string; consecutiveClean: number }
+  >;
+  strategyChecklistDone?: Record<string, string[]>;
+  simulationHistory?: FullSimulationRecord[];
+  roiCalibration?: Record<string, KcRoiCalibration>;
+  oralExplain30?: Record<string, OralExplain30Record>;
+  kcDimensions?: Record<string, KcMemoryDimensions>;
   settings: { pomoMin: number };
 }
+
+export type VariantAxis = 'mother' | 'condition' | 'question' | 'context';
+
+export interface ScoringPointStep {
+  id: string;
+  order: number;
+  title: string;
+  points: number;
+  standardExpression: string;
+  keywordGroups: string[][]; // Each inner array is OR-synonyms; student hits >= threshold groups
+  minGroupsToFull?: number;
+  numericOrFormulaCue?: string[]; // Optional strict token like '= 15' or '↑' or 'kJ/mol'
+  deductionNote: string; // Why graders deduct points here
+}
+
+export interface RubricProfile {
+  id: string;
+  subj: SubjectKey;
+  title: string;
+  totalScore: number;
+  sampleFlawedAnswer: string;
+  sampleStandardAnswer: string;
+  steps: ScoringPointStep[];
+}
+
+export interface QuestionGeneVariant {
+  axis: Exclude<VariantAxis, 'mother'>;
+  axisLabel: string;
+  mutationSummary: string;
+  stem: string;
+  answer: string;
+  solutionSteps: string[];
+  invariantNote: string;
+  rubricSteps: ScoringPointStep[];
+}
+
+export interface MotherQuestionStructure {
+  context: string; // 情境
+  knowns: string[]; // 已知未知 - 已知部分
+  unknowns: string[]; // 已知未知 - 未知/求解目标
+  coreModel: string; // 核心模型（动量守恒、水解平衡、分离比…）
+  questionType: string; // 设问类型
+  trapSlots: string[]; // 陷阱位
+}
+
+export type GeneClusterMethod = 'manual_seed' | 'rule_match' | 'vector_cluster';
+
+export interface SixAxisSliderValues {
+  numericPerturb: number; // -2 ~ +2 (整数档位，对应数值缩放倍率)
+  conditionToggle: number; // 0 ~ 2 (原型 / 加约束 / 减条件改边界)
+  questionFlip: number; // 0 ~ 2 (正推求值 / 求临界极值 / 逆向求参或比值)
+  contextSwap: number; // 0 ~ 2 (母题原型 / 生产生活情境 / 跨模块新载体)
+  distractorIntensity: number; // 0 ~ 3 (关闭选项 / 2项排坑 / 4项标准陷阱 / 4项复合高仿干扰)
+  multiSolutionLevel: number; // 0 ~ 2 (单解确定 / 分类双支 / 临界多解触发)
+}
+
+export type HardValidationRuleId =
+  | 'physics_dimension'
+  | 'chem_balance_conservation'
+  | 'math_domain_monotonicity'
+  | 'bio_prob_sum_one'
+  | 'numeric_sanity';
+
+export interface HardValidationCheckItem {
+  ruleId: HardValidationRuleId;
+  ruleLabel: string;
+  applicable: boolean;
+  passed: boolean;
+  detail: string;
+}
+
+export interface DiscardedVariantCandidate {
+  id: string;
+  title: string;
+  ruleId: HardValidationRuleId;
+  ruleLabel: string;
+  reason: string;
+  mutationNote: string;
+}
+
+export interface HardValidationResult {
+  passed: boolean;
+  checkedAt: string;
+  checks: HardValidationCheckItem[];
+  discardedCandidates: DiscardedVariantCandidate[];
+  fallbackApplied: boolean;
+  fallbackNote?: string;
+}
+
+export interface VariantDistractorOption {
+  letter: string;
+  text: string;
+  isCorrect: boolean;
+  trapSlotTag?: string;
+  trapExplanation: string;
+}
+
+export interface GeneratedSixAxisVariant {
+  geneId: string;
+  geneCode: string;
+  coreModelTag: string;
+  axisSummaryLabel: string;
+  stem: string;
+  answer: string;
+  solutionSteps: string[];
+  invariantNote: string;
+  distractorOptions: VariantDistractorOption[];
+  multiSolutionBranches: string[];
+  activeTrapSlots: string[];
+  validation: HardValidationResult;
+  rubricSteps: ScoringPointStep[];
+  sampleFlawedAnswer: string;
+  sampleStandardAnswer: string;
+  appliedSliders: SixAxisSliderValues;
+}
+
+export interface QuestionGene {
+  id: string;
+  code: string;
+  subj: SubjectKey;
+  title: string;
+  lessonId?: string;
+  chapId?: string;
+  examFreqLabel: string;
+  scoreStake: number;
+  corePattern: string; // 模式识别一句话口诀
+  invariantLaw: string; // 题目核心不变量
+  triggerKeywords: string[]; // For clustering real/municipal exams
+  motherStructure?: MotherQuestionStructure;
+  motherStem: string;
+  motherAnswer: string;
+  motherSteps: string[];
+  sampleFlawedAnswer: string;
+  sampleStandardAnswer: string;
+  motherRubric: ScoringPointStep[];
+  variants: {
+    condition: QuestionGeneVariant;
+    question: QuestionGeneVariant;
+    context: QuestionGeneVariant;
+  };
+}
+
+export interface DeductionPhraseEntry {
+  id: string;
+  subj: SubjectKey;
+  category: string;
+  title: string;
+  typicalLoss: string;
+  studentFlawedPhrase: string;
+  examinerStandardPhrase: string;
+  gradingRule: string;
+}
+
+export interface StepGradeResult {
+  step: ScoringPointStep;
+  status: 'full' | 'partial' | 'zero';
+  earnedPoints: number;
+  lostPoints: number;
+  matchedTokens: string[];
+  missingHints: string[];
+  reason: string;
+}
+
+export interface GraderEvaluationResult {
+  earnedScore: number;
+  totalScore: number;
+  deductedScore: number;
+  scoreRatioPct: number;
+  stepResults: StepGradeResult[];
+  studentHighlights: { text: string; matched: boolean }[];
+  triggeredDeductions: string[];
+  summaryVerdict: string;
+}
+
+export type FsrsRating = 1 | 2 | 3 | 4;
+
+export interface CardFsrsState {
+  box: number;
+  due: string;
+  reps: number;
+  stability?: number; // S in days (R(S, S) = 0.9)
+  difficulty?: number; // D in [1, 10]
+  lapses?: number;
+  lastReviewAt?: string;
+  lastGrade?: FsrsRating;
+  lastRetrievalPct?: number;
+}
+
+export interface InterferenceTwinCluster {
+  id: string;
+  subj: SubjectKey;
+  title: string;
+  contrastRule: string;
+  conceptA: string;
+  conceptB: string;
+  keywordsA: string[];
+  keywordsB: string[];
+  examPitfall: string;
+}
+
+export interface VerifiableCitation {
+  sourceType: 'textbook' | 'real_exam' | 'gene';
+  label: string;
+  excerpt: string;
+  refId?: string;
+}
+
+export interface VerificationCheck {
+  name: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface VerifiableSolveResult {
+  domain: 'phy' | 'chem' | 'bio';
+  title: string;
+  symbolicSummary: string;
+  numericSummary: string;
+  checks: VerificationCheck[];
+  steps: string[];
+  citations: VerifiableCitation[];
+  confidencePct: number;
+  confidenceLabel: string;
+  warnings: string[];
+  extraTable?: { headers: string[]; rows: string[][] };
+}
+
+export interface LocalSearchDoc {
+  id: string;
+  kind: 'lesson' | 'chapter' | 'card' | 'gene' | 'real' | 'municipal' | 'mistake';
+  subj: SubjectKey | 'mix';
+  title: string;
+  subtitle: string;
+  body: string;
+  navTarget: {
+    tab: 'teach' | 'diag' | 'cards' | 'genes' | 'real';
+    lessonId?: string;
+    geneId?: string;
+    year?: string;
+  };
+}
+
+export interface LocalSearchHit {
+  doc: LocalSearchDoc;
+  score: number;
+  snippet: string;
+}
+
+export interface QuickCaptureResult {
+  text: string;
+  subj: SubjectKey;
+  trap: TrapType;
+  keyFormula?: string;
+  sourceHint?: string;
+}
+
+export type CausalBranchId =
+  | 'knowledge'
+  | 'reading'
+  | 'calculation'
+  | 'expression'
+  | 'time'
+  | 'mindset';
+
+export type CausalRootId =
+  | 'know-concept'
+  | 'know-formula'
+  | 'know-model'
+  | 'read-qualifier'
+  | 'read-condition'
+  | 'read-ask'
+  | 'calc-algebra'
+  | 'calc-unit'
+  | 'calc-balance'
+  | 'expr-skip'
+  | 'expr-term'
+  | 'expr-struct'
+  | 'time-stall'
+  | 'time-rush'
+  | 'time-sequence'
+  | 'mind-switch'
+  | 'mind-panic'
+  | 'mind-overconf';
+
+export interface CausalRootDefinition {
+  id: CausalRootId;
+  branchId: CausalBranchId;
+  title: string;
+  shortTag: string;
+  mechanismDesc: string;
+  blockerProtocol: string;
+  microDrillPrompt: string;
+  mappedTraps: TrapType[];
+}
+
+export interface CausalIncidentRecord {
+  id: string;
+  origin: 'mistake' | 'telemetry' | 'legacy_wrong';
+  mistakeId?: string;
+  kcId?: string;
+  kcTitle?: string;
+  subj: SubjectKey;
+  sourceLabel: string;
+  questionPreview: string;
+  rootId: CausalRootId;
+  branchId: CausalBranchId;
+  date: string;
+  mastered: boolean;
+  clueText: string;
+}
+
+export type ImmunityStatus =
+  | 'recurring_critical'
+  | 'watching'
+  | 'immunized'
+  | 'untouched';
+
+export interface CausalNodeStats {
+  def: CausalRootDefinition;
+  incidentCount: number;
+  unmasteredCount: number;
+  distinctSubjectsCount: number;
+  subjectsAffected: SubjectKey[];
+  recurrenceRatePct: number;
+  immunityScorePct: number;
+  leakScoreAtRisk: number;
+  verifiedCleanCount: number;
+  lastVerifiedAt?: string;
+  status: ImmunityStatus;
+  incidents: CausalIncidentRecord[];
+}
+
+export interface CausalBranchSummary {
+  branchId: CausalBranchId;
+  label: string;
+  desc: string;
+  incidentCount: number;
+  recurringNodeCount: number;
+  recurrenceSharePct: number;
+  avgImmunityPct: number;
+  leakScoreAtRisk: number;
+  nodes: CausalNodeStats[];
+}
+
+export interface ErrorImmunitySnapshot {
+  totalIncidents: number;
+  activeRecurringNodesCount: number;
+  singleOffFilteredCount: number;
+  overallImmunityPct: number;
+  totalLeakScoreAtRisk: number;
+  priorityTargets: CausalNodeStats[];
+  branches: CausalBranchSummary[];
+}
+
+export type PaperStrategyId = 'math' | 'phy' | 'chem' | 'bio' | 'lizong150';
+
+export interface ExamStrategySegment {
+  id: string;
+  orderIdx: number;
+  label: string;
+  questionRange: string;
+  fullPoints: number;
+  expectedTargetPoints: number;
+  allocatedMinutes: number;
+  cumulativeEndMinute: number;
+  stopLossMinutes: number;
+  focusRule: string;
+  abandonRule: string;
+  checkRule: string;
+  priorityLevel: 'must_secure' | 'steady_gain' | 'selective_cap';
+}
+
+export interface ExamStrategyPlan {
+  paperId: PaperStrategyId;
+  title: string;
+  subtitle: string;
+  totalMinutes: number;
+  fullScore: number;
+  currentBaselineScore: number;
+  simulatedScore: number;
+  targetBracketLabel: string;
+  predictedExecutionBonus: number;
+  questionOrderPlan: {
+    recommendedOrder: string;
+    reason: string;
+    triggersToSwitch: string;
+  };
+  segments: ExamStrategySegment[];
+  abandonLines: {
+    questionTag: string;
+    triggerCondition: string;
+    fallbackAction: string;
+    pointsSavedEstimate: number;
+  }[];
+  checkCadence: {
+    phaseLabel: string;
+    minuteMark: string;
+    actions: string[];
+  }[];
+  draftAndCardRules: {
+    id: string;
+    category: '草稿分区' | '涂卡节点' | '心态与改选';
+    ruleTitle: string;
+    detail: string;
+  }[];
+  personalizedAlerts: string[];
+}
+
+export interface ChineseEssayTheme {
+  id: string;
+  title: string;
+  frequencyTag: string;
+  corePrompt: string;
+  dialecticalTension: string;
+  structureSkeleton: {
+    step: string;
+    role: string;
+    formula: string;
+  }[];
+  materialAnchors: {
+    figure: string;
+    event: string;
+    reframeLine: string;
+  }[];
+  tierUpgradeDemo: {
+    topicSentence: string;
+    lowTierText: string;
+    midTierText: string;
+    highTierText: string;
+    upgradeBreakdown: string[];
+  };
+  upgradeVocabulary: string[];
+}
+
+export interface EnglishContinuationTemplate {
+  id: string;
+  sceneName: string;
+  themeTag: string;
+  givenCluePattern: string;
+  para1Plan: string;
+  para2Plan: string;
+  actionChains: string[];
+  emotionGradient: { level: string; phrase: string }[];
+  endingSublimation: string[];
+  sentenceUpgradeCompare: {
+    basic: string;
+    intermediate: string;
+    advanced: string;
+    grammarNote: string;
+  }[];
+}
+
+export interface StemSentencePattern {
+  id: string;
+  subj: 'bio' | 'chem';
+  category: string;
+  title: string;
+  flawedSpoken: string;
+  standardTemplate: string;
+  requiredLogicTokens: string[];
+  examinerTrapNote: string;
+  practicePrompt: string;
+}
+
+export interface ExpressionEvalResult {
+  score: number;
+  maxScore: number;
+  tierLabel: string;
+  matchedSignals: string[];
+  missingSignals: string[];
+  diagnosis: string;
+  suggestedUpgradeLine: string;
+}
+
+export interface ExamTrendTagStat {
+  tag: string;
+  subj: SubjectKey;
+  earlyCount: number; // 2011-2016
+  midCount: number; // 2017-2023
+  recentCount: number; // 2024-2026
+  latestYears: string[];
+  momentumLabel: '持续升温必考' | '新高考稳态高频' | '轮动回补窗口' | '考频相对平稳';
+  heatScore: number;
+  evolutionFrom: string;
+  evolutionTo: string;
+  linkedGeneId?: string;
+  linkedLessonId?: string;
+  linkedRealYear?: string;
+}
+
+export interface ExamPredictionCard {
+  id: string;
+  rank: number;
+  subj: SubjectKey;
+  title: string;
+  predictedType: string;
+  probabilityPct: number;
+  personalWeaknessPct: number;
+  compositePriority: number;
+  trendRationale: string;
+  contextMigrationShell: string;
+  framingEvolution: string;
+  linkedGeneId?: string;
+  linkedLessonId?: string;
+  linkedRealYear?: string;
+}
+
+export type FullSimPresetId =
+  | 'math-sc2025'
+  | 'phy-sc2026'
+  | 'chem-sc2026'
+  | 'bio-sc2026'
+  | 'english-2025'
+  | 'chinese-2025'
+  | 'cd-y1-mix'
+  | 'lizong-2025';
+
+export interface FullSimQuestion {
+  id: string;
+  paperOrder: number;
+  noLabel: string;
+  subj: SubjectKey;
+  type: 'single' | 'multi' | 'open';
+  points: number;
+  stem: string;
+  opts?: string[];
+  correctAnswer: number | number[] | string;
+  why: string;
+  materialTitle?: string;
+  materialText?: string;
+  lessonId?: string;
+  chapId?: string;
+  rubricKeywords?: string[];
+  sourceLabel: string;
+}
+
+export interface FullSimPaper {
+  presetId: FullSimPresetId;
+  title: string;
+  subtitle: string;
+  subjScope: SubjectKey | 'lizong';
+  totalMinutes: number;
+  totalScore: number;
+  checkpointMinutes: number[];
+  questions: FullSimQuestion[];
+}
+
+export interface FullSimItemGrade {
+  questionId: string;
+  noLabel: string;
+  subj: SubjectKey;
+  type: 'single' | 'multi' | 'open';
+  maxPoints: number;
+  earnedPoints: number;
+  status: 'full' | 'partial' | 'zero';
+  userResponseText: string;
+  expectedAnswerText: string;
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  timeSpentSec: number;
+  answerSwitches: number;
+}
+
+export interface FullSimulationRecord {
+  id: string;
+  presetId: FullSimPresetId;
+  title: string;
+  subjScope: SubjectKey | 'lizong';
+  date: string;
+  elapsedMinutes: number;
+  rawEarnedPoints: number;
+  rawTotalPoints: number;
+  scaledSubjectScore: number;
+  scaledSubjectFull: number;
+  projectedTotal750: number;
+  accuracyPct?: number;
+  scoreDeltaVsPrev?: number;
+  wrongQuestionCount: number;
+}
+
+export type FirstPrincipleId =
+  | 'conservation'
+  | 'extremum'
+  | 'rate'
+  | 'equilibrium'
+  | 'projection';
+
+export interface FirstPrincipleSubjectNode {
+  subj: 'phy' | 'math' | 'chem' | 'bio';
+  domainTitle: string;
+  canonicalEquation: string;
+  variableMapping: string;
+  commonExamTrap: string;
+  linkedLessonIds: string[];
+  linkedGeneIds: string[];
+  linkedChapIds: string[];
+}
+
+export interface FirstPrincipleTransferDrill {
+  id: string;
+  fromSubj: 'phy' | 'math' | 'chem' | 'bio';
+  toSubj: 'phy' | 'math' | 'chem' | 'bio';
+  prompt: string;
+  isomorphismHint: string;
+  options: string[];
+  correctIdx: number;
+  explanation: string;
+}
+
+export interface FirstPrincipleModel {
+  id: FirstPrincipleId;
+  orderNo: string;
+  title: string;
+  subtitle: string;
+  universalAxiomFormula: string;
+  axiomaticEssence: string;
+  compressionNote: string;
+  crossLinkIds: string[];
+  subjectNodes: FirstPrincipleSubjectNode[];
+  transferDrill: FirstPrincipleTransferDrill;
+}
+
+export interface EnergyCheckIn {
+  date: string;
+  sleepHours: number; // 4.5 - 9.5
+  sleepQuality: 1 | 2 | 3 | 4 | 5;
+  energyLevel: 1 | 2 | 3 | 4 | 5;
+  anxietyScore: number; // 0 - 10
+  mood: MoodLevel;
+  caffeineOrSportDone?: boolean;
+  updatedAt: string;
+}
+
+export type EnergyRegimeId =
+  | 'peak_flow'
+  | 'steady_focus'
+  | 'fatigue_repair'
+  | 'anxiety_deescalate';
+
+export type DifficultyCeiling = 'hard_allowed' | 'medium_steady' | 'foundation_only';
+
+export interface EnergyScheduleAdaptation {
+  checkIn: EnergyCheckIn;
+  readinessScore: number; // 0 - 100
+  burnoutRiskPct: number; // 0 - 100
+  regime: EnergyRegimeId;
+  regimeTitle: string;
+  regimeSummary: string;
+  difficultyCeiling: DifficultyCeiling;
+  difficultyLabel: string;
+  recommendedBlockMins: number;
+  recommendedBreakMins: number;
+  dailyLoadRatioPct: number;
+  flowShieldRecommended: boolean;
+  anxietyProtocolRequired: boolean;
+  interventionTitle: string;
+  interventionSteps: string[];
+}
+
+export interface KcNode {
+  kcId: string; // e.g. 'KC-PHY-01'
+  subj: SubjectKey;
+  chapId: string;
+  lessonId?: string;
+  lessonNo?: string;
+  title: string;
+  book: string;
+  textbookPages: string;
+  textbookSections: string[];
+  textbookLabs: string[];
+  prereqKcIds: string[];
+  dependentKcIds: string[];
+  questionTypes: string[];
+  linkedRealIds: string[];
+  linkedDrillIds: string[];
+  linkedGeneIds: string[];
+  atomicPoints: string[];
+  examWeight: number;
+  isHard750: boolean;
+}
+
+export interface TelemetryEventRecord {
+  id: string;
+  qKey: string;
+  kcId: string;
+  subj: SubjectKey;
+  chapId?: string;
+  lessonId?: string;
+  sourceKind: 'quiz' | 'drill' | 'real' | 'municipal' | 'open';
+  label: string;
+  ok: boolean;
+  timeSec: number;
+  pausePoints: TelemetryPausePoint[];
+  pauseCount: number;
+  longestPauseSec: number;
+  hesitationCount: number;
+  answerSwitches: number;
+  viewedExplanation: boolean;
+  explanationViewSec: number;
+  helpRequested: boolean;
+  helpCount: number;
+  helpTypes: TelemetryHelpType[];
+  hasScratchpad: boolean;
+  scratchpadStrokeCount: number;
+  scratchpadStrokes?: ScratchpadStroke[];
+  scratchpadNote?: string;
+  confidence: QuestionConfidence;
+  trap?: TrapType | string;
+  causalRootId?: CausalRootId;
+  isVariant?: boolean;
+  isTransferContext?: boolean;
+  difficulty?: '易' | '中' | '难' | 1 | 2 | 3;
+  masteryClass: CognitiveMasteryClass;
+  stabilityScore: number;
+  reasonText: string;
+  recordedAt: string;
+  isNormalizedLegacy?: boolean;
+}
+
+export interface KcErrorBankEntry {
+  kcId: string;
+  kcTitle: string;
+  subj: SubjectKey;
+  chapId: string;
+  lessonId?: string;
+  textbookPages: string;
+  prereqKcIds: string[];
+  totalErrorEvents: number;
+  unmasteredCount: number;
+  dominantRootId: CausalRootId;
+  dominantRootLabel: string;
+  rootBreakdown: { rootId: CausalRootId; label: string; count: number }[];
+  telemetryFriction: {
+    attempts: number;
+    avgTimeSec: number;
+    avgPauses: number;
+    avgSwitches: number;
+    helpRatePct: number;
+    explainViewPct: number;
+    scratchpadPct: number;
+  };
+  linkedMistakeIds: string[];
+  prereqWarning?: string;
+}
+
+export interface KcRoiCalibration {
+  kcId: string;
+  calibratedErr: number; // Bayesian posterior personal error rate e in (0, 1)
+  calibratedTimeMins: number; // Smoothed historical median duration t in mins
+  calibratedMastery: number; // Calibrated mastery m in [0, 1]
+  completionMinsHistory: number[]; // Historical "unmastered -> stably correct" minutes for median
+  sessionsCount: number;
+  totalQuizItems: number;
+  totalQuizCorrect: number;
+  lastQuizScorePct: number;
+  lastTrainedAt: string;
+  calibrationNote: string;
+}
+
+export type PseudoCriterionId =
+  | 'rush_plus_variant_fail'
+  | 'orig_right_variant_wrong'
+  | 'oral_30s_unclear'
+  | 'spaced_retrieval_fail'
+  | 'context_transfer_collapse';
+
+export interface OralExplain30Record {
+  lessonId: string;
+  kcId?: string;
+  score: number;
+  unclear: boolean;
+  durationSec: number;
+  note: string;
+  date: string;
+}
+
+export interface KcMemoryDimensions {
+  kcId: string;
+  storageStrength: number; // 存储强度 (0~100)
+  retrievalStrength: number; // 提取强度 (0~100)
+  transferStrength: number; // 迁移强度 (0~100)
+  stability: number; // 稳定性 (0~100)
+  verdict: 'true_mastery' | 'pseudo_mastery' | 'lucky_guess' | 'transfer_failure' | 'untested';
+  verdictLabel: '真会' | '假会' | '蒙对' | '迁移失败' | '待采集';
+  triggeredCriteria: PseudoCriterionId[];
+  oralCheckScore?: number;
+  oralCheckDate?: string;
+  oralElapsedSec?: number;
+  spacedFailureCount: number;
+  variantFailureCount: number;
+  transferFailureCount: number;
+  rushCorrectCount: number;
+}
+
+

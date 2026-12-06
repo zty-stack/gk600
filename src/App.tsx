@@ -1,17 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Atom,
   BookOpen,
   Calendar,
+  Camera,
   Check,
+  ClipboardCheck,
+  Clock,
+  Command,
   Compass,
+  Database,
   Download,
   FileText,
+  GitBranch,
   Layers,
   Menu,
   RotateCcw,
+  ShieldCheck,
   Smartphone,
   Target,
+  TrendingUp,
   Upload,
   X,
 } from 'lucide-react';
@@ -19,6 +28,7 @@ import {
   ALL_CHAPTERS,
   CROSS_LINKS,
   LESSONS,
+  LESSON_CHAP,
   SPRINT_END,
   STAGE_TARGET_600,
   SUBJECTS,
@@ -29,25 +39,105 @@ import {
   mergeRealExamsWithInjected,
   todayIso,
 } from './data/curriculum';
+import { resolveKcId } from './data/kcGraph';
 import {
+  CausalRootId,
+  EnergyCheckIn,
+  FsrsRating,
+  FullSimulationRecord,
   Lesson,
+  LocalSearchHit,
   MockExamRecord,
   MoodLevel,
+  OralExplain30Record,
+  QuestionAttemptTelemetry,
+  QuestionTelemetryInput,
   RealExamItem,
   RealExamPaper,
   SichuanDrillItem,
   SubjectKey,
+  TelemetryEventRecord,
   WorkbenchState,
 } from './types/workbench';
+import { buildDefaultEnergyCheckIn } from './utils/energyScheduler';
+import { classifyQuestionAttempt } from './utils/questionTelemetry';
+import { computeNextFsrsState } from './utils/fsrsEngine';
+import {
+  RoiMicroQuizQuestion,
+  RoiTargetItem,
+  computeClosedLoopCalibration,
+} from './utils/roiEngine';
+import { buildKcDimensionsMap } from './utils/unifiedDataLayer';
+import { warmLocalSearchIndex } from './utils/localSearchDb';
 import { TodayView } from './components/TodayView';
-import { TeachView } from './components/TeachView';
-import { OnePagerView } from './components/OnePagerView';
-import { DiagSyllabusView } from './components/DiagSyllabusView';
-import { RealDrillView } from './components/RealDrillView';
-import { CardsMistakesView } from './components/CardsMistakesView';
-import { ScorePlanView } from './components/ScorePlanView';
+import { CommandPalette } from './components/CommandPalette';
+import { QuickCaptureModal } from './components/QuickCaptureModal';
 
-type TabId = 'today' | 'teach' | 'onepager' | 'diag' | 'real' | 'cards' | 'plan';
+const TeachView = lazy(() =>
+  import('./components/TeachView').then((m) => ({ default: m.TeachView }))
+);
+const OnePagerView = lazy(() =>
+  import('./components/OnePagerView').then((m) => ({ default: m.OnePagerView }))
+);
+const DiagSyllabusView = lazy(() =>
+  import('./components/DiagSyllabusView').then((m) => ({ default: m.DiagSyllabusView }))
+);
+const RealDrillView = lazy(() =>
+  import('./components/RealDrillView').then((m) => ({ default: m.RealDrillView }))
+);
+const CardsMistakesView = lazy(() =>
+  import('./components/CardsMistakesView').then((m) => ({ default: m.CardsMistakesView }))
+);
+const ScorePlanView = lazy(() =>
+  import('./components/ScorePlanView').then((m) => ({ default: m.ScorePlanView }))
+);
+const GeneWorkbenchView = lazy(() =>
+  import('./components/GeneWorkbenchView').then((m) => ({ default: m.GeneWorkbenchView }))
+);
+const VerifiableSolverView = lazy(() =>
+  import('./components/VerifiableSolverView').then((m) => ({ default: m.VerifiableSolverView }))
+);
+const ExamStrategyView = lazy(() =>
+  import('./components/ExamStrategyView').then((m) => ({
+    default: m.ExamStrategyView,
+  }))
+);
+const ExpressionTrendView = lazy(() =>
+  import('./components/ExpressionTrendView').then((m) => ({
+    default: m.ExpressionTrendView,
+  }))
+);
+const FullExamSimView = lazy(() =>
+  import('./components/FullExamSimView').then((m) => ({
+    default: m.FullExamSimView,
+  }))
+);
+const FirstPrinciplesView = lazy(() =>
+  import('./components/FirstPrinciplesView').then((m) => ({
+    default: m.FirstPrinciplesView,
+  }))
+);
+const ReviewLayerView = lazy(() =>
+  import('./components/ReviewLayerView').then((m) => ({
+    default: m.ReviewLayerView,
+  }))
+);
+
+type TabId =
+  | 'today'
+  | 'teach'
+  | 'principles'
+  | 'onepager'
+  | 'diag'
+  | 'real'
+  | 'genes'
+  | 'solver'
+  | 'cards'
+  | 'review'
+  | 'strategy'
+  | 'expression'
+  | 'sim'
+  | 'plan';
 
 const STORAGE_KEY = 'gk600_sichuan_workbench_v2';
 
@@ -61,13 +151,13 @@ function migrateStatePlan(
   const parsedTargetSum = Object.values(parsedTarget).reduce((a, b) => a + (Number(b) || 0), 0);
   const isLegacy600 = (parsed.v ?? 1) < 3 && parsedTargetSum === 600;
   const needsBankRefresh =
-    (parsed.v ?? 1) < 4 ||
+    (parsed.v ?? 1) < 5 ||
     !hasInjected ||
     !parsed.templateMeta?.coveredYears?.includes(2011);
   return {
     ...def,
     ...parsed,
-    v: 4,
+    v: 5,
     base: { ...def.base, ...(parsed.base || {}) },
     stageTarget: parsed.stageTarget
       ? { ...STAGE_TARGET_600, ...parsed.stageTarget }
@@ -80,7 +170,20 @@ function migrateStatePlan(
     exams: Array.isArray(parsed.exams) ? parsed.exams : [],
     drill: parsed.drill || {},
     recallScores: parsed.recallScores || {},
+    telemetry: parsed.telemetry || {},
+    telemetryStream: Array.isArray(parsed.telemetryStream) ? parsed.telemetryStream : [],
+    oralExplain30: parsed.oralExplain30 || {},
+    roiCalibration: parsed.roiCalibration || {},
     moodByDate: parsed.moodByDate || {},
+    energyByDate: parsed.energyByDate || {},
+    flowProtectionStats: parsed.flowProtectionStats || {
+      protectedSessions: 0,
+      protectedMinutes: 0,
+      anxietyInterventions: 0,
+    },
+    simulationHistory: Array.isArray(parsed.simulationHistory)
+      ? parsed.simulationHistory
+      : [],
     injectedExams: needsBankRefresh ? def.injectedExams : parsed.injectedExams,
     templateMeta: needsBankRefresh ? def.templateMeta : parsed.templateMeta,
   };
@@ -92,12 +195,22 @@ function loadInitialState(): WorkbenchState {
     const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('gk600.v1');
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<WorkbenchState>;
-      return migrateStatePlan(def, parsed);
+      const migrated = migrateStatePlan(def, parsed);
+      return {
+        ...migrated,
+        kcDimensions:
+          parsed.kcDimensions && Object.keys(parsed.kcDimensions).length > 0
+            ? parsed.kcDimensions
+            : buildKcDimensionsMap(migrated),
+      };
     }
   } catch {
     // ignore corrupted local storage
   }
-  return def;
+  return {
+    ...def,
+    kcDimensions: buildKcDimensionsMap(def),
+  };
 }
 
 export default function App() {
@@ -105,17 +218,23 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('today');
   const [curLessonId, setCurLessonId] = useState<string | null>(null);
   const [realNavTarget, setRealNavTarget] = useState<{
-    mode?: 'sichuan' | 'real' | 'municipal' | 'ai';
+    mode?: 'sichuan' | 'real' | 'municipal';
     year?: string;
     lessonId?: string;
   } | null>(null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [diagNavTarget, setDiagNavTarget] = useState<{
-    subTab?: 'diag' | 'syllabus';
+    subTab?: 'diag' | 'syllabus' | 'twin';
     subj?: SubjectKey;
   } | null>(null);
+  const [geneTargetId, setGeneTargetId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteInitQuery, setPaletteInitQuery] = useState('');
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const [cardsSubTab, setCardsSubTab] = useState<'cards' | 'mistakes' | 'immunity'>('cards');
+  const [expressionSubTab, setExpressionSubTab] = useState<'expression' | 'trend'>('expression');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -125,6 +244,25 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [state]);
+
+  useEffect(() => {
+    warmLocalSearchIndex(state.wrongs);
+  }, [state.wrongs]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteInitQuery('');
+        setPaletteOpen((v) => !v);
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '.') {
+        e.preventDefault();
+        setCaptureOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!banner) return;
@@ -141,6 +279,8 @@ export default function App() {
       subj: SubjectKey;
       chapId?: string;
       lessonId?: string;
+      kcId?: string;
+      telemetryEventId?: string;
       source: string;
       q: string;
       myChoice?: string;
@@ -149,6 +289,13 @@ export default function App() {
       trap: string;
     }
   ): WorkbenchState => {
+    const resolvedKcId =
+      payload.kcId ||
+      resolveKcId({
+        subj: payload.subj,
+        chapId: payload.chapId,
+        lessonId: payload.lessonId,
+      });
     const dup = prev.wrongs.some((w) => w.q === payload.q && !w.mastered);
     const nextTrap = {
       ...prev.trapStat,
@@ -166,6 +313,8 @@ export default function App() {
           subj: payload.subj,
           chapId: payload.chapId,
           lessonId: payload.lessonId,
+          kcId: resolvedKcId,
+          telemetryEventId: payload.telemetryEventId,
           source: payload.source,
           q: payload.q,
           myChoice: payload.myChoice,
@@ -218,42 +367,476 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenTwin = (subj?: SubjectKey) => {
+    setDiagNavTarget({ subTab: 'twin', subj });
+    setActiveTab('diag');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenGenes = (geneId?: string) => {
+    setGeneTargetId(geneId || null);
+    setActiveTab('genes');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavigateSearchHit = (hit: LocalSearchHit) => {
+    const { doc } = hit;
+    const nav = doc.navTarget;
+    if (nav.tab === 'genes' || doc.kind === 'gene') {
+      handleOpenGenes(nav.geneId);
+    } else if (nav.tab === 'teach' || doc.kind === 'lesson') {
+      handleOpenLesson(nav.lessonId || null);
+    } else if (doc.kind === 'real') {
+      setRealNavTarget({ mode: 'real', year: nav.year, lessonId: nav.lessonId });
+      setActiveTab('real');
+    } else if (doc.kind === 'municipal') {
+      setRealNavTarget({ mode: 'municipal' });
+      setActiveTab('real');
+    } else if (nav.tab === 'diag' || doc.kind === 'chapter') {
+      handleOpenSyllabus(doc.subj === 'mix' ? 'math' : doc.subj);
+    } else {
+      setCardsSubTab(doc.kind === 'mistake' ? 'mistakes' : 'cards');
+      setActiveTab('cards');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleStrategyChecklist = (paperId: string, ruleId: string) => {
+    setState((prev) => {
+      const map = prev.strategyChecklistDone || {};
+      const cur = map[paperId] || [];
+      const next = cur.includes(ruleId) ? cur.filter((r) => r !== ruleId) : [...cur, ruleId];
+      return {
+        ...prev,
+        strategyChecklistDone: {
+          ...map,
+          [paperId]: next,
+        },
+      };
+    });
+  };
+
+  const handleRecordImmunityCheck = (rootId: CausalRootId) => {
+    setState((prev) => {
+      const checks = prev.immunityChecks || {};
+      const existing = checks[rootId] || { count: 0, lastVerifiedAt: today, consecutiveClean: 0 };
+      return {
+        ...prev,
+        immunityChecks: {
+          ...checks,
+          [rootId]: {
+            count: existing.count + 1,
+            consecutiveClean: existing.consecutiveClean + 1,
+            lastVerifiedAt: today,
+          },
+        },
+      };
+    });
+    setBanner('已记录一次因果阻断免疫验证，该根因跨题复发风险已下降');
+  };
+
+  const handleReassignMistakeCausalRoot = (mistakeId: string, rootId: CausalRootId) => {
+    setState((prev) => ({
+      ...prev,
+      wrongs: prev.wrongs.map((w) =>
+        w.id === mistakeId ? { ...w, causalRootId: rootId } : w
+      ),
+    }));
+    setBanner('已更新该错题在因果树中的精准根因归属');
+  };
+
+  const handleSaveSimulationRecord = (
+    record: FullSimulationRecord,
+    mistakePayloads: {
+      subj: SubjectKey;
+      chapId?: string;
+      lessonId?: string;
+      source: string;
+      q: string;
+      myChoice?: string;
+      correctChoice: string;
+      why: string;
+      trap: string;
+    }[]
+  ) => {
+    setState((prev) => {
+      let next: WorkbenchState = {
+        ...prev,
+        simulationHistory: [record, ...(prev.simulationHistory || [])].slice(0, 30),
+      };
+      for (const mp of mistakePayloads) {
+        next = appendMistake(next, mp);
+      }
+      return next;
+    });
+    setBanner(
+      `全真仿真完成：映射总分 ${record.projectedTotal750}/750（卷面得分率 ${record.accuracyPct ?? 0}%），已同步 ${mistakePayloads.length} 道错题至错因免疫树`
+    );
+  };
+
+  const handleSubmitRoiCalibration = (payload: {
+    target: RoiTargetItem;
+    quizTotal: number;
+    quizCorrect: number;
+    elapsedMins: number;
+    missedItems?: { question: RoiMicroQuizQuestion; pickedIdx: number }[];
+  }) => {
+    const kcId =
+      payload.target.kcId ||
+      resolveKcId({
+        subj: payload.target.subj,
+        chapId: payload.target.chapId,
+        lessonId: payload.target.lessonId,
+      });
+
+    const previewCal = computeClosedLoopCalibration({
+      target: payload.target,
+      existing: state.roiCalibration?.[kcId],
+      quizTotal: payload.quizTotal,
+      quizCorrect: payload.quizCorrect,
+      elapsedMins: payload.elapsedMins,
+      today,
+    });
+
+    setState((prev) => {
+      const cal = computeClosedLoopCalibration({
+        target: payload.target,
+        existing: prev.roiCalibration?.[kcId],
+        quizTotal: payload.quizTotal,
+        quizCorrect: payload.quizCorrect,
+        elapsedMins: payload.elapsedMins,
+        today,
+      });
+
+      const perItemSec = Math.max(
+        12,
+        Math.round((payload.elapsedMins * 60) / Math.max(1, payload.quizTotal))
+      );
+
+      let nextState: WorkbenchState = {
+        ...prev,
+        pts: {
+          ...prev.pts,
+          [payload.target.id]: cal.nextPointMastery,
+        },
+        roiCalibration: {
+          ...(prev.roiCalibration || {}),
+          [kcId]: cal.nextCalibration,
+        },
+      };
+
+      const tel = buildTelemetryRecord(nextState, {
+        key: `roi-quiz:${kcId}:${Date.now()}`,
+        sourceKind: 'quiz',
+        subj: payload.target.subj,
+        chapId: payload.target.chapId,
+        lessonId: payload.target.lessonId,
+        label: `${payload.target.questionTypeLabel} · 闭环小测(${payload.quizCorrect}/${payload.quizTotal})`,
+        ok: payload.quizCorrect === payload.quizTotal,
+        trap:
+          payload.missedItems && payload.missedItems.length > 0
+            ? '概念混淆'
+            : undefined,
+        input: {
+          timeSec: perItemSec,
+          hesitationCount: payload.quizCorrect < payload.quizTotal ? 1 : 0,
+          answerSwitches: 0,
+          confidence:
+            payload.quizCorrect === payload.quizTotal ? 'sure' : 'unsure',
+        },
+      });
+
+      nextState = {
+        ...nextState,
+        telemetry: {
+          ...nextState.telemetry,
+          [tel.rec.key]: tel.rec,
+        },
+        telemetryStream: [
+          tel.streamEvent,
+          ...(nextState.telemetryStream || []),
+        ].slice(0, 600),
+      };
+
+      if (payload.missedItems && payload.missedItems.length > 0) {
+        payload.missedItems.forEach(({ question, pickedIdx }) => {
+          const myChoice = question.opts[pickedIdx] || `选项 ${pickedIdx + 1}`;
+          const correctChoice =
+            question.opts[question.correctIdx] ||
+            `选项 ${question.correctIdx + 1}`;
+          const trapGuess = question.trapByOpt?.[pickedIdx]
+            ? '审题漏条件'
+            : '概念混淆';
+          nextState = appendMistake(nextState, {
+            subj: payload.target.subj,
+            chapId: payload.target.chapId,
+            lessonId: payload.target.lessonId,
+            kcId,
+            telemetryEventId: tel.streamEvent.id,
+            source: `ROI 闭环小测 · ${question.sourceLabel}`,
+            q: question.stem,
+            myChoice,
+            correctChoice,
+            why: question.why,
+            trap: trapGuess,
+          });
+        });
+      }
+
+      return {
+        ...nextState,
+        kcDimensions: buildKcDimensionsMap(nextState),
+      };
+    });
+
+    setBanner(
+      `ROI 闭环校准（${kcId}）：错误率 ${previewCal.summary.prevErrPct}%→${previewCal.summary.nextErrPct}% · 耗时 ${previewCal.summary.prevTimeMins}→${previewCal.summary.nextTimeMins}m · 把握度 ${previewCal.summary.prevConfidencePct}%→${previewCal.summary.nextConfidencePct}%`
+    );
+  };
+
+  const handleSmartNavigate = (t: string) => {
+    if (t === 'cards:immunity') {
+      setCardsSubTab('immunity');
+      setActiveTab('cards');
+    } else if (t === 'expression:trend') {
+      setExpressionSubTab('trend');
+      setActiveTab('expression');
+    } else if (t === 'expression') {
+      setExpressionSubTab('expression');
+      setActiveTab('expression');
+    } else {
+      setActiveTab(t as TabId);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const hasPriorMastery = (
+    prev: WorkbenchState,
+    chapId?: string,
+    lessonId?: string
+  ): boolean => {
+    const chapIds = new Set<string>();
+    if (chapId) chapIds.add(chapId);
+    if (lessonId) {
+      if (prev.lessons[lessonId]) return true;
+      if ((prev.recallScores[lessonId]?.score || 0) >= 80) return true;
+      (LESSON_CHAP[lessonId] || []).forEach((cid) => chapIds.add(cid));
+    }
+    for (const cid of chapIds) {
+      const hasFamiliarPt = Object.entries(prev.pts).some(
+        ([k, v]) => k.startsWith(`${cid}:`) && v === 2
+      );
+      if (hasFamiliarPt) return true;
+    }
+    return false;
+  };
+
+  const isTransferContextStem = (text?: string): boolean => {
+    if (!text) return false;
+    return /情境|实际|生活|科学前沿|新材料|航天|新能源|生物工程|工艺|流程|实验设计|实验探究|图像|曲线|新高考|模型|迁移/.test(
+      text
+    );
+  };
+
+  const buildTelemetryRecord = (
+    prev: WorkbenchState,
+    opts: {
+      key: string;
+      sourceKind: 'quiz' | 'drill' | 'real' | 'municipal';
+      subj: SubjectKey;
+      chapId?: string;
+      lessonId?: string;
+      realItemId?: string;
+      drillItemId?: string;
+      label: string;
+      ok: boolean;
+      difficulty?: '易' | '中' | '难' | 1 | 2 | 3;
+      isVariant?: boolean;
+      isTransferContext?: boolean;
+      trap?: string;
+      input?: QuestionTelemetryInput;
+    }
+  ): { rec: QuestionAttemptTelemetry; streamEvent: TelemetryEventRecord } => {
+    const timeSec = Math.max(1, Math.round(opts.input?.timeSec ?? 18));
+    const hesitationCount = Math.max(0, Math.round(opts.input?.hesitationCount ?? 0));
+    const answerSwitches = Math.max(0, Math.round(opts.input?.answerSwitches ?? 0));
+    const confidence = opts.input?.confidence || 'sure';
+    const pausePoints = opts.input?.pausePoints || [];
+    const pauseCount = opts.input?.pauseCount ?? pausePoints.length;
+    const longestPauseSec =
+      opts.input?.longestPauseSec ??
+      pausePoints.reduce((mx, p) => Math.max(mx, p.durationSec), 0);
+    const viewedExplanation = Boolean(opts.input?.viewedExplanation);
+    const explanationViewSec = Math.max(0, Math.round(opts.input?.explanationViewSec ?? 0));
+    const helpRequested = Boolean(opts.input?.helpRequested);
+    const helpCount = Math.max(0, Math.round(opts.input?.helpCount ?? (helpRequested ? 1 : 0)));
+    const helpTypes = opts.input?.helpTypes || [];
+    const scratchpadStrokes = opts.input?.scratchpadStrokes;
+    const scratchpadStrokeCount =
+      opts.input?.scratchpadStrokeCount ?? (scratchpadStrokes?.length || 0);
+    const scratchpadNote = opts.input?.scratchpadNote;
+    const hasScratchpad = Boolean(
+      opts.input?.hasScratchpad || scratchpadStrokeCount > 0 || (scratchpadNote && scratchpadNote.trim())
+    );
+    const kcId = resolveKcId({
+      subj: opts.subj,
+      chapId: opts.chapId,
+      lessonId: opts.lessonId,
+      realId: opts.realItemId,
+      drillId: opts.drillItemId,
+    });
+    const inferredVariant =
+      opts.isVariant ??
+      Boolean(
+        opts.difficulty === 2 ||
+          opts.difficulty === 3 ||
+          opts.difficulty === '中' ||
+          opts.difficulty === '难' ||
+          opts.sourceKind === 'drill' ||
+          opts.sourceKind === 'real' ||
+          opts.sourceKind === 'municipal'
+      );
+    const inferredTransfer =
+      opts.isTransferContext ?? isTransferContextStem(opts.label);
+    const sameKcVariantFailed =
+      (prev.telemetryStream || []).some((ev) => ev.kcId === kcId && !ev.ok) ||
+      Object.values(prev.telemetry || {}).some((t) => t.kcId === kcId && !t.ok) ||
+      prev.wrongs.some((w) => !w.mastered && w.kcId === kcId);
+
+    const priorFlag = hasPriorMastery(prev, opts.chapId, opts.lessonId);
+    const cls = classifyQuestionAttempt({
+      ok: opts.ok,
+      timeSec,
+      hesitationCount,
+      answerSwitches,
+      confidence,
+      difficulty: opts.difficulty,
+      priorMasteryFlag: priorFlag,
+      pauseCount,
+      longestPauseSec,
+      helpRequested,
+      viewedExplanation,
+      sameKcVariantFailed,
+      isTransferContext: inferredTransfer,
+    });
+    const eventId = `tel-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const rec: QuestionAttemptTelemetry = {
+      key: opts.key,
+      sourceKind: opts.sourceKind,
+      subj: opts.subj,
+      chapId: opts.chapId,
+      lessonId: opts.lessonId,
+      kcId,
+      label: opts.label,
+      ok: opts.ok,
+      difficulty: opts.difficulty,
+      isVariant: inferredVariant,
+      isTransferContext: inferredTransfer,
+      timeSec,
+      hesitationCount,
+      answerSwitches,
+      confidence,
+      trap: opts.trap,
+      masteryClass: cls.masteryClass,
+      stabilityScore: cls.stabilityScore,
+      reasonText: cls.reasonText,
+      recordedAt: today,
+      pausePoints,
+      pauseCount,
+      longestPauseSec,
+      viewedExplanation,
+      explanationViewSec,
+      helpRequested,
+      helpCount,
+      helpTypes,
+      hasScratchpad,
+      scratchpadStrokeCount,
+      scratchpadStrokes,
+      scratchpadNote,
+    };
+    const streamEvent: TelemetryEventRecord = {
+      ...rec,
+      id: eventId,
+      qKey: opts.key,
+      kcId,
+      pausePoints,
+      pauseCount,
+      longestPauseSec,
+      viewedExplanation,
+      explanationViewSec,
+      helpRequested,
+      helpCount,
+      helpTypes,
+      hasScratchpad,
+      scratchpadStrokeCount,
+      scratchpadStrokes,
+      scratchpadNote,
+    };
+    return { rec, streamEvent };
+  };
+
   const handleToggleLessonDone = (id: string) => {
     setState((prev) => {
       const next = { ...prev.lessons };
       if (next[id]) delete next[id];
       else next[id] = true;
-      return { ...prev, lessons: next };
+      const updated = { ...prev, lessons: next };
+      return { ...updated, kcDimensions: buildKcDimensionsMap(updated) };
     });
   };
 
-  const handleAnswerLessonQuiz = (lesson: Lesson, qi: number, picked: number) => {
+  const handleAnswerLessonQuiz = (
+    lesson: Lesson,
+    qi: number,
+    picked: number,
+    telemetryInput?: QuestionTelemetryInput
+  ) => {
     const q = lesson.quiz[qi];
     if (!q) return;
     const key = `${lesson.id}:${qi}`;
     const ok = picked === q.a;
     setState((prev) => {
       if (prev.quiz[key]) return prev;
+      const matchedTrap = !ok ? q.traps?.find((tr) => tr.oi === picked) : undefined;
+      const trap = !ok ? matchedTrap?.t || '概念混淆' : undefined;
+      const linkedChapId = LESSON_CHAP[lesson.id]?.[0];
+      const { rec, streamEvent } = buildTelemetryRecord(prev, {
+        key: `quiz:${key}`,
+        sourceKind: 'quiz',
+        subj: lesson.chain,
+        chapId: linkedChapId,
+        lessonId: lesson.id,
+        label: `第 ${lesson.no} 讲自测 Q${qi + 1}`,
+        ok,
+        difficulty: q.d,
+        isVariant: q.d >= 2,
+        isTransferContext: isTransferContextStem(q.q),
+        trap,
+        input: telemetryInput,
+      });
       let next: WorkbenchState = {
         ...prev,
         quiz: { ...prev.quiz, [key]: { picked, ok } },
+        telemetry: { ...(prev.telemetry || {}), [rec.key]: rec },
+        telemetryStream: [streamEvent, ...(prev.telemetryStream || [])].slice(0, 400),
       };
       if (!ok) {
-        const matchedTrap = q.traps?.find((tr) => tr.oi === picked);
-        const trap = matchedTrap?.t || '概念混淆';
         const whyNote = matchedTrap?.x ? `${matchedTrap.x}｜${q.why}` : q.why;
         next = appendMistake(next, {
           subj: lesson.chain,
+          chapId: linkedChapId,
           lessonId: lesson.id,
+          kcId: rec.kcId,
+          telemetryEventId: streamEvent.id,
           source: `第 ${lesson.no} 讲自测 Q${qi + 1}`,
           q: q.q,
           myChoice: q.opts[picked],
           correctChoice: q.opts[q.a] || '',
           why: whyNote,
-          trap,
+          trap: trap || '概念混淆',
         });
       }
-      return next;
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
     });
   };
 
@@ -261,14 +844,57 @@ export default function App() {
     setState((prev) => {
       const old = prev.recallScores[lessonId];
       const best = old && old.score > score ? old.score : score;
-      return {
+      const next: WorkbenchState = {
         ...prev,
         recallScores: {
           ...prev.recallScores,
           [lessonId]: { score: best, date: today, verdict },
         },
       };
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
     });
+  };
+
+  const handleSaveOralExplain30 = (
+    lessonId: string,
+    payload: Omit<OralExplain30Record, 'lessonId' | 'date'>
+  ) => {
+    setState((prev) => {
+      const chapId = LESSON_CHAP[lessonId]?.[0];
+      const kcId = payload.kcId || resolveKcId({ lessonId, chapId, subj: 'phy' });
+      const record: OralExplain30Record = {
+        ...payload,
+        lessonId,
+        kcId,
+        date: today,
+      };
+      const oldRecall = prev.recallScores[lessonId];
+      const next: WorkbenchState = {
+        ...prev,
+        oralExplain30: {
+          ...(prev.oralExplain30 || {}),
+          [lessonId]: record,
+        },
+        recallScores: {
+          ...prev.recallScores,
+          [lessonId]: {
+            score: payload.unclear
+              ? Math.min(oldRecall?.score ?? payload.score, payload.score)
+              : Math.max(oldRecall?.score ?? 0, payload.score),
+            date: today,
+            verdict: payload.unclear
+              ? `30s口述卡壳/不清（假会警报 · ${payload.durationSec}s）`
+              : `30s口述清晰过关（${payload.durationSec}s）`,
+          },
+        },
+      };
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
+    });
+    if (payload.unclear) {
+      setBanner('已触发「30 秒口述不清 · 假会警报」，学情孪生已下调该 KC 提取强度与稳定性');
+    } else {
+      setBanner(`30 秒口述自检通过（用时 ${payload.durationSec}s），提取强度已提升`);
+    }
   };
 
   const handleUpdateScores = (
@@ -291,101 +917,171 @@ export default function App() {
     setState((prev) => {
       const cur = prev.pts[key] || 0;
       const nextVal = ((cur + 1) % 3) as 0 | 1 | 2;
-      return { ...prev, pts: { ...prev.pts, [key]: nextVal } };
+      const next = { ...prev, pts: { ...prev.pts, [key]: nextVal } };
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
     });
   };
 
-  const handleAnswerDrill = (item: SichuanDrillItem, picked: number) => {
+  const handleSetPointMastery = (chapId: string, ptIdx: number, val: 0 | 1 | 2) => {
+    const key = `${chapId}:${ptIdx}`;
+    setState((prev) => {
+      const next = {
+        ...prev,
+        pts: { ...prev.pts, [key]: val },
+      };
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
+    });
+    const label = val === 2 ? '熟' : val === 1 ? '模糊' : '未掌握';
+    setBanner(`已将该考点标记为「${label}」并同步重算 ROI 优先级与 7 天轨迹`);
+  };
+
+  const handleAnswerDrill = (
+    item: SichuanDrillItem,
+    picked: number,
+    telemetryInput?: QuestionTelemetryInput
+  ) => {
     if (state.drill[item.id]) return;
     const ok = picked === item.a;
     setState((prev) => {
+      const trap = !ok ? item.traps[picked] || '概念混淆' : undefined;
+      const { rec, streamEvent } = buildTelemetryRecord(prev, {
+        key: `drill:${item.id}`,
+        sourceKind: 'drill',
+        subj: item.subj,
+        chapId: item.chapId,
+        lessonId: item.lessonId,
+        drillItemId: item.id,
+        label: `四川对标特训 · ${item.tag}`,
+        ok,
+        difficulty: item.difficulty,
+        isVariant: true,
+        isTransferContext: isTransferContextStem(`${item.tag} ${item.q}`),
+        trap,
+        input: telemetryInput,
+      });
       let next: WorkbenchState = {
         ...prev,
         drill: { ...prev.drill, [item.id]: { picked, ok } },
+        telemetry: { ...(prev.telemetry || {}), [rec.key]: rec },
+        telemetryStream: [streamEvent, ...(prev.telemetryStream || [])].slice(0, 400),
       };
       if (!ok) {
         next = appendMistake(next, {
           subj: item.subj,
           chapId: item.chapId,
           lessonId: item.lessonId,
+          kcId: rec.kcId,
+          telemetryEventId: streamEvent.id,
           source: `四川对标特训 · ${item.tag}`,
           q: item.q,
           myChoice: item.opts[picked],
           correctChoice: item.opts[item.a] || '',
           why: `${item.why}（避坑：${item.pitfall}）`,
-          trap: item.traps[picked] || '概念混淆',
+          trap: trap || '概念混淆',
         });
       }
-      return next;
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
     });
   };
 
-  const handleAnswerRealMcq = (item: RealExamItem, year: number, picked: number | number[]) => {
+  const handleAnswerRealMcq = (
+    item: RealExamItem,
+    year: number,
+    picked: number | number[],
+    telemetryInput?: QuestionTelemetryInput
+  ) => {
     setState((prev) => {
-      let next: WorkbenchState = {
-        ...prev,
-        real: { ...prev.real, [item.id]: picked },
-      };
       const correctArr = Array.isArray(item.a) ? item.a : [item.a as number];
       const pickedArr = Array.isArray(picked) ? picked : [picked];
       const ok =
         correctArr.length === pickedArr.length &&
         correctArr.every((v) => pickedArr.includes(v));
+      const metaItem = item as RealExamItem & { city?: string; round?: string };
+      const isMunicipal = Boolean(metaItem.city && metaItem.round);
+      const sourceLabel = isMunicipal
+        ? `${metaItem.city}·${metaItem.round}·第${item.no}题`
+        : `${year}真题 第${item.no}题`;
+      const inferredTrap = !ok
+        ? telemetryInput?.trap ||
+          (item.type === 'multi' ? '以偏概全' : item.difficulty === '难' ? '推导跳步' : '审题失误')
+        : undefined;
+      const { rec, streamEvent } = buildTelemetryRecord(prev, {
+        key: `${isMunicipal ? 'municipal' : 'real'}:${item.id}`,
+        sourceKind: isMunicipal ? 'municipal' : 'real',
+        subj: item.subj,
+        chapId: item.chapId,
+        lessonId: item.lesson,
+        realItemId: item.id,
+        label: sourceLabel,
+        ok,
+        difficulty: item.difficulty,
+        isVariant: true,
+        isTransferContext: isTransferContextStem(
+          `${(item.knowledgeTags || []).join(' ')} ${item.q}`
+        ),
+        trap: inferredTrap,
+        input: telemetryInput,
+      });
+
+      let next: WorkbenchState = {
+        ...prev,
+        real: { ...prev.real, [item.id]: picked },
+        telemetry: { ...(prev.telemetry || {}), [rec.key]: rec },
+        telemetryStream: [streamEvent, ...(prev.telemetryStream || [])].slice(0, 400),
+      };
       if (!ok && item.opts) {
-        const metaItem = item as RealExamItem & { city?: string; round?: string };
-        const sourceLabel =
-          metaItem.city && metaItem.round
-            ? `${metaItem.city}·${metaItem.round}·第${item.no}题`
-            : `${year}真题 第${item.no}题`;
         next = appendMistake(next, {
           subj: item.subj,
           lessonId: item.lesson,
           chapId: item.chapId,
+          kcId: rec.kcId,
+          telemetryEventId: streamEvent.id,
           source: sourceLabel,
           q: item.q,
           myChoice: pickedArr.map((i) => item.opts![i]).join(' / '),
           correctChoice: correctArr.map((i) => item.opts![i]).join(' / '),
           why: item.why || '对照真题解析复盘',
-          trap: '审题失误',
+          trap: inferredTrap || '审题失误',
         });
       }
-      return next;
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
     });
   };
 
-  const handleGradeCard = (cardIdx: number, grade: 0 | 1 | 2) => {
+  const handleGradeCard = (cardIdx: number, rating: FsrsRating, retrievalPct?: number) => {
     const key = String(cardIdx);
-    const intervals = [0, 1, 3, 7, 15];
     setState((prev) => {
-      const cur = prev.cardState[key] || { box: 0, due: today, reps: 0 };
-      const nextBox = grade === 0 ? 0 : grade === 1 ? Math.max(1, cur.box) : Math.min(4, cur.box + 1);
-      const due = addDays(today, intervals[nextBox]);
-      return {
+      const nextFsrs = computeNextFsrsState(prev.cardState[key], rating, today, retrievalPct);
+      const next: WorkbenchState = {
         ...prev,
         cardState: {
           ...prev.cardState,
-          [key]: { box: nextBox, due, reps: cur.reps + 1 },
+          [key]: nextFsrs,
         },
       };
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
     });
   };
 
   const handleReviewMistake = (id: string, mastered: boolean) => {
     const intervals = [1, 3, 7, 15];
-    setState((prev) => ({
-      ...prev,
-      wrongs: prev.wrongs.map((w) => {
-        if (w.id !== id) return w;
-        const nextCnt = w.reviewCount + 1;
-        const days = intervals[Math.min(intervals.length - 1, nextCnt)];
-        return {
-          ...w,
-          mastered,
-          reviewCount: nextCnt,
-          nextReviewAt: mastered ? w.nextReviewAt : addDays(today, days),
-        };
-      }),
-    }));
+    setState((prev) => {
+      const next: WorkbenchState = {
+        ...prev,
+        wrongs: prev.wrongs.map((w) => {
+          if (w.id !== id) return w;
+          const nextCnt = w.reviewCount + 1;
+          const days = intervals[Math.min(intervals.length - 1, nextCnt)];
+          return {
+            ...w,
+            mastered,
+            reviewCount: nextCnt,
+            nextReviewAt: mastered ? w.nextReviewAt : addDays(today, days),
+          };
+        }),
+      };
+      return { ...next, kcDimensions: buildKcDimensionsMap(next) };
+    });
   };
 
   const handleDeleteMistake = (id: string) => {
@@ -464,13 +1160,80 @@ export default function App() {
   };
 
   const handleSetMood = (dateStr: string, mood: MoodLevel) => {
-    setState((prev) => ({
-      ...prev,
-      moodByDate: {
-        ...(prev.moodByDate || {}),
-        [dateStr]: mood,
-      },
-    }));
+    setState((prev) => {
+      const existing = prev.energyByDate?.[dateStr] || buildDefaultEnergyCheckIn(prev, dateStr);
+      return {
+        ...prev,
+        moodByDate: {
+          ...(prev.moodByDate || {}),
+          [dateStr]: mood,
+        },
+        energyByDate: {
+          ...(prev.energyByDate || {}),
+          [dateStr]: { ...existing, mood, updatedAt: today },
+        },
+      };
+    });
+  };
+
+  const handleUpdateEnergyCheckIn = (dateStr: string, patch: Partial<EnergyCheckIn>) => {
+    setState((prev) => {
+      const base = prev.energyByDate?.[dateStr] || buildDefaultEnergyCheckIn(prev, dateStr);
+      const nextEntry: EnergyCheckIn = {
+        ...base,
+        ...patch,
+        date: dateStr,
+        updatedAt: today,
+      };
+      return {
+        ...prev,
+        moodByDate: {
+          ...(prev.moodByDate || {}),
+          [dateStr]: nextEntry.mood,
+        },
+        energyByDate: {
+          ...(prev.energyByDate || {}),
+          [dateStr]: nextEntry,
+        },
+      };
+    });
+  };
+
+  const handleLogFlowSession = (minutes: number) => {
+    setState((prev) => {
+      const cur = prev.flowProtectionStats || {
+        protectedSessions: 0,
+        protectedMinutes: 0,
+        anxietyInterventions: 0,
+      };
+      return {
+        ...prev,
+        flowProtectionStats: {
+          ...cur,
+          protectedSessions: cur.protectedSessions + 1,
+          protectedMinutes: cur.protectedMinutes + Math.max(10, minutes),
+        },
+      };
+    });
+    setBanner(`已结束心流保护专注（记入 ${minutes} 分钟深度认知保护时长）`);
+  };
+
+  const handleLogAnxietyIntervention = () => {
+    setState((prev) => {
+      const cur = prev.flowProtectionStats || {
+        protectedSessions: 0,
+        protectedMinutes: 0,
+        anxietyInterventions: 0,
+      };
+      return {
+        ...prev,
+        flowProtectionStats: {
+          ...cur,
+          anxietyInterventions: cur.anxietyInterventions + 1,
+        },
+      };
+    });
+    setBanner('已完成考前生理降噪干预，系统已切换为稳心确定性任务保护节奏');
   };
 
   const handleReset = () => {
@@ -481,31 +1244,66 @@ export default function App() {
   const navItems: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'today', label: '今日作战', icon: Calendar },
     { id: 'teach', label: '讲授 · 知识拓扑', icon: BookOpen },
+    { id: 'principles', label: '第一性原理模型网', icon: Atom },
     { id: 'onepager', label: '速览一页纸', icon: FileText },
     { id: 'diag', label: '诊断与教材清单', icon: Compass },
-    { id: 'real', label: '真题 · 特训 · AI命题', icon: Target },
-    { id: 'cards', label: '记忆卡与错题回炉', icon: Layers },
+    { id: 'real', label: '真题 · 特训 · 模考', icon: Target },
+    { id: 'genes', label: '母题变式 · 阅卷', icon: GitBranch },
+    { id: 'solver', label: '可验证学科推理', icon: ShieldCheck },
+    { id: 'cards', label: '记忆 · 错因免疫', icon: Layers },
+    { id: 'review', label: '复盘 · KC遥测底座', icon: Database },
+    { id: 'strategy', label: '临场策略引擎', icon: Clock },
+    { id: 'expression', label: '表达升格 · 押题', icon: TrendingUp },
+    { id: 'sim', label: '全真仿真模考', icon: ClipboardCheck },
     { id: 'plan', label: '分数推演与方案', icon: Activity },
   ];
 
   const tabMeta: Record<TabId, { title: string; sub: string }> = {
     today: {
       title: '今日作战',
-      sub: '阶段计划 600 分稳态筑基 · 总计划 750 分满分进阶',
+      sub: '睡眠/精力/焦虑实时调度 + 极简零决策聚焦 + 下一步最高 ROI 行动',
     },
     teach: {
       title: '讲授 · 知识拓扑',
-      sub: `${LESSONS.length} 讲底层推导（含 600→750 压轴进阶） + ${CROSS_LINKS.length} 条跨科同构桥 + AI 深度剖析`,
+      sub: `${LESSONS.length} 讲底层推导（含 600→750 压轴进阶） + ${CROSS_LINKS.length} 条跨科同构桥`,
+    },
+    principles: {
+      title: '第一性原理 · 跨科模型网络',
+      sub: '物 ↔ 数 ↔ 化 ↔ 生守恒、极值、速率、平衡与正交同构体系（用 5 套底层公理覆盖全卷高频考法）',
     },
     onepager: { title: '速览一页纸', sub: `${LESSONS.length} 讲高密度核心结论与高频陷阱速扫` },
     diag: {
-      title: '诊断与教材清单',
-      sub: `ROI 优先级计算 · 八大错因画像 · ${ALL_CHAPTERS.length} 章四川教材精确映射`,
+      title: '诊断 · 数字孪生 · 教材清单',
+      sub: `学情数字孪生假会识别 · ROI 优先级 · ${ALL_CHAPTERS.length} 章四川教材映射`,
     },
-    real: { title: '真题 · 特训 · AI命题', sub: '2011–2026 四川真题 + 近10年新高考 I 卷区真题 + AI 主观批改与 MECE 出题' },
+    real: { title: '真题 · 特训 · 模考', sub: '2011–2026 四川真题 + 近10年新高考 I 卷区真题 + 川内名市模考题库' },
+    genes: {
+      title: '母题变式 · 阅卷采分',
+      sub: '36 个四川题型基因三轴变形演化 + 采分点 Diff 阅卷模拟 + 常见扣分话术库',
+    },
+    solver: {
+      title: '可验证学科推理',
+      sub: '物理符号与量纲校验 · 化学线性矩阵配平 · 生物配子贝叶斯推理（附教材/真题出处与置信度）',
+    },
     cards: {
-      title: '记忆卡与错题回炉',
-      sub: `全 ${ALL_CHAPTERS.length} 章 SM-2 记忆卡 + 艾宾浩斯错题消灭流水线`,
+      title: '记忆卡 · 错题 · 错因免疫树',
+      sub: `全 ${ALL_CHAPTERS.length} 章 FSRS-4.5 科学调度 + 六大因果树跨题复发追踪与根因阻断`,
+    },
+    review: {
+      title: '复盘层 · KC 知识图谱与遥测底座',
+      sub: 'KC 编号与前置依赖/真题/教材页 + 7 维遥测事件流 + 个人 KC 错因库（三处引擎同源共吃）',
+    },
+    strategy: {
+      title: '临场策略引擎',
+      sub: '数学/理综分钟切分预算 · 动态题序 · 止损放弃线 · 检查节奏与草稿涂卡规范',
+    },
+    expression: {
+      title: '主观表达升格 · 考情趋势押题',
+      sub: '语英作文升格与生/化长句规范对照 + 2011–2026 真题冷热演进与高概率押题靶单',
+    },
+    sim: {
+      title: '全真仿真模考场',
+      sub: '完整套卷 + 实时计时与应激脱敏预警 + 双向标准机读答题卡 + 自动阅卷归因',
     },
     plan: {
       title: '分数推演与方案',
@@ -639,17 +1437,38 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs shrink-0">
-            <span className="hidden sm:inline font-mono-num text-slate-600 whitespace-nowrap">
+          <div className="flex items-center gap-2 sm:gap-2.5 text-xs shrink-0">
+            <span className="hidden xl:inline font-mono-num text-slate-600 whitespace-nowrap mr-1">
               距验收 <strong className="text-slate-900">D-{dLeft}</strong> 天
             </span>
             <button
               type="button"
+              onClick={() => {
+                setPaletteInitQuery('');
+                setPaletteOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#F8F6F1] px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer whitespace-nowrap shrink-0"
+              title="全局快速检索 (Cmd+K / Ctrl+K)"
+            >
+              <Command className="h-3.5 w-3.5 text-slate-600" />
+              <span className="hidden sm:inline">⌘K 速搜</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCaptureOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100 cursor-pointer whitespace-nowrap shrink-0"
+              title="拍照/截图粘贴 OCR 或语音录题 (Ctrl+.)"
+            >
+              <Camera className="h-3.5 w-3.5 text-blue-700" />
+              <span className="hidden sm:inline">录题</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setShowInstallGuide(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Smartphone className="h-3.5 w-3.5 text-blue-700" />
-              <span>离线安装指南</span>
+              <span className="hidden md:inline">离线安装指南</span>
             </button>
           </div>
         </header>
@@ -668,81 +1487,232 @@ export default function App() {
             <TodayView
               state={state}
               onToggleTask={handleToggleTask}
+              onTogglePoint={handleTogglePoint}
+              onSetPointMastery={handleSetPointMastery}
               onOpenLesson={handleOpenLesson}
+              onOpenPractice={(lessonId) => handleOpenRealExam('2025', lessonId)}
+              onSubmitRoiCalibration={handleSubmitRoiCalibration}
+              onOpenTwin={handleOpenTwin}
               onLogPomo={handleLogPomo}
               onSetMood={handleSetMood}
-              onNavigate={(t) => setActiveTab(t as TabId)}
-              onReviewMistake={handleReviewMistake}
-            />
-          )}
-
-          {activeTab === 'teach' && (
-            <TeachView
-              state={state}
-              curLessonId={curLessonId}
-              onSelectLesson={(id) => setCurLessonId(id)}
-              onToggleLessonDone={handleToggleLessonDone}
-              onTogglePoint={handleTogglePoint}
-              onAnswerQuiz={handleAnswerLessonQuiz}
-              onAnswerDrill={handleAnswerDrill}
-              onAnswerRealMcq={handleAnswerRealMcq}
-              onSaveRecallScore={handleSaveRecallScore}
-              onOpenRealExam={handleOpenRealExam}
-              onOpenSyllabus={handleOpenSyllabus}
-            />
-          )}
-
-          {activeTab === 'onepager' && (
-            <OnePagerView state={state} onOpenLesson={handleOpenLesson} />
-          )}
-
-          {activeTab === 'diag' && (
-            <DiagSyllabusView
-              state={state}
-              initialSubTab={diagNavTarget?.subTab}
-              initialSubj={diagNavTarget?.subj}
-              onUpdateScores={handleUpdateScores}
-              onTogglePoint={handleTogglePoint}
-              onOpenLesson={handleOpenLesson}
-            />
-          )}
-
-          {activeTab === 'real' && (
-            <RealDrillView
-              state={state}
-              initialMode={realNavTarget?.mode}
-              initialYear={realNavTarget?.year}
-              highlightLessonId={realNavTarget?.lessonId}
-              onClearHighlightLesson={() => setRealNavTarget(null)}
-              onInjectExamTemplates={handleInjectExamTemplates}
-              onAnswerDrill={handleAnswerDrill}
-              onAnswerRealMcq={handleAnswerRealMcq}
-              onLogOpenMistake={(payload) => {
-                setState((prev) => appendMistake(prev, payload));
-                setBanner(`已将该题（${SUBJECTS[payload.subj].name} · ${payload.trap}）自动归入错题回炉`);
-              }}
-              onOpenLesson={handleOpenLesson}
-            />
-          )}
-
-          {activeTab === 'cards' && (
-            <CardsMistakesView
-              state={state}
-              onGradeCard={handleGradeCard}
-              onReviewMistake={handleReviewMistake}
-              onDeleteMistake={handleDeleteMistake}
-              onAddManualMistake={(payload) => {
-                setState((prev) => appendMistake(prev, payload));
-                setBanner('已录入错题本并开启艾宾浩斯回炉提醒');
+              onUpdateEnergyCheckIn={handleUpdateEnergyCheckIn}
+              onLogFlowSession={handleLogFlowSession}
+              onLogAnxietyIntervention={handleLogAnxietyIntervention}
+              onNavigate={handleSmartNavigate}
+              onOpenCapture={() => setCaptureOpen(true)}
+              onOpenCommandPalette={() => {
+                setPaletteInitQuery('');
+                setPaletteOpen(true);
               }}
             />
           )}
 
-          {activeTab === 'plan' && (
-            <ScorePlanView state={state} onAddExam={handleAddExam} />
+          {activeTab !== 'today' && (
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+                  正在增量装载工作台模块...
+                </div>
+              }
+            >
+              {activeTab === 'teach' && (
+                <TeachView
+                  state={state}
+                  curLessonId={curLessonId}
+                  onSelectLesson={(id) => setCurLessonId(id)}
+                  onToggleLessonDone={handleToggleLessonDone}
+                  onTogglePoint={handleTogglePoint}
+                  onAnswerQuiz={handleAnswerLessonQuiz}
+                  onAnswerDrill={handleAnswerDrill}
+                  onAnswerRealMcq={handleAnswerRealMcq}
+                  onSaveRecallScore={handleSaveRecallScore}
+                  onSaveOralExplain30={handleSaveOralExplain30}
+                  onOpenRealExam={handleOpenRealExam}
+                  onOpenSyllabus={handleOpenSyllabus}
+                  onOpenPrinciples={() => setActiveTab('principles')}
+                />
+              )}
+
+              {activeTab === 'principles' && (
+                <FirstPrinciplesView
+                  state={state}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenGenes={handleOpenGenes}
+                  onOpenSolver={() => setActiveTab('solver')}
+                />
+              )}
+
+              {activeTab === 'onepager' && (
+                <OnePagerView state={state} onOpenLesson={handleOpenLesson} />
+              )}
+
+              {activeTab === 'diag' && (
+                <DiagSyllabusView
+                  state={state}
+                  initialSubTab={diagNavTarget?.subTab}
+                  initialSubj={diagNavTarget?.subj}
+                  onUpdateScores={handleUpdateScores}
+                  onTogglePoint={handleTogglePoint}
+                  onSetPointMastery={handleSetPointMastery}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenPractice={(lessonId) => handleOpenRealExam('2025', lessonId)}
+                />
+              )}
+
+              {activeTab === 'real' && (
+                <RealDrillView
+                  state={state}
+                  initialMode={realNavTarget?.mode}
+                  initialYear={realNavTarget?.year}
+                  highlightLessonId={realNavTarget?.lessonId}
+                  onClearHighlightLesson={() => setRealNavTarget(null)}
+                  onInjectExamTemplates={handleInjectExamTemplates}
+                  onAnswerDrill={handleAnswerDrill}
+                  onAnswerRealMcq={handleAnswerRealMcq}
+                  onLogOpenMistake={(payload) => {
+                    setState((prev) => appendMistake(prev, payload));
+                    setBanner(
+                      `已将该题（${SUBJECTS[payload.subj].name} · ${payload.trap}）自动归入错题回炉`
+                    );
+                  }}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenGenes={handleOpenGenes}
+                />
+              )}
+
+              {activeTab === 'genes' && (
+                <GeneWorkbenchView
+                  state={state}
+                  initialGeneId={geneTargetId}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenRealDrill={() => {
+                    setRealNavTarget({ mode: 'real' });
+                    setActiveTab('real');
+                  }}
+                />
+              )}
+
+              {activeTab === 'solver' && (
+                <VerifiableSolverView
+                  onOpenGenes={handleOpenGenes}
+                  onOpenSyllabus={handleOpenSyllabus}
+                  onOpenRealExam={handleOpenRealExam}
+                />
+              )}
+
+              {activeTab === 'cards' && (
+                <CardsMistakesView
+                  state={state}
+                  initialSubTab={cardsSubTab}
+                  onGradeCard={handleGradeCard}
+                  onReviewMistake={handleReviewMistake}
+                  onDeleteMistake={handleDeleteMistake}
+                  onAddManualMistake={(payload) => {
+                    setState((prev) => appendMistake(prev, payload));
+                    setBanner('已录入错题本并自动归入错因免疫因果树');
+                  }}
+                  onRecordImmunityCheck={handleRecordImmunityCheck}
+                  onReassignMistakeCausalRoot={handleReassignMistakeCausalRoot}
+                  onOpenStrategyEngine={() => setActiveTab('strategy')}
+                />
+              )}
+
+              {activeTab === 'review' && (
+                <ReviewLayerView
+                  state={state}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenGenes={handleOpenGenes}
+                  onOpenRoi={() => {
+                    setDiagNavTarget({ subTab: 'diag' });
+                    setActiveTab('diag');
+                  }}
+                  onOpenTwin={handleOpenTwin}
+                  onOpenImmunity={() => {
+                    setCardsSubTab('immunity');
+                    setActiveTab('cards');
+                  }}
+                  onReviewMistake={handleReviewMistake}
+                  onSetPointMastery={handleSetPointMastery}
+                />
+              )}
+
+              {activeTab === 'strategy' && (
+                <ExamStrategyView
+                  state={state}
+                  onToggleChecklist={handleToggleStrategyChecklist}
+                  onOpenImmunityTree={() => {
+                    setCardsSubTab('immunity');
+                    setActiveTab('cards');
+                  }}
+                />
+              )}
+
+              {activeTab === 'expression' && (
+                <ExpressionTrendView
+                  state={state}
+                  initialSubTab={expressionSubTab}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenGenes={handleOpenGenes}
+                  onOpenRealExam={handleOpenRealExam}
+                />
+              )}
+
+              {activeTab === 'sim' && (
+                <FullExamSimView
+                  state={state}
+                  onFinishSimulation={handleSaveSimulationRecord}
+                  onOpenLesson={handleOpenLesson}
+                  onOpenImmunity={() => {
+                    setCardsSubTab('immunity');
+                    setActiveTab('cards');
+                  }}
+                />
+              )}
+
+              {activeTab === 'plan' && (
+                <ScorePlanView
+                  state={state}
+                  onAddExam={handleAddExam}
+                  onOpenTwin={handleOpenTwin}
+                />
+              )}
+            </Suspense>
           )}
         </main>
       </div>
+
+      <CommandPalette
+        open={paletteOpen}
+        initialQuery={paletteInitQuery}
+        wrongs={state.wrongs}
+        onClose={() => setPaletteOpen(false)}
+        onNavigateTab={handleSmartNavigate}
+        onNavigateSearchHit={handleNavigateSearchHit}
+        onOpenCapture={() => {
+          setPaletteOpen(false);
+          setCaptureOpen(true);
+        }}
+      />
+
+      <QuickCaptureModal
+        open={captureOpen}
+        onClose={() => setCaptureOpen(false)}
+        onSaveMistake={(payload) => {
+          setState((prev) => appendMistake(prev, payload));
+          setBanner(
+            `已将识别题目（${SUBJECTS[payload.subj].name} · ${payload.trap}）录入错题与 IndexedDB 索引`
+          );
+        }}
+        onSearchInPalette={(q) => {
+          setCaptureOpen(false);
+          setPaletteInitQuery(q);
+          setPaletteOpen(true);
+        }}
+        onOpenSolver={() => {
+          setCaptureOpen(false);
+          setActiveTab('solver');
+        }}
+      />
 
       {showInstallGuide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">

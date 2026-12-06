@@ -1,0 +1,317 @@
+import {
+  DailyTaskItem,
+  clamp,
+  getSprintDayMeta,
+  todayIso,
+} from '../data/curriculum';
+import {
+  DifficultyCeiling,
+  EnergyCheckIn,
+  EnergyRegimeId,
+  EnergyScheduleAdaptation,
+  MoodLevel,
+  WorkbenchState,
+} from '../types/workbench';
+import { getRoiDailyTasks } from './roiEngine';
+
+export interface EnergyAdaptedTaskItem extends DailyTaskItem {
+  adaptationTag:
+    | '高阶攻坚适配'
+    | '已自动降难稳分'
+    | '已拆分为微专注块'
+    | '考前稳心保底'
+    | '心流黄金保护块'
+    | '生理/情绪恢复块';
+  energyAdvice: string;
+  isDeferred?: boolean;
+  flowProtected?: boolean;
+}
+
+export function buildDefaultEnergyCheckIn(
+  state: WorkbenchState,
+  dateStr: string
+): EnergyCheckIn {
+  const mood: MoodLevel = state.moodByDate?.[dateStr] || 'steady';
+  const dayMeta = getSprintDayMeta(dateStr);
+
+  const moodDefaults: Record<
+    MoodLevel,
+    { sleepHours: number; sleepQuality: 1 | 2 | 3 | 4 | 5; energyLevel: 1 | 2 | 3 | 4 | 5; anxietyScore: number }
+  > = {
+    flow: { sleepHours: 7.8, sleepQuality: 4, energyLevel: 5, anxietyScore: 2 },
+    steady: { sleepHours: 7.3, sleepQuality: 4, energyLevel: 4, anxietyScore: 3 },
+    tired: { sleepHours: 6.0, sleepQuality: 2, energyLevel: 2, anxietyScore: 5 },
+    anxious: { sleepHours: 6.3, sleepQuality: 2, energyLevel: 3, anxietyScore: 8 },
+  };
+
+  const base = moodDefaults[mood];
+  const wavePenalty = dayMeta.wave.loadPct < 70 ? 0 : 0;
+  return {
+    date: dateStr,
+    sleepHours: base.sleepHours,
+    sleepQuality: base.sleepQuality,
+    energyLevel: base.energyLevel,
+    anxietyScore: clamp(base.anxietyScore + wavePenalty, 0, 10),
+    mood,
+    caffeineOrSportDone: false,
+    updatedAt: todayIso(),
+  };
+}
+
+export function getEnergyCheckInForDate(
+  state: WorkbenchState,
+  dateStr: string
+): EnergyCheckIn {
+  const stored = state.energyByDate?.[dateStr];
+  if (stored) return stored;
+  return buildDefaultEnergyCheckIn(state, dateStr);
+}
+
+export function computeEnergyScheduleAdaptation(
+  state: WorkbenchState,
+  dateStr: string
+): EnergyScheduleAdaptation {
+  const checkIn = getEnergyCheckInForDate(state, dateStr);
+  const dayMeta = getSprintDayMeta(dateStr);
+
+  // Physiological readiness index (0 - 100)
+  // Sleep target is 7.5h; deficit penalizes prefrontal executive function heavily
+  const sleepScore = clamp(((checkIn.sleepHours - 4.5) / 3.5) * 35, 0, 35);
+  const sleepQualScore = ((checkIn.sleepQuality - 1) / 4) * 15; // 0..15
+  const energyRawScore = ((checkIn.energyLevel - 1) / 4) * 35; // 0..35
+  const anxietyClearScore = ((10 - checkIn.anxietyScore) / 10) * 15; // 0..15
+  const recoveryPenalty = dayMeta.isRecoveryDay ? 6 : 0;
+
+  const readinessScore = Math.round(
+    clamp(
+      sleepScore + sleepQualScore + energyRawScore + anxietyClearScore - recoveryPenalty,
+      12,
+      98
+    )
+  );
+
+  // Burnout & cognitive collapse risk (0 - 100)
+  const sleepDeficitRisk = Math.max(0, 7.2 - checkIn.sleepHours) * 16;
+  const anxietyRisk = checkIn.anxietyScore * 4.8;
+  const lowEnergyRisk = (5 - checkIn.energyLevel) * 7;
+  const burnoutRiskPct = Math.round(
+    clamp(sleepDeficitRisk + anxietyRisk + lowEnergyRisk, 6, 96)
+  );
+
+  let regime: EnergyRegimeId = 'steady_focus';
+  let difficultyCeiling: DifficultyCeiling = 'medium_steady';
+  let regimeTitle = '稳态推进区 · 常规难度预算';
+  let regimeSummary =
+    '当前睡眠与精力处于可维持水平，按标准 45m 专注块推进高频中档与错题闭环。';
+  let difficultyLabel = '允许中档高频 + 1 项核心突破';
+  let recommendedBlockMins = 45;
+  let recommendedBreakMins = 10;
+  let dailyLoadRatioPct = 95;
+  let flowShieldRecommended = false;
+  let anxietyProtocolRequired = false;
+  let interventionTitle = '节律微维护：每块结束强制远眺 2 分钟';
+  let interventionSteps = [
+    '每完成 1 个专注块起身倒水、看窗外远景 2 分钟，重置视觉调节肌肉。',
+    '17:30 严格停笔有氧运动，保持夜间皮质醇回落与深睡比例。',
+  ];
+
+  if (checkIn.anxietyScore >= 7 || checkIn.mood === 'anxious') {
+    regime = 'anxiety_deescalate';
+    difficultyCeiling = 'foundation_only';
+    regimeTitle = '考前焦虑干预态 · 稳心确定性护航';
+    regimeSummary =
+      '系统识别到高焦虑负载（交感神经偏亢）：立即切换“高可控、必得分任务流”，封存生僻压轴与整套模考估分，先通过生理呼吸降噪恢复前额叶控制感。';
+    difficultyLabel = '仅放行「高稳分基础 + 熟题巩固」（封存压轴难题）';
+    recommendedBlockMins = 25;
+    recommendedBreakMins = 10;
+    dailyLoadRatioPct = 58;
+    flowShieldRecommended = false;
+    anxietyProtocolRequired = true;
+    interventionTitle = '考前焦虑急救协议（生理叹息 + 掌控感重建）';
+    interventionSteps = [
+      '先启动下方「4-7-8 降噪呼吸引导」完成 3 轮（约 60 秒），直接把心率与紧绷感拉回基线。',
+      '接下来 2 个 25 分钟块只做“确定会做”的教材结论默写与基础拿分题，主动积攒 2 次连续正反馈。',
+      '暂停看分数预测与他人物化排名；傍晚快走 25 分钟代谢压力激素。',
+    ];
+  } else if (
+    checkIn.sleepHours < 6.5 ||
+    checkIn.energyLevel <= 2 ||
+    readinessScore < 52 ||
+    checkIn.mood === 'tired'
+  ) {
+    regime = 'fatigue_repair';
+    difficultyCeiling = 'foundation_only';
+    regimeTitle = '低电防枯竭态 · 自动降难拆块';
+    regimeSummary =
+      '睡眠不足或大脑疲劳时强啃高难计算极易产生“虚假失误”与习得性无助。已自动将任务降级为「记忆卡片提取 + 教材结论 + 错题温习」，并把块长压缩到 25 分钟。';
+    difficultyLabel = '自动降难：暂停高压新题，转攻低耗提取与修复';
+    recommendedBlockMins = 25;
+    recommendedBreakMins = 8;
+    dailyLoadRatioPct = 62;
+    flowShieldRecommended = false;
+    anxietyProtocolRequired = checkIn.anxietyScore >= 5;
+    interventionTitle = '前额叶低电修复处方（防无效耗竭）';
+    interventionSteps = [
+      '午间闭目小睡 20–25 分钟（切勿超过 35 分钟以免进入深睡惰性）。',
+      '将物理/数学大题换成 FSRS 卡片提取或生物/化学规范话术跟读，保持成绩不滑坡且不耗竭。',
+      '今晚 22:00 前关闭屏幕，优先补足 7.5–8 小时睡眠，睡眠本身即记忆巩固。',
+    ];
+  } else if (
+    readinessScore >= 78 &&
+    checkIn.energyLevel >= 4 &&
+    checkIn.sleepHours >= 7.2 &&
+    !dayMeta.isRecoveryDay
+  ) {
+    regime = 'peak_flow';
+    difficultyCeiling = 'hard_allowed';
+    regimeTitle = '巅峰心流态 · 黄金攻坚 + 心流盾开启';
+    regimeSummary =
+      '睡眠充足且认知带宽充沛（' +
+      readinessScore +
+      '/100）：上午黄金窗已解锁「750 压轴 / 第一性原理同构难题」，并建议开启心流保护盾屏蔽次要弹窗与多任务切换。';
+    difficultyLabel = '解锁高阶压轴 & 跨科第一性原理突破';
+    recommendedBlockMins = 50;
+    recommendedBreakMins = 12;
+    dailyLoadRatioPct = 108;
+    flowShieldRecommended = true;
+    anxietyProtocolRequired = false;
+    interventionTitle = '心流深度保护协议（防止过度透支）';
+    interventionSteps = [
+      '开启「心流保护盾」后连续专注 50 分钟，期间禁止看手机消息或中途切换科目。',
+      '上午集中吃掉 1–2 个高难卡点即可见好就收，绝不透支晚间睡眠时间。',
+    ];
+  } else if (dayMeta.isRecoveryDay) {
+    regime = 'fatigue_repair';
+    difficultyCeiling = 'medium_steady';
+    regimeTitle = '第 5 日 4+1 恢复缓冲日 · 强制减负';
+    regimeSummary =
+      '今天处于冲刺节律第 5 日缓冲窗口：即便主观感觉还行，仍主动减负 35%，守住长期稳态防后期崩盘。';
+    difficultyLabel = '4+1 缓冲上限：中档稳分 + 早收工运动';
+    recommendedBlockMins = 35;
+    recommendedBreakMins = 10;
+    dailyLoadRatioPct = 68;
+    flowShieldRecommended = false;
+    anxietyProtocolRequired = false;
+  }
+
+  return {
+    checkIn,
+    readinessScore,
+    burnoutRiskPct,
+    regime,
+    regimeTitle,
+    regimeSummary,
+    difficultyCeiling,
+    difficultyLabel,
+    recommendedBlockMins,
+    recommendedBreakMins,
+    dailyLoadRatioPct,
+    flowShieldRecommended,
+    anxietyProtocolRequired,
+    interventionTitle,
+    interventionSteps,
+  };
+}
+
+export function getEnergyAdaptedDailyTasks(
+  dateStr: string,
+  state: WorkbenchState,
+  mode: 'roi' | 'sequential' = 'roi'
+): {
+  adaptation: EnergyScheduleAdaptation;
+  tasks: EnergyAdaptedTaskItem[];
+} {
+  const adaptation = computeEnergyScheduleAdaptation(state, dateStr);
+  const rawTasks = getRoiDailyTasks(dateStr, state, mode);
+
+  const tasks: EnergyAdaptedTaskItem[] = [];
+
+  rawTasks.forEach((task, idx) => {
+    if (task.subj === 'mix') {
+      const isHealth = task.id.includes('health') || task.id.includes('m2');
+      tasks.push({
+        ...task,
+        adaptationTag: isHealth ? '生理/情绪恢复块' : '考前稳心保底',
+        energyAdvice:
+          adaptation.regime === 'anxiety_deescalate'
+            ? '低负担稳心块：不计时不计错，纯找回掌控感'
+            : '按生理节律自动保留的记忆固化/恢复块',
+      });
+      return;
+    }
+
+    if (adaptation.regime === 'peak_flow') {
+      const isGolden = idx === 0 || idx === 1;
+      tasks.push({
+        ...task,
+        dur: isGolden ? Math.min(95, task.dur) : task.dur,
+        adaptationTag: isGolden ? '心流黄金保护块' : '高阶攻坚适配',
+        flowProtected: isGolden,
+        energyAdvice: isGolden
+          ? `精力充沛（带宽 ${adaptation.readinessScore}/100）：建议开 50m 心流护盾，直攻硬核推导与第一性变式`
+          : '顺势推进高频核心点，避免拖延到睡前',
+      });
+    } else if (adaptation.regime === 'fatigue_repair') {
+      const isHeavySlot = idx >= 3;
+      if (isHeavySlot) {
+        tasks.push({
+          ...task,
+          dur: 20,
+          isDeferred: true,
+          adaptationTag: '已自动降难稳分',
+          act: '精力保护 · 本块已延后，仅用 15 分钟快速浏览对应一页纸/黑体字',
+          desc: '检测到当前睡眠或脑力偏低，系统自动拦截高耗能计算，防止无效疲劳与次日反弹。',
+          energyAdvice: '降载节省约 60 分钟，建议转用于午休或 22:00 早睡补觉',
+        });
+      } else {
+        tasks.push({
+          ...task,
+          dur: 25,
+          adaptationTag: '已拆分为微专注块',
+          act: `微块降难（25m 轻量巩固 · 停做压轴）：${task.roiMeta?.questionTypeLabel || task.name}`,
+          desc: '只回顾讲义核心结论与 3 道基础母题例题，不在低精力时硬磨复杂运算。',
+          energyAdvice: '已从高耗长块拆成 25m 微专注块，每做完 1 块休息 8 分钟',
+        });
+      }
+    } else if (adaptation.regime === 'anxiety_deescalate') {
+      const keepSimple = idx <= 1;
+      tasks.push({
+        ...task,
+        dur: 25,
+        isDeferred: !keepSimple,
+        adaptationTag: '考前稳心保底',
+        act: keepSimple
+          ? '稳心确定性胜率块 · 只做最熟悉教材基础与稳拿分小题'
+          : '焦虑护航 · 本段已调轻为可选散步/轻听英语语料',
+        desc: keepSimple
+          ? '先完成 2 分钟 4-7-8 深呼吸，再做 5 道一定做对的基础题重建“我能掌控”的生理体验。'
+          : '高焦虑状态下继续高压刷题回报率极低且加重回避；今日以“守住底盘 + 户外运动”为最优解。',
+        energyAdvice: '考前焦虑干预激活：重在恢复确定感而非加量',
+      });
+    } else {
+      tasks.push({
+        ...task,
+        adaptationTag: idx === 0 ? '高阶攻坚适配' : '考前稳心保底',
+        energyAdvice: `按今日精力匹配：建议单块专注 ${adaptation.recommendedBlockMins} 分钟 + 休 ${adaptation.recommendedBreakMins} 分钟`,
+      });
+    }
+  });
+
+  // If anxiety intervention required, prepend an interactive 3-minute physiological reset task
+  if (adaptation.anxietyProtocolRequired) {
+    tasks.unshift({
+      id: `${dateStr}-anxiety-reset`,
+      subj: 'mix',
+      name: '考前焦虑急救 · 4-7-8 呼吸与认知降噪（3 分钟）',
+      full: '考前焦虑生理干预',
+      act: '激活副交感神经，清空灾难化念头后再开笔',
+      desc: '请在今日作战顶部精力舱点击「开启 4-7-8 呼吸节拍器」，做完 3 轮深慢呼吸并勾选 3 句脱敏确认。',
+      time: '开工前 3 分钟',
+      dur: 3,
+      adaptationTag: '生理/情绪恢复块',
+      energyAdvice: `当前焦虑指数 ${adaptation.checkIn.anxietyScore}/10 · 先稳身体再看题`,
+    });
+  }
+
+  return { adaptation, tasks };
+}

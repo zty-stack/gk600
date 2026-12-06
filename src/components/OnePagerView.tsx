@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { LESSONS, LESSON_BY_NO, ONEPAGER, SUBJECTS, SUBJECT_INK, SUBJECT_ORDER } from '../data/curriculum';
 import { SubjectKey, WorkbenchState } from '../types/workbench';
+import { SciText } from '../utils/sciText';
 
 interface OnePagerViewProps {
   state: WorkbenchState;
@@ -93,19 +94,19 @@ export const OnePagerView: React.FC<OnePagerViewProps> = ({ state, onOpenLesson 
                             >
                               {item.no}
                             </span>
-                            {item.title}
+                            <SciText text={item.title} />
                           </div>
                           {done && (
                             <span className="text-[11px] font-bold text-emerald-700">已学</span>
                           )}
                         </div>
 
-                        <p className="text-xs leading-relaxed text-slate-700">{item.nail}</p>
+                        <SciText as="p" className="text-xs leading-relaxed text-slate-700" text={item.nail} />
 
                         {item.warn && (
                           <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 space-y-1">
                             <div className="text-[11px] font-bold text-amber-800">最易丢分点</div>
-                            <p className="text-[11px] leading-relaxed text-slate-700">{item.warn}</p>
+                            <SciText as="p" className="text-[11px] leading-relaxed text-slate-700" text={item.warn} />
                           </div>
                         )}
                       </div>

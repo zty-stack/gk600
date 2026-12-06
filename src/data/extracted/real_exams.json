@@ -337,7 +337,7 @@
         "type": "open",
         "lesson": "phy17",
         "q": "“验证力的平行四边形定则”实验：用一只测力计将橡皮筋 P 端沿 y 轴从 A 点拉至原点 O，读出拉力 F；再用两个测力计同时拉至 O 点，读出 F₁=4.2 N、F₂=5.6 N。求 F 的大小、F合 的大小、F合 与 F 夹角的正切值。",
-        "ans": "F = 4.0 N；F合 = 4.0 N；tanθ = 0.05",
+        "a": "F = 4.0 N；F合 = 4.0 N；tanθ = 0.05",
         "why": "读数由测力计最小分度决定；F合 由作图后按标度量出线段长度换算；偏差在允许范围内即验证了平行四边形定则。这道题考的是“等效替代”——两次都把同一点拉到同一位置。"
       },
       {
@@ -347,7 +347,7 @@
         "type": "open",
         "lesson": "phy17",
         "q": "多用电表：表头满偏电流 250 μA、内阻 480 Ω，五个挡位为直流电压 1 V 和 5 V、直流电流 1 mA 和 2.5 mA、欧姆 ×100 Ω。求：A 端接什么表笔；R₁+R₂ 与 R₄ 的值；B 端接“1”“3”“5”时的读数。",
-        "ans": "黑表笔；R₁+R₂=160 Ω，R₄=880 Ω；1.47 mA、1.10×10³ Ω、2.95 V",
+        "a": "黑表笔；R₁+R₂=160 Ω，R₄=880 Ω；1.47 mA、1.10×10³ Ω、2.95 V",
         "why": "欧姆挡内部电源正极接黑表笔，所以 A 端接黑笔。电流挡靠并联分流电阻扩量程，电压挡靠串联分压电阻扩量程。欧姆挡读数要乘倍率。"
       },
       {
@@ -357,7 +357,7 @@
         "type": "open",
         "lesson": "p3",
         "q": "滑块 A（1 kg）和 B（5 kg）放在静止于水平地面的木板（4 kg）两端，两者与木板间 μ₁=0.5，木板与地面间 μ₂=0.1。A、B 同时以 3 m/s 相向滑动，A、B 相遇时 A 与木板恰好相对静止。求：①B 与木板相对静止时木板的速度；②A、B 开始运动时两者之间的距离。",
-        "ans": "① 1 m/s；② 1.9 m",
+        "a": "① 1 m/s；② 1.9 m",
         "why": "分阶段处理：先分别对 A、B、木板列牛顿第二定律，找 B 与木板共速的时刻；共速后 B 与木板作为整体再加速，A 继续减速。每一阶段的末状态就是下一阶段的初状态，这是板块模型的标准解法。"
       },
       {
@@ -366,8 +366,8 @@
         "no": "9(Ⅱ)",
         "type": "open",
         "lesson": "ch14",
-        "q": "由铬铁矿（主要成分 FeO·Cr₂O₃，含硅、铝杂质）制备 K₂Cr₂O₇：①熔融氧化（FeO·Cr₂O₃ + Na₂CO₃ + NaNO₃ → Na₂CrO₄ + Fe₂O₃ + CO₂ + NaNO₂）；②水浸、过滤；③调 pH；④加 KCl 蒸发浓缩、冷却结晶。求：配平后 FeO·Cr₂O₃ 与 NaNO₃ 的系数比；调 pH 变大的方向与离子方程式；冷却到哪个温度产品最多。",
-        "ans": "2∶7；pH 变小，2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O；冷却到 10 ℃",
+        "q": "由铬铁矿（主要成分 FeO·Cr₂O₃，含硅、铝杂质）制备 K₂Cr₂O₇：①熔融氧化（FeO·Cr₂O₃ + Na₂CO₃ + NaNO₃ → Na₂CrO₄ + Fe₂O₃ + CO₂ + NaNO₂）；②水浸、过滤；③调 pH；④加 KCl 蒸发浓缩、冷却结晶。求：配平后 FeO·Cr₂O₃ 与 NaNO₃ 的系数比；调 pH 时使 Cr₂O₇²⁻ 增多的调节方向与离子方程式；冷却到哪个温度产品最多。",
+        "a": "2∶7；调小 pH，2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O；冷却到 10 ℃",
         "why": "FeO·Cr₂O₃ 中 Cr 从 +3 升到 +6，每 1 mol 转移 7 mol 电子；NaNO₃ 中 N 从 +5 降到 +3，每 1 mol 得 2 mol 电子，故系数比 2∶7。增大 H⁺ 浓度使 CrO₄²⁻ 转化为 Cr₂O₇²⁻ 的平衡右移。K₂Cr₂O₇ 溶解度随温度降低而显著减小，10 ℃ 析出最多。"
       },
       {
@@ -376,8 +376,8 @@
         "no": "10(Ⅱ)",
         "type": "open",
         "lesson": "c3",
-        "q": "已知：①As(s)+H₂(g)+2O₂(g)=H₃AsO₄(s)，ΔH₁；②H₂(g)+½O₂(g)=H₂O(l)，ΔH₂；③2As(s)+O₂(g)=As₂O₅(s)，ΔH₃。求反应 As₂O₅(s)+3H₂O(l)=2H₃AsO₄(s) 的 ΔH。",
-        "ans": "ΔH = 2ΔH₁ − 3ΔH₂ − ΔH₃",
+        "q": "已知：①As(s) + (3/2)H₂(g) + 2O₂(g) = H₃AsO₄(s)，ΔH₁；②H₂(g) + ½O₂(g) = H₂O(l)，ΔH₂；③2As(s) + (5/2)O₂(g) = As₂O₅(s)，ΔH₃。求反应 As₂O₅(s) + 3H₂O(l) = 2H₃AsO₄(s) 的 ΔH。",
+        "a": "ΔH = 2ΔH₁ − 3ΔH₂ − ΔH₃",
         "why": "目标式 = ①×2 − ②×3 − ③。盖斯定律：方程式怎么加减，ΔH 就怎么加减；乘系数时 ΔH 同乘，逆写时变号。"
       },
       {
@@ -387,7 +387,7 @@
         "type": "open",
         "lesson": "bi8",
         "q": "已知三对等位基因 A/a、B/b、E/e 分别控制有眼/无眼、正常刚毛/小刚毛、正常翅/残翅，现有三个纯合品系。请设计实验判断这三对基因是否分别位于三对染色体上；并设计实验判断其中两对基因是否都位于 X 染色体上。",
-        "ans": "① 选①×②、②×③、①×③三个杂交组合，分别得 F₁ 和 F₂；若各组合 F₂ 均出现四种表现型且比例为 9∶3∶3∶1，则三对基因分别位于三对染色体上。② 选①×②做正反交，观察 F₁ 雄性个体的表现型；若正反交 F₁ 雄性在“有眼/无眼、正常刚毛/小刚毛”两对性状上表现均不同，则两对基因都位于 X 染色体上。",
+        "a": "① 选①×②、②×③、①×③三个杂交组合，分别得 F₁ 和 F₂；若各组合 F₂ 均出现四种表现型且比例为 9∶3∶3∶1，则三对基因分别位于三对染色体上。② 选①×②做正反交，观察 F₁ 雄性个体的表现型；若正反交 F₁ 雄性在“有眼/无眼、正常刚毛/小刚毛”两对性状上表现均不同，则两对基因都位于 X 染色体上。",
         "why": "判断“是否位于三对染色体上”，本质是拆成三个“两对基因是否独立”的问题，用 9∶3∶3∶1 做判据。判断“是否伴 X”，用正反交看雄性——伴 X 时雄性只从母亲得到 X，正反交结果必然不同。"
       },
       {
@@ -396,9 +396,9 @@
         "no": "21",
         "type": "open",
         "lesson": "ma3",
-        "q": "已知函数 f(x) = x − 1 − a·ln x。（1）若 f(x) ≥ 0，求 a 的值；（2）设 m 为整数，且对于任意正整数 n，f(n) < m，求 m 的最小值。",
-        "ans": "（1）a = 1；（2）m 的最小值为 3",
-        "why": "（1）f(1)=0，所以 x=1 必须是极小值点，f′(1)=1−a=0 得 a=1，再验证此时 f(x)≥0 恒成立。（2）由（1）知 ln n ≤ n−1，据此对 f(n) 放缩，再找最小的整数 m。"
+        "q": "已知函数 f(x) = x − 1 − a·ln x。（1）若 f(x) ≥ 0，求 a 的值；（2）设 m 为整数，且对于任意正整数 n，(1 + 1/2)(1 + 1/2²)···(1 + 1/2ⁿ) < m，求 m 的最小值。",
+        "a": "（1）a = 1；（2）m 的最小值为 3",
+        "why": "（1）f(1)=0，所以 x=1 必须是极小值点，f′(1)=1−a=0 得 a=1，再验证此时 f(x)≥0 恒成立。（2）由（1）知 ln x ≤ x−1（x > 0），令 x = 1 + 1/2ᵏ 得 ln(1 + 1/2ᵏ) < 1/2ᵏ，累加得 ln[(1+1/2)(1+1/2²)···(1+1/2ⁿ)] < Σ(1/2ᵏ) = 1 − 1/2ⁿ < 1，故连乘积 < e < 3；又 n = 3 时 (3/2)(5/4)(9/8) = 135/64 > 2，故 m 的最小值为 3。"
       },
       {
         "id": "yw1",
@@ -477,7 +477,7 @@
         "mat": "yw-m2",
         "score": "5 分",
         "q": "结合上下文，分析文中画横线的句子的含意：「可能干什么都一样的吧？」",
-        "ans": "①裁缝作为辛苦的谋生行当，看起来与其他行当一样，都要付出辛劳；②但在做裁缝的过程中，对生活有了难忘的经验和体会，不由得对这一行当产生了特殊感情，感到它有独特意义。",
+        "a": "①裁缝作为辛苦的谋生行当，看起来与其他行当一样，都要付出辛劳；②但在做裁缝的过程中，对生活有了难忘的经验和体会，不由得对这一行当产生了特殊感情，感到它有独特意义。",
         "why": "这类「分析含意」题必须答出**两层**：字面义 + 深层义。只写「干什么都辛苦」只得一半分，因为漏掉了转折——「一样」是自嘲的起点，后半段「不是说拆就能拆得掉」才是作者真正要说的：这份辛苦里长出了感情。"
       },
       {
@@ -489,7 +489,7 @@
         "mat": "yw-m2",
         "score": "6 分",
         "q": "本文的语言充满生活气息，请结合全文对此加以赏析。",
-        "ans": "①语言生活化、口语化，亲切自然；②人物对话有地域特点，鲜活真实；③整体上形成了明快风趣的语言风格，率真不做作。",
+        "a": "①语言生活化、口语化，亲切自然；②人物对话有地域特点，鲜活真实；③整体上形成了明快风趣的语言风格，率真不做作。",
         "why": "「赏析语言」题的得分结构是「特点 + 例子 + 效果」，三点各 2 分。注意三点的层次：用词（口语化）→ 对话（地域特点）→ 整体风格（明快风趣）。只写「生动形象、富有感染力」这种空话，一分不给——因为那是套话，不是这篇的特点。"
       },
       {
@@ -523,7 +523,7 @@
         "mat": "yw-m3",
         "score": "4 分",
         "q": "根据上述材料，概括说明博物馆在科研方面的作用。",
-        "ans": "①依托藏品开展的科研活动能够产出丰富的科研成果；②博物馆可以整合一个地区的科研力量（整合学校和研究机构的学者、教师），成为地区的文史研究中心。",
+        "a": "①依托藏品开展的科研活动能够产出丰富的科研成果；②博物馆可以整合一个地区的科研力量（整合学校和研究机构的学者、教师），成为地区的文史研究中心。",
         "why": "「概括」题只答材料里明写的，不加自己的推论。4 分两点的分配很固定：一点讲「出成果」（依托藏品），一点讲「聚人才」（整合力量）。答题时先回材料一找「科研」二字出现的句子，两句就是两点。"
       },
       {
@@ -586,7 +586,7 @@
         "mat": "yw-m4",
         "score": "10 分",
         "q": "把文中画横线的句子翻译成现代汉语。（1）将曰：「此事，申饬边臣岂不可，何以使为？」禧惭不能对。（2）章惇为相，与蔡卞同肆罗织，贬谪元祐诸臣，奏发司马光墓。",
-        "ans": "（1）许将说：「这件事，指示边地官员办理不就行了，要派使者做什么呢？」萧禧羞惭不能回答。（2）章惇担任宰相，与蔡卞一起恣意罗织诬陷，贬斥元祐旧臣，奏请开挖司马光坟墓。",
+        "a": "（1）许将说：「这件事，指示边地官员办理不就行了，要派使者做什么呢？」萧禧羞惭不能回答。（2）章惇担任宰相，与蔡卞一起恣意罗织诬陷，贬斥元祐旧臣，奏请开挖司马光坟墓。",
         "why": "采分点逐个落实：（1）「申饬」是斥责、指示，「岂不」是反问，「何以……为」是固定句式「要……做什么」，三个点各 1 分，句意 2 分；（2）「肆」是恣意、大肆，「罗织」是罗织罪名，「发」是打开（坟墓），三点各 1 分，句意 2 分。翻译题丢分几乎全在「大意对了但关键词没落实」。"
       },
       {
@@ -620,7 +620,7 @@
         "mat": "yw-m5",
         "score": "6 分",
         "q": "请从「戏赠」入手，结合全诗，分析作者表达的情感态度。",
-        "ans": "①诗人戏谑友人，夸耀自己，通过诙谐的态度表现出对文学成就的自得；②诗歌并非全是戏言，也透露出一丝对自己现实境况的无奈与自嘲。",
+        "a": "①诗人戏谑友人，夸耀自己，通过诙谐的态度表现出对文学成就的自得；②诗歌并非全是戏言，也透露出一丝对自己现实境况的无奈与自嘲。",
         "why": "题干已经给了抓手「戏赠」，答题必须顺着它走三步：戏在哪里（偷格律、短李、气粗言语大）→ 夸是什么（自得）→ 戏的背后是什么（现实无分、只能寄望身后）。只答「自得」得一半，漏掉「自嘲与无奈」这层，6 分只能拿 3 分。"
       },
       {
@@ -631,7 +631,7 @@
         "lesson": "cn5",
         "score": "5 分",
         "q": "补写出下列句子中的空缺部分。（1）《荀子·劝学》中强调了积累的重要。以积土成山、积水成渊可以兴风雨、生蛟龙设喻，引出「______，______，______」的观点。（2）杜甫《茅屋为秋风所破歌》中，「______，______」两句写狂风停止之后云层变得墨黑，天色马上暗下来，引出下文屋破又遭连夜雨的境况。",
-        "ans": "（1）积善成德，而神明自得，圣心备焉。（2）俄顷风定云墨色，秋天漠漠向昏黑。",
+        "a": "（1）积善成德，而神明自得，圣心备焉。（2）俄顷风定云墨色，秋天漠漠向昏黑。",
         "why": "情境默写的关键是先定位到句子再写字。「积善成德」三个空是「德、得、备」，最容易错的字是「焉」（不是「矣」）和「俄顷」的「顷」。写错一个字，整句 0 分，没有部分分。"
       },
       {
@@ -675,7 +675,7 @@
         "mat": "yw-m6",
         "score": "6 分",
         "q": "在下面一段文字横线处补写恰当的语句，使整段文字语意完整连贯，内容贴切，逻辑严密，每处不超过 16 个字。（① ② ③）",
-        "ans": "①在时间上有很强的互补性 ②冬季阳光强度小而风大 ③晴朗的白天由太阳能发电装置发电",
+        "a": "①在时间上有很强的互补性 ②冬季阳光强度小而风大 ③晴朗的白天由太阳能发电装置发电",
         "why": "补写的判据全在上下文的对举结构。①的后文列举「白天/夜晚」「夏季/冬季」两种互补，所以①必须是总说「在时间上有互补性」；②对应前句「夏季阳光强度大而风小」，句式要照抄、内容要反过来；③对应前句「夜间和阴天由风力发电装置发电」，同样照句式反写。补写不是创作，是**照着上一句的骨架填**。"
       },
       {
@@ -687,7 +687,7 @@
         "mat": "yw-m7",
         "score": "5 分",
         "q": "下面文字有三处推断存在问题，请参照①的方式，说明另外两处问题。①火灾不一定会造成人身伤亡。② ③",
-        "ans": "②限制燃放烟花爆竹并不一定能避免火灾的发生。③不是限制燃放烟花爆竹就能避免环境污染。",
+        "a": "②限制燃放烟花爆竹并不一定能避免火灾的发生。③不是限制燃放烟花爆竹就能避免环境污染。",
         "why": "三个推断的错误类型是同一个：把「可能」说成「必然」，把「减少」说成「避免」。答题句式要照抄①：「X 不一定会 Y」。注意②针对「这样就可以避免发生火灾」，③针对「只要限制燃放，就能避免环境污染」，一一对应，不要合并。"
       },
       {
@@ -699,7 +699,7 @@
         "mat": "yw-m8",
         "score": "60 分",
         "q": "阅读材料，根据要求写作。请以「我看高考」或「我的高考」为副标题，写一篇文章。",
-        "ans": "（开放性试题，无标准答案）评分看四件事：①是否扣住「我」的视角——不是泛论高考制度，而是有个人经验与判断；②副标题是否落实——正标题与副标题要有张力，不能重复；③结构是否成立——引（材料）议（观点）联（现实/经验）结（收束）四段能撑住 800 字；④语言是否有具体细节——「无数家庭的泪珠与汗水」这种原句不能直接抄进正文当自己的话。",
+        "a": "（开放性试题，无标准答案）评分看四件事：①是否扣住「我」的视角——不是泛论高考制度，而是有个人经验与判断；②副标题是否落实——正标题与副标题要有张力，不能重复；③结构是否成立——引（材料）议（观点）联（现实/经验）结（收束）四段能撑住 800 字；④语言是否有具体细节——「无数家庭的泪珠与汗水」这种原句不能直接抄进正文当自己的话。",
         "why": "这道题最容易被写成「高考意义」的空洞议论文。真正的得分点在「我」字：你是谁、你和高考发生过什么、因此你怎么看。没有个人经验的支撑，文采再好也进不了一类。"
       },
       {
@@ -898,7 +898,7 @@
         "mat": "en-D",
         "q": "What is the purpose of the Drive LAB?",
         "opts": [
-          "To explore newmeans of transport.",
+          "To explore new means of transport.",
           "To design new types of cars.",
           "To find out older driver’s problems.",
           "To teach people traffic rules."
@@ -1405,7 +1405,7 @@
         "lesson": "en5",
         "mat": "en-gap",
         "q": "语法填空（见材料）",
-        "ans": "61. resting（spend time doing sth.）\n62. a（model 是可数名词单数）\n63. has been told / was told（Sarah 与 tell 是被动关系；现在完成时或一般过去时均可）\n64. who（非限制性定语从句，先行词是 Sarah）\n65. to prove（want to do sth.）\n66. education（her 后接名词）\n67. invitations（several 修饰可数名词复数）\n68. in（a degree in… 「……方面的学位」）\n69. comes（客观事实用一般现在时，主语 school 是单数）\n70. certainly（副词修饰形容词 fun）",
+        "a": "61. resting（spend time doing sth.）\n62. a（model 是可数名词单数）\n63. has been told / was told（Sarah 与 tell 是被动关系；现在完成时或一般过去时均可）\n64. who（非限制性定语从句，先行词是 Sarah）\n65. to prove（want to do sth.）\n66. education（her 后接名词）\n67. invitations（several 修饰可数名词复数）\n68. in（a degree in… 「……方面的学位」）\n69. comes（客观事实用一般现在时，主语 school 是单数）\n70. certainly（副词修饰形容词 fun）",
         "why": "有提示词的按句子结构变形（时态语态、非谓语、词性、单复数），没提示词的从固定搭配和句子成分入手，每空只填一个词。"
       },
       {
@@ -1416,7 +1416,7 @@
         "lesson": "en5",
         "mat": "en-corr",
         "q": "短文改错：下面短文共有 10 处语言错误，每句中最多两处，每处错误仅涉及一个单词的增加、删除或修改。",
-        "ans": "① 去掉 of（realize 是及物动词，直接接宾语从句）\n② had → have（in the past few years 用现在完成时）\n③ and → but（not only…but also）\n④ took → taken（photo 与 take 是被动关系）\n⑤ become → became（与 entered 并列，用一般过去时）\n⑥ in 后面加 this / the（in ∧ picture）\n⑦ they → that / which（引导定语从句，修饰 things）\n⑧ difference → different（形容词修饰 kinds）\n⑨ late → latest（「最新的」音乐专辑）\n⑩ your → my（全文说的是「我的」高中时光）",
+        "a": "① 去掉 of（realize 是及物动词，直接接宾语从句）\n② had → have（in the past few years 用现在完成时）\n③ and → but（not only…but also）\n④ took → taken（photo 与 take 是被动关系）\n⑤ become → became（与 entered 并列，用一般过去时）\n⑥ in 后面加 this / the（in ∧ picture）\n⑦ they → that / which（引导定语从句，修饰 things）\n⑧ difference → different（形容词修饰 kinds）\n⑨ late → latest（「最新的」音乐专辑）\n⑩ your → my（全文说的是「我的」高中时光）",
         "why": "先通读抓时态和人称，再逐句查动词形式、连词搭配、冠词代词和词性，每处只动一个词。"
       },
       {
@@ -1427,1037 +1427,7 @@
         "lesson": "en6",
         "mat": "en-w",
         "q": "书面表达：给留学生朋友 Eric 写一封邮件，邀请他加入校乒乓球队（词数 100 左右）。",
-        "ans": "Dear Eric,\nOur school table tennis team is now looking for new members, and I know how well you play, so I would like to invite you to join us.\nAs a member, you will practice with us in the school gym for an hour after class every Tuesday and Friday. We also play friendly matches against other schools every month.\nIf you are interested, please fill in the application form on the school website and email it to the team before June 30.\nI am looking forward to your reply.\nYours,\nLi Hua",
-        "why": "两个要点各成一段：球队活动（训练时间、比赛）和报名方式及截止日期，开头交代写信目的，结尾盼回复。"
-      },
-      {
-        "id": "yw1",
-        "subj": "chinese",
-        "no": "1",
-        "type": "single",
-        "lesson": "cn1",
-        "mat": "yw-m1",
-        "q": "下列关于原文内容的理解和分析，正确的一项是：",
-        "opts": [
-          "新型的城镇化建设，如果在建设之余还能兼顾人文保护，就不会留下「乡痛」",
-          "乡村记忆是居民情感所系和乡愁载体，在城镇化过程中，必须完好保存下来",
-          "在城镇化过程中，定期维修乡村的集体记忆场所，是呵护乡村记忆的一种方式",
-          "活化乡村记忆是指赋予乡村记忆新的文化内涵，使之成为相关产业的配套设施"
-        ],
-        "a": 2,
-        "why": "A 项「就不会留下乡痛」把原文的「一个重要措施」说成了充分条件，绝对化；B 项「必须完好保存」过强，原文说的是「哪些值得保留要评估甄选」；D 项把「活化」曲解为「成为产业的配套设施」，原文是「将文、人、居与产融合」。C 项对应第三段「对集体记忆场所定期维修」，正确。"
-      },
-      {
-        "id": "yw2",
-        "subj": "chinese",
-        "no": "2",
-        "type": "single",
-        "lesson": "cn1",
-        "mat": "yw-m1",
-        "q": "下列对原文论证的相关分析，不正确的一项是：",
-        "opts": [
-          "围绕着乡村记忆的保护，文章逐层递进地论证了留住乡愁的必要性和可行性",
-          "文章将乡村记忆分为物质文化和非物质文化两个方面，并论及了二者的有机联系",
-          "文章提出以综合甄选的方式选择保留哪些乡村记忆，并举例说明了甄选的标准",
-          "认为乡村与人的情感、记忆密切相关，这是文章论述城镇化与乡愁关系的前提"
-        ],
-        "a": 2,
-        "why": "原文只说「可以借助科学的评价体系评估」「广泛听取民意」「综合甄选」，**没有举任何例子说明甄选标准**。「举例说明」这四个字是无中生有，这类题的错误几乎都落在「有没有举例」「有没有比较」「有没有引用」上。"
-      },
-      {
-        "id": "yw3",
-        "subj": "chinese",
-        "no": "3",
-        "type": "single",
-        "lesson": "cn1",
-        "mat": "yw-m1",
-        "q": "根据原文内容，下列说法不正确的一项是：",
-        "opts": [
-          "如果能留住乡愁，就有可能避免城乡变迁中物质空间变化与人的情感发生冲突",
-          "如果游子在城镇化的故乡找到依恋感和归属感，就说明故乡已活化了乡村记忆",
-          "为了保护乡村记忆，在新型城镇化过程中，还应该考虑到当地居民的文化需求",
-          "能对乡村记忆进行精细化、产业化升级，说明乡村记忆的内涵并非一成不变的"
-        ],
-        "a": 1,
-        "why": "「找到依恋感和归属感」对应的是**呵护**（第三段末「让游子在故乡找到依恋感与归属感」），不是**活化**。活化指的是产业化升级、文人与居产融合。把「呵护」的结果安到「活化」头上，是概念错位。"
-      },
-      {
-        "id": "yw4",
-        "subj": "chinese",
-        "no": "4",
-        "type": "single",
-        "lesson": "cn2",
-        "mat": "yw-m2",
-        "q": "下列对文本相关内容和艺术特色的分析鉴赏，不正确的一项是：",
-        "opts": [
-          "作为游牧地区，喀吾图与城市「生活迥然不同」，读者由这一点出发会感受到裁缝店里的寻常事别有趣味",
-          "养金鱼可以成为裁缝店独特的生意经，是因为金鱼转移了顾客的注意力，让他们在美的愉悦里一改平日的斤斤计较",
-          "作者善于借小故事来表达情感，比如接受女顾客以鸡换衣，既是对她个人爱美之心的赞赏，也含有一种对质朴人情的认同",
-          "本文记述了裁缝生活中温馨的插曲，但并没将这种生活过于浪漫化，一针一线辛苦踏实的劳动，才是平稳真切的生活感受"
-        ],
-        "a": 1,
-        "why": "「一改平日的斤斤计较」是**过度解读且带贬义**。原文只说「口气往往会软下来许多」，是态度缓和，不是改掉了计较；全文对当地人只有温和的欣赏，没有「斤斤计较」这种评判。选项给人物加了原文没有的负面定性。"
-      },
-      {
-        "id": "yw5",
-        "subj": "chinese",
-        "no": "5",
-        "type": "open",
-        "lesson": "cn2",
-        "mat": "yw-m2",
-        "score": "5 分",
-        "q": "结合上下文，分析文中画横线的句子的含意：「可能干什么都一样的吧？」",
-        "ans": "①裁缝作为辛苦的谋生行当，看起来与其他行当一样，都要付出辛劳；②但在做裁缝的过程中，对生活有了难忘的经验和体会，不由得对这一行当产生了特殊感情，感到它有独特意义。",
-        "why": "这类「分析含意」题必须答出**两层**：字面义 + 深层义。只写「干什么都辛苦」只得一半分，因为漏掉了转折——「一样」是自嘲的起点，后半段「不是说拆就能拆得掉」才是作者真正要说的：这份辛苦里长出了感情。"
-      },
-      {
-        "id": "yw6",
-        "subj": "chinese",
-        "no": "6",
-        "type": "open",
-        "lesson": "cn2",
-        "mat": "yw-m2",
-        "score": "6 分",
-        "q": "本文的语言充满生活气息，请结合全文对此加以赏析。",
-        "ans": "①语言生活化、口语化，亲切自然；②人物对话有地域特点，鲜活真实；③整体上形成了明快风趣的语言风格，率真不做作。",
-        "why": "「赏析语言」题的得分结构是「特点 + 例子 + 效果」，三点各 2 分。注意三点的层次：用词（口语化）→ 对话（地域特点）→ 整体风格（明快风趣）。只写「生动形象、富有感染力」这种空话，一分不给——因为那是套话，不是这篇的特点。"
-      },
-      {
-        "id": "yw8",
-        "subj": "chinese",
-        "no": "8",
-        "type": "multi",
-        "lesson": "cn1",
-        "mat": "yw-m3",
-        "score": "5 分",
-        "q": "下列对材料的相关内容的概括和分析，正确的两项是：（选两项）",
-        "opts": [
-          "直到今天，博物馆依然是通过藏品的基本陈列和专题展览的形式服务于公众，这种形式可以丰富大众的精神文化生活",
-          "博物馆逐渐成为学校教育的「第二课堂」，它通过独特的学习资源，以适应青少年心理特点的方式，激励青少年学习",
-          "西安、广州等城市越来越重视利用博物馆来展现城市历史中最有深度和吸引力的元素，并以此构建城市文化品牌",
-          "博物馆免费开放会使其经济贡献逐渐弱化，因此需要通过博物馆事业增加值来衡量博物馆对国民经济的全部贡献",
-          "博物馆对旅游经济的拉动是非常重要的贡献，这也是提升博物馆诸如宣传和教育等其他功能的关键所在"
-        ],
-        "a": [
-          1,
-          2
-        ],
-        "why": "A 项「依然是通过基本陈列和专题展览」与材料一「多渠道、多层次、多形式」矛盾；D 项「全部贡献」错，原文说的是「直接贡献」，另有间接贡献；E 项因果倒置，原文是宣传和教育功能带动旅游，不是反过来。B、C 两项均能在材料中找到对应表述。"
-      },
-      {
-        "id": "yw9",
-        "subj": "chinese",
-        "no": "9",
-        "type": "open",
-        "lesson": "cn1",
-        "mat": "yw-m3",
-        "score": "4 分",
-        "q": "根据上述材料，概括说明博物馆在科研方面的作用。",
-        "ans": "①依托藏品开展的科研活动能够产出丰富的科研成果；②博物馆可以整合一个地区的科研力量（整合学校和研究机构的学者、教师），成为地区的文史研究中心。",
-        "why": "「概括」题只答材料里明写的，不加自己的推论。4 分两点的分配很固定：一点讲「出成果」（依托藏品），一点讲「聚人才」（整合力量）。答题时先回材料一找「科研」二字出现的句子，两句就是两点。"
-      },
-      {
-        "id": "yw10",
-        "subj": "chinese",
-        "no": "10",
-        "type": "single",
-        "lesson": "cn3",
-        "mat": "yw-m4",
-        "q": "下列对文中画波浪线部分的断句，正确的一项是：",
-        "opts": [
-          "初/选人调拟/先南曹/次考功/综核无法/吏得缘文为奸选者/又不得诉长吏/将奏罢南曹/辟公舍以待来诉者/士无留难",
-          "初选人调拟/先南曹/次考功/综核无法/吏得缘文为奸选者/又不得诉长吏/将奏罢南曹/辟公舍以待来诉者/士无留难",
-          "初选人调拟/先南曹/次考功/综核无法/吏得缘文为奸/选者又不得诉长吏/将奏罢南曹/辟公舍以待来诉者/士无留难",
-          "初/选人调拟/先南曹/次考功/综核无法/吏得缘文为奸/选者又不得诉长吏/将奏罢南曹/辟公舍以待来诉者/士无留难"
-        ],
-        "a": 3,
-        "why": "两处关键：①「初」是时间状语，必须单独断开，排除 B、C；②「吏得缘文为奸」与「选者又不得诉长吏」是两个独立分句，主语分别是「吏」和「选者」，中间必须断，排除 A。断句题的正确顺序是先找主谓、再找虚词，最后用句式对称验证。"
-      },
-      {
-        "id": "yw11",
-        "subj": "chinese",
-        "no": "11",
-        "type": "single",
-        "lesson": "cn3",
-        "mat": "yw-m4",
-        "q": "下列对文中加点词语的相关内容的解说，不正确的一项是：",
-        "opts": [
-          "状元是我国古代科举制度中一种称号，指在最高级别的殿试中获得第一名的人",
-          "上元是我国传统节日，即农历正月十五日元宵节，是春节后第一个重要节日",
-          "近侍是指接近并随侍帝王左右的人，他们不仅职位很高，对帝王影响也很大",
-          "告老本指古代社会官员因年老辞去职务，有时也是官员因故辞职的一种借口"
-        ],
-        "a": 2,
-        "why": "「近侍」只表示亲近侍奉帝王，**不等于职位高**。宦官、侍卫都可以是近侍，地位未必高。文化常识题的设错点高度集中在「拔高」和「缩小」两类：把某类人的地位拔高，或把某个概念的范围缩小。"
-      },
-      {
-        "id": "yw12",
-        "subj": "chinese",
-        "no": "12",
-        "type": "single",
-        "lesson": "cn3",
-        "mat": "yw-m4",
-        "q": "下列对原文有关内容的概括和分析，不正确的一项是：",
-        "opts": [
-          "许将初至北境，尽灭契丹威风。他入仕不久，取代聘使前往代州，契丹想要宋朝割让代州，蓄意挑衅。他坚决予以反击，使对方未占得便宜而返回",
-          "许将善于治理，境内牢狱皆空。他在郓州任上，因治理得法，当地没有犯法之人。当地士人爱好议论官政，他未加禁止，而是宽松应对，此俗自然止息",
-          "许将任职兵部，熟悉兵部事务。他担任兵部侍郎时上疏提出，治兵之道在于灵活用兵，才能做到万众犹如一人。神宗问及兵马之数，他也能作出回答",
-          "许将秉持公正，反对无德之举。其时司马光已去世，却受到朝廷权臣的不公平对待，当皇上征询许将对此事的意见时，他回答说这一做法是不道德的"
-        ],
-        "a": 0,
-        "why": "原文写的是「禧惭不能对」——萧禧惭愧答不上话，**没有写他「返回」**。「使对方未占得便宜而返回」里的「返回」于文无据。这类题的错误往往不在大事，而在一个动作、一个结果被添了一笔。判断方法：把选项里的每个动词回原文找出处。"
-      },
-      {
-        "id": "yw13",
-        "subj": "chinese",
-        "no": "13",
-        "type": "open",
-        "lesson": "cn3",
-        "mat": "yw-m4",
-        "score": "10 分",
-        "q": "把文中画横线的句子翻译成现代汉语。（1）将曰：「此事，申饬边臣岂不可，何以使为？」禧惭不能对。（2）章惇为相，与蔡卞同肆罗织，贬谪元祐诸臣，奏发司马光墓。",
-        "ans": "（1）许将说：「这件事，指示边地官员办理不就行了，要派使者做什么呢？」萧禧羞惭不能回答。（2）章惇担任宰相，与蔡卞一起恣意罗织诬陷，贬斥元祐旧臣，奏请开挖司马光坟墓。",
-        "why": "采分点逐个落实：（1）「申饬」是斥责、指示，「岂不」是反问，「何以……为」是固定句式「要……做什么」，三个点各 1 分，句意 2 分；（2）「肆」是恣意、大肆，「罗织」是罗织罪名，「发」是打开（坟墓），三点各 1 分，句意 2 分。翻译题丢分几乎全在「大意对了但关键词没落实」。"
-      },
-      {
-        "id": "yw14",
-        "subj": "chinese",
-        "no": "14",
-        "type": "multi",
-        "lesson": "cn4",
-        "mat": "yw-m5",
-        "score": "5 分",
-        "q": "以下对本诗的理解和分析，不正确的两项是：（选两项）",
-        "opts": [
-          "《长恨歌》和《秦中吟》都是白居易的得意之作，能够作为其诗歌创作的代表",
-          "元稹常常私下对白居易的诗歌进行模仿，这从侧面说明了白诗较高的创作水准",
-          "白居易在诗中称呼李绅为「短李」，也隐含着不太认可李绅诗歌创作的意思",
-          "作者坚信自己必将因文学成就而名扬后世，因此并不介意在当时是否得到认可",
-          "在诗的最后两句中，白居易称，自己新编出的诗集可以成为自我炫耀的资本"
-        ],
-        "a": [
-          2,
-          3
-        ],
-        "why": "C 项错在「不太认可」——「短李」是时人对李绅的称呼（注①已写明），属戏谑，且「苦教短李伏歌行」是说服气，恰恰是认可。D 项「并不介意」错，尾联「莫怪气粗言语大」正说明他在意，否则不必解释。这两项都是用「现代人的心理」替换「诗人的语气」。"
-      },
-      {
-        "id": "yw15",
-        "subj": "chinese",
-        "no": "15",
-        "type": "open",
-        "lesson": "cn4",
-        "mat": "yw-m5",
-        "score": "6 分",
-        "q": "请从「戏赠」入手，结合全诗，分析作者表达的情感态度。",
-        "ans": "①诗人戏谑友人，夸耀自己，通过诙谐的态度表现出对文学成就的自得；②诗歌并非全是戏言，也透露出一丝对自己现实境况的无奈与自嘲。",
-        "why": "题干已经给了抓手「戏赠」，答题必须顺着它走三步：戏在哪里（偷格律、短李、气粗言语大）→ 夸是什么（自得）→ 戏的背后是什么（现实无分、只能寄望身后）。只答「自得」得一半，漏掉「自嘲与无奈」这层，6 分只能拿 3 分。"
-      },
-      {
-        "id": "yw16",
-        "subj": "chinese",
-        "no": "16",
-        "type": "open",
-        "lesson": "cn5",
-        "score": "5 分",
-        "q": "补写出下列句子中的空缺部分。（1）《荀子·劝学》中强调了积累的重要。以积土成山、积水成渊可以兴风雨、生蛟龙设喻，引出「______，______，______」的观点。（2）杜甫《茅屋为秋风所破歌》中，「______，______」两句写狂风停止之后云层变得墨黑，天色马上暗下来，引出下文屋破又遭连夜雨的境况。",
-        "ans": "（1）积善成德，而神明自得，圣心备焉。（2）俄顷风定云墨色，秋天漠漠向昏黑。",
-        "why": "情境默写的关键是先定位到句子再写字。「积善成德」三个空是「德、得、备」，最容易错的字是「焉」（不是「矣」）和「俄顷」的「顷」。写错一个字，整句 0 分，没有部分分。"
-      },
-      {
-        "id": "yw18",
-        "subj": "chinese",
-        "no": "18",
-        "type": "single",
-        "lesson": "cn6",
-        "q": "下列各句中，没有语病的一句是：",
-        "opts": [
-          "今天参观的石窟造像群气势宏伟，内容丰富，堪称当时的石刻艺术之冠，被誉为中国古代雕刻艺术的宝库",
-          "传统文化中的餐桌礼仪是很受重视的。老人常说，看一个人的吃相，往往会暴露他的性格特点和教养情况",
-          "在那些父母性格温和、情绪平和的孩子身上，往往笑容更多，幸福感更强，抗挫折能力更突出，看待世界也更加宽容",
-          "经过几代航天人的艰苦奋斗，中国的航天事业开创了以「两弹一星」、载人航天、月球探测为代表的辉煌成就"
-        ],
-        "a": 0,
-        "why": "B 项「看一个人的吃相，往往会暴露……」主语残缺，前句是「看」的动作、后句是「吃相」暴露，结构混乱；C 项「在……孩子身上，往往笑容更多」缺主语；D 项「开创了……成就」搭配不当，应为「取得」。A 项没有语病。病句题先查主干（主谓宾齐不齐），再查搭配，最后查关联词。"
-      },
-      {
-        "id": "yw19",
-        "subj": "chinese",
-        "no": "19",
-        "type": "single",
-        "lesson": "cn6",
-        "q": "下列各句中，表达得体的一句是：",
-        "opts": [
-          "他是个可怜的孤儿，小时候承蒙我父母照顾，所以现在经常来看望我们",
-          "杨老师年过七旬仍然笔耕不辍，作为他的高足，我们感到既自豪又惭愧",
-          "这篇文章是我刚完成的，无论观点还是文字都不够成熟，请您不吝赐教",
-          "由于路上堵车非常严重，我赶到约定地点的时候，对方早已恭候多时"
-        ],
-        "a": 2,
-        "why": "A 项「承蒙」是谦辞，只能用于自己受惠，不能说自己父母照顾别人；B 项「高足」是敬辞，称别人的学生，不能自称；D 项「恭候」是谦辞，说自己等候别人，不能用于对方等自己。C 项「不吝赐教」是请对方指教的敬辞，用法正确。"
-      },
-      {
-        "id": "yw20",
-        "subj": "chinese",
-        "no": "20",
-        "type": "open",
-        "lesson": "cn6",
-        "mat": "yw-m6",
-        "score": "6 分",
-        "q": "在下面一段文字横线处补写恰当的语句，使整段文字语意完整连贯，内容贴切，逻辑严密，每处不超过 16 个字。（① ② ③）",
-        "ans": "①在时间上有很强的互补性 ②冬季阳光强度小而风大 ③晴朗的白天由太阳能发电装置发电",
-        "why": "补写的判据全在上下文的对举结构。①的后文列举「白天/夜晚」「夏季/冬季」两种互补，所以①必须是总说「在时间上有互补性」；②对应前句「夏季阳光强度大而风小」，句式要照抄、内容要反过来；③对应前句「夜间和阴天由风力发电装置发电」，同样照句式反写。补写不是创作，是**照着上一句的骨架填**。"
-      },
-      {
-        "id": "yw21",
-        "subj": "chinese",
-        "no": "21",
-        "type": "open",
-        "lesson": "cn6",
-        "mat": "yw-m7",
-        "score": "5 分",
-        "q": "下面文字有三处推断存在问题，请参照①的方式，说明另外两处问题。①火灾不一定会造成人身伤亡。② ③",
-        "ans": "②限制燃放烟花爆竹并不一定能避免火灾的发生。③不是限制燃放烟花爆竹就能避免环境污染。",
-        "why": "三个推断的错误类型是同一个：把「可能」说成「必然」，把「减少」说成「避免」。答题句式要照抄①：「X 不一定会 Y」。注意②针对「这样就可以避免发生火灾」，③针对「只要限制燃放，就能避免环境污染」，一一对应，不要合并。"
-      },
-      {
-        "id": "yw22",
-        "subj": "chinese",
-        "no": "22",
-        "type": "open",
-        "lesson": "cn7",
-        "mat": "yw-m8",
-        "score": "60 分",
-        "q": "阅读材料，根据要求写作。请以「我看高考」或「我的高考」为副标题，写一篇文章。",
-        "ans": "（开放性试题，无标准答案）评分看四件事：①是否扣住「我」的视角——不是泛论高考制度，而是有个人经验与判断；②副标题是否落实——正标题与副标题要有张力，不能重复；③结构是否成立——引（材料）议（观点）联（现实/经验）结（收束）四段能撑住 800 字；④语言是否有具体细节——「无数家庭的泪珠与汗水」这种原句不能直接抄进正文当自己的话。",
-        "why": "这道题最容易被写成「高考意义」的空洞议论文。真正的得分点在「我」字：你是谁、你和高考发生过什么、因此你怎么看。没有个人经验的支撑，文采再好也进不了一类。"
-      },
-      {
-        "id": "en21",
-        "subj": "english",
-        "no": "21",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-A",
-        "q": "Which of the tours is available in March?",
-        "opts": [
-          "San Francisco Winery Tour.",
-          "Back to the Fifties Tour.",
-          "Spooky Hallowen Tour.",
-          "Holiday Lights Tour."
-        ],
-        "a": 0,
-        "why": "Winery Tour 的运行时间是 February 1st through April 30th，覆盖三月，故选 A。B 在八月、C 在十月、D 在十二月，都不含三月。"
-      },
-      {
-        "id": "en22",
-        "subj": "english",
-        "no": "22",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-A",
-        "q": "What can tourists do on Back to the Fifties Tours?",
-        "opts": [
-          "Go to Treasure Island.",
-          "Enjoy the holiday scenes.",
-          "Have free ice cream.",
-          "Visit the Presidio district."
-        ],
-        "a": 2,
-        "why": "原文说 Back to the Fifties Tours 途中「for a free taste of ice cream」，可以吃到免费冰淇淋，故选 C。A 去 Treasure Island 是 Winery Tour 的内容；B 看节日夜景是 Holiday Lights Tour；D 逛 Presidio district 是 Halloween Tour。"
-      },
-      {
-        "id": "en23",
-        "subj": "english",
-        "no": "23",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-A",
-        "q": "What are tourists required to do to go on Holiday Lights Tour?",
-        "opts": [
-          "Take some drinks.",
-          "Set off early in the morning.",
-          "Wear warm clothes.",
-          "Make reservations in advance."
-        ],
-        "a": 3,
-        "why": "Holiday Lights Tour 末尾写明 Advance reservations required，必须提前预订，故选 D。A、C 原文没提；B 不对，出发时间是晚上 7 点和 9 点。"
-      },
-      {
-        "id": "en24",
-        "subj": "english",
-        "no": "24",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-B",
-        "q": "In what way was yesterday’s cleanup at the Plaza special?",
-        "opts": [
-          "It made room for new equipment.",
-          "It signaled the closedown of the theater.",
-          "It was done with the help of the audience.",
-          "It marked the 75th anniversary of the theater."
-        ],
-        "a": 1,
-        "why": "另一组工人开始拆除座位和设备，是「in preparation for the building’s end」，说明这次清扫标志着剧院落幕，故选 B。A「为新设备腾地方」与原文相反；C 观众没有参与打扫；D 75 年只是剧院的历史长度，不是这次清扫的意义。"
-      },
-      {
-        "id": "en25",
-        "subj": "english",
-        "no": "25",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-B",
-        "q": "Why was The Last Picture Show put on?",
-        "opts": [
-          "It was an all-time classic.",
-          "It was about the history of the town.",
-          "The audience requested it.",
-          "The theater owner found it suitable."
-        ],
-        "a": 3,
-        "why": "剧院老板 Ed Bradford 说选这部片子是因为「it seemed appropriate」，影片讲的正是一家小镇影院准备关门的故事，故选 D。A「经典」只是补充说明；B 影片讲的是小镇上唯一的影院要关门，不是小镇历史；C 观众点播原文未提。"
-      },
-      {
-        "id": "en26",
-        "subj": "english",
-        "no": "26",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-B",
-        "q": "What will probably happen to the building?",
-        "opts": [
-          "It will be repaired.",
-          "It will be turned into a museum.",
-          "It will be knocked down.",
-          "It will be sold to the city government."
-        ],
-        "a": 2,
-        "why": "Bradford 把楼和地卖给了开发商，对方「plans to build a shopping complex on the land where the theater is located」，要建购物中心，老楼很可能被拆，故选 C。A 修复、B 改成博物馆（因资金问题已放弃）都与原文不符；D 买主是开发公司而不是市政府。"
-      },
-      {
-        "id": "en27",
-        "subj": "english",
-        "no": "27",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-B",
-        "q": "What can we infer about the audience?",
-        "opts": [
-          "They are disappointed with Bradford.",
-          "They are sad to part with the old theater.",
-          "They are supportive of the city officials.",
-          "They are eager to have a shopping center."
-        ],
-        "a": 1,
-        "why": "250 个座位坐满了「teary-eyed audience wanting to say good-bye to the old building」，观众含泪告别老剧院，说明他们舍不得，故选 B。A 对 Bradford 失望、C 支持市政府官员、D 期盼购物中心，原文都没有依据。"
-      },
-      {
-        "id": "en28",
-        "subj": "english",
-        "no": "28",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-C",
-        "q": "What is the text mainly about?",
-        "opts": [
-          "Wildlife research in the United States.",
-          "Plant diversity in the Yellowstone area.",
-          "The conflict between farmers and gray wolves.",
-          "The reintroduction of wolves to Yellowstone Park."
-        ],
-        "a": 3,
-        "why": "首句「gray wolves were reintroduced to Yellowstone National Park」点题，全文围绕狼群重新引入黄石公园的起因、经过和影响展开，故选 D。A 野生动物研究、B 植物多样性、C 农民与狼的冲突都只是顺带提及的某一方面。"
-      },
-      {
-        "id": "en29",
-        "subj": "english",
-        "no": "29",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-C",
-        "q": "What does the underlined word “displaced” in paragraph 2 mean?",
-        "opts": [
-          "Tested.",
-          "Separated.",
-          "Forced out.",
-          "Tracked down."
-        ],
-        "a": 2,
-        "why": "灰狼原先在黄石地区随处可见，「but they were gradually displaced by human development」，是被人类活动逼走的，displaced 相当于 forced out，故选 C。A「测试」、D「追踪到」与语境无关；B「分开」表示主动分离，这里强调被迫离开。"
-      },
-      {
-        "id": "en30",
-        "subj": "english",
-        "no": "30",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-C",
-        "q": "What did the disappearance of gray wolves bring about？",
-        "opts": [
-          "Damage to local ecology.",
-          "A decline in the park’s income.",
-          "Preservation of vegetation.",
-          "An increase in the variety of animals."
-        ],
-        "a": 0,
-        "why": "狼消失后鹿和麋鹿激增、大量啃食植被，植物多样性下降；郊狼增多又赶走了红狐和河狸，生态被破坏，故选 A。B 公园收入原文没提；C 与文意相反；D 文中只说某些动物数量增加，没说种类增加。"
-      },
-      {
-        "id": "en31",
-        "subj": "english",
-        "no": "31",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-C",
-        "q": "What is the author’s attitude towards the Yellowstone wolf project？",
-        "opts": [
-          "Doubtful.",
-          "Positive.",
-          "Disapproving.",
-          "Uncaring."
-        ],
-        "a": 1,
-        "why": "末句说这个项目「has been a valuable experiment」，河狸和红狐数量回升，对其他地区也有借鉴意义，作者态度是肯定的，故选 B。A 怀疑、C 反对、D 漠不关心都与文意不符。"
-      },
-      {
-        "id": "en32",
-        "subj": "english",
-        "no": "32",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-D",
-        "q": "What is the purpose of the Drive LAB?",
-        "opts": [
-          "To explore newmeans of transport.",
-          "To design new types of cars.",
-          "To find out older driver’s problems.",
-          "To teach people traffic rules."
-        ],
-        "a": 2,
-        "why": "第一段说把电动车改成移动实验室是「in order to understand the challenges faced by older drivers and to discover where the key stress points are」，目的是找出老年司机的难题，故选 C。A 探索新交通方式、B 设计新车、D 教交通规则都不是 Drive LAB 的用途。"
-      },
-      {
-        "id": "en33",
-        "subj": "english",
-        "no": "33",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-D",
-        "q": "Why is driving important for older people according to Phil Blythe?",
-        "opts": [
-          "It keeps them independent.",
-          "It helps them save time.",
-          "It builds up their strength.",
-          "It cures their mental illnesses."
-        ],
-        "a": 0,
-        "why": "Phil Blythe 说开车「is important for preserving their independence, giving them the freedom to get out and about without having to rely on others」，能让老人保持独立，故选 A。B 省时间、C 增强体魄、D 治疗心理疾病原文都没提。"
-      },
-      {
-        "id": "en34",
-        "subj": "english",
-        "no": "34",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-D",
-        "q": "What do researchers hope to do for older drivers?",
-        "opts": [
-          "Improve their driving skills.",
-          "Develop driver-assist technologles.",
-          "Provide tips on repairing their cars.",
-          "Organize regular physical checkups."
-        ],
-        "a": 1,
-        "why": "研究者希望「our work will help with technological solutions to ensure that older drivers stay safer behind the wheel」，即开发驾驶辅助技术，故选 B。A 提高驾驶技术、C 修车建议、D 定期体检都不是研究人员做的事。"
-      },
-      {
-        "id": "en35",
-        "subj": "english",
-        "no": "35",
-        "type": "single",
-        "lesson": "en2",
-        "mat": "en-D",
-        "q": "What is the best title for the text?",
-        "opts": [
-          "A new Model Electric Car",
-          "A Solution to Traffic Problem",
-          "Driving Service for elders",
-          "Keeping Older Drivers on the Road"
-        ],
-        "a": 3,
-        "why": "全文讲研究者研发车载技术，帮助老年司机尽可能晚地继续安全开车，D「Keeping Older Drivers on the Road」最能概括。A 新型电动车只是实验载体；B 解决交通问题范围太大；C 为老人提供驾驶服务与原文不符。"
-      },
-      {
-        "id": "en36",
-        "subj": "english",
-        "no": "36",
-        "type": "single",
-        "lesson": "en3",
-        "mat": "en-7",
-        "q": "36. In fact, the key to easy morning wake-up lies in resting your body clock __36__ Here is how to make one.",
-        "opts": [
-          "Get a sleep specialist.",
-          "Find the right motivation.",
-          "A better plan for sleep can help.",
-          "And consider setting a second alarm.",
-          "If the steps you take are working, keep it up.",
-          "Stick to your set bedtime and wake-up time, no matter the day.",
-          "Reconsider the 15 minutes you spend in line at the café to get coffee."
-        ],
-        "a": 2,
-        "why": "上句说轻松起床的关键在于调整生物钟，下句「Here is how to make one」中的 one 指代一个计划，C「A better plan for sleep can help」承上启下，故选 C。其余选项都不能让 one 有所指代。"
-      },
-      {
-        "id": "en37",
-        "subj": "english",
-        "no": "37",
-        "type": "single",
-        "lesson": "en3",
-        "mat": "en-7",
-        "q": "37. __37__ In order to make a change, you need to decide why it’s important.",
-        "opts": [
-          "Get a sleep specialist.",
-          "Find the right motivation.",
-          "A better plan for sleep can help.",
-          "And consider setting a second alarm.",
-          "If the steps you take are working, keep it up.",
-          "Stick to your set bedtime and wake-up time, no matter the day.",
-          "Reconsider the 15 minutes you spend in line at the café to get coffee."
-        ],
-        "a": 1,
-        "why": "本段小标题要统领下文：先说要弄清为什么起床重要，再说「Once you are clear about your reason」，强调的是找到起床的动机，故选 B「Find the right motivation」。"
-      },
-      {
-        "id": "en38",
-        "subj": "english",
-        "no": "38",
-        "type": "single",
-        "lesson": "en3",
-        "mat": "en-7",
-        "q": "38. If you want time to have breakfast with your family, save some time the night before by setting out clothes, shoes, and bags. __38__ That’s a quarter-hour more you could be sleeping if you bought a coffee maker with a timer.",
-        "opts": [
-          "Get a sleep specialist.",
-          "Find the right motivation.",
-          "A better plan for sleep can help.",
-          "And consider setting a second alarm.",
-          "If the steps you take are working, keep it up.",
-          "Stick to your set bedtime and wake-up time, no matter the day.",
-          "Reconsider the 15 minutes you spend in line at the café to get coffee."
-        ],
-        "a": 6,
-        "why": "下句「That’s a quarter-hour more you could be sleeping if you bought a coffee maker with a timer」说买了带定时器的咖啡壶就能多睡一刻钟，说明前一句在说排队买咖啡花掉的 15 分钟，故选 G。"
-      },
-      {
-        "id": "en39",
-        "subj": "english",
-        "no": "39",
-        "type": "single",
-        "lesson": "en3",
-        "mat": "en-7",
-        "q": "39. But compensating on the weekends actually feeds into your sleepiness the following week, a recent study found. __39__",
-        "opts": [
-          "Get a sleep specialist.",
-          "Find the right motivation.",
-          "A better plan for sleep can help.",
-          "And consider setting a second alarm.",
-          "If the steps you take are working, keep it up.",
-          "Stick to your set bedtime and wake-up time, no matter the day.",
-          "Reconsider the 15 minutes you spend in line at the café to get coffee."
-        ],
-        "a": 5,
-        "why": "本段主题是周末也要保持作息，上句又说周末补觉反而让下一周更困，所以 F「无论哪一天都坚持既定的睡觉和起床时间」顺承总结，故选 F。"
-      },
-      {
-        "id": "en40",
-        "subj": "english",
-        "no": "40",
-        "type": "single",
-        "lesson": "en3",
-        "mat": "en-7",
-        "q": "40. After you’ve tried a new method for a week, take a look at your record. __40__ If not, take another look at other methods you could try.",
-        "opts": [
-          "Get a sleep specialist.",
-          "Find the right motivation.",
-          "A better plan for sleep can help.",
-          "And consider setting a second alarm.",
-          "If the steps you take are working, keep it up.",
-          "Stick to your set bedtime and wake-up time, no matter the day.",
-          "Reconsider the 15 minutes you spend in line at the café to get coffee."
-        ],
-        "a": 4,
-        "why": "下句「If not, take another look at other methods」是反向假设，说明上句说的是「如果有效就坚持」，E「If the steps you take are working, keep it up」正好与之对应，故选 E。A、D 两项为多余选项。"
-      },
-      {
-        "id": "en41",
-        "subj": "english",
-        "no": "41",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "41. But __41__ apply.",
-        "opts": [
-          "benefits",
-          "deposits",
-          "restrictions",
-          "examinations"
-        ],
-        "a": 2,
-        "why": "上句说免费送环球机票，But 一转折，下句「You must be…」列出的是具体限制条件，故选 restrictions。benefits 好处、deposits 押金、examinations 考试都不符合文意。"
-      },
-      {
-        "id": "en42",
-        "subj": "english",
-        "no": "42",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "42. You must be named Elizabeth Gallahgher and have a Candian __42__.",
-        "opts": [
-          "origin",
-          "passport",
-          "accent",
-          "friend"
-        ],
-        "a": 1,
-        "why": "下文第 50 空所在句提到来信者「with the right passports」，可知条件是持有加拿大护照，故选 passport。origin 起点、accent 口音、friend 朋友均不合文意。"
-      },
-      {
-        "id": "en43",
-        "subj": "english",
-        "no": "43",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "43. Jordan Axani, 28, said he and his then girlfriend, Elizabeth Gallagher, booked heavily discounted round-the-world air tickets in May, but their __43__ ended and he did not want her ticket to __44__.",
-        "opts": [
-          "holiday",
-          "marriage",
-          "dream",
-          "relationship"
-        ],
-        "a": 3,
-        "why": "他和「then girlfriend」（当时的女友）一起订的票，but their ___ ended，可知两人分手、恋爱关系结束，故选 relationship。holiday、marriage、dream 都与 girlfriend 无关。"
-      },
-      {
-        "id": "en44",
-        "subj": "english",
-        "no": "44",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "44. Jordan Axani, 28, said he and his then girlfriend, Elizabeth Gallagher, booked heavily discounted round-the-world air tickets in May, but their __43__ ended and he did not want her ticket to __44__.",
-        "opts": [
-          "go to waste",
-          "come to mind",
-          "go no sale",
-          "come into effect"
-        ],
-        "a": 0,
-        "why": "他不想让她的票被浪费，go to waste 为固定短语，故选 A。come to mind 想起、go on sale 上市、come into effect 生效都不合文意。"
-      },
-      {
-        "id": "en45",
-        "subj": "english",
-        "no": "45",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "45. The ticket had a strict no-transfer（不可转让）__45__, but since passport information was not required when __46__, any Canadian Elizabeth Gallagher can __47__ it.",
-        "opts": [
-          "policy",
-          "order",
-          "payment",
-          "schedule"
-        ],
-        "a": 0,
-        "why": "机票有严格的不可转让规定，下文又用 but 说出一个例外，指的就是这项政策，故选 policy。order 预订、payment 付款、schedule 时间表均不对。"
-      },
-      {
-        "id": "en46",
-        "subj": "english",
-        "no": "46",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "46. The ticket had a strict no-transfer（不可转让）__45__, but since passport information was not required when __46__, any Canadian Elizabeth Gallagher can __47__ it.",
-        "opts": [
-          "applying",
-          "booking",
-          "checking",
-          "bargaining"
-        ],
-        "a": 1,
-        "why": "订票时不需要护照信息，booking 与上文的 booked 呼应，故选 B。applying 申请、checking 核对、bargaining 讨价还价都不合语境。"
-      },
-      {
-        "id": "en47",
-        "subj": "english",
-        "no": "47",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "47. The ticket had a strict no-transfer（不可转让）__45__, but since passport information was not required when __46__, any Canadian Elizabeth Gallagher can __47__ it.",
-        "opts": [
-          "use",
-          "borrow",
-          "choose",
-          "buy"
-        ],
-        "a": 0,
-        "why": "因为订票时没登记护照信息，任何叫这个名字的加拿大人都可以使用这张票，it 指机票，故选 use。borrow 借、choose 选择、buy 买都不符合。"
-      },
-      {
-        "id": "en48",
-        "subj": "english",
-        "no": "48",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "48. “I just want to see the ticket go to good use and for someone to __48__ a lot of joy,” said Axani.",
-        "opts": [
-          "sacrifice",
-          "express",
-          "experience",
-          "provide"
-        ],
-        "a": 2,
-        "why": "他想让拿到票的人体验到很多快乐，experience joy 搭配恰当，故选 C。sacrifice 牺牲、express 表达、provide 提供都不合文意。"
-      },
-      {
-        "id": "en49",
-        "subj": "english",
-        "no": "49",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "49. He posted his __49__ on a social networking website, and received thousands of e-mails, including thirty from actual Elizabeth Gallagbers with the __50__ passports,",
-        "opts": [
-          "answer",
-          "advice",
-          "offer",
-          "comment"
-        ],
-        "a": 2,
-        "why": "他在社交网站上发帖，内容是免费送票，是一份提议，故选 offer。answer 答案、advice 建议、comment 评论都不贴切。"
-      },
-      {
-        "id": "en50",
-        "subj": "english",
-        "no": "50",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "50. He posted his __49__ on a social networking website, and received thousands of e-mails, including thirty from actual Elizabeth Gallagbers with the __50__ passports,",
-        "opts": [
-          "same",
-          "right",
-          "now",
-          "real"
-        ],
-        "a": 1,
-        "why": "来信的三十个人是真的叫这个名字、拿着正确护照的 Elizabeth Gallagher，故选 right。same 相同的、now 现在的、real 真实的都不合文意。"
-      },
-      {
-        "id": "en51",
-        "subj": "english",
-        "no": "51",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "51. “More __51__, there are hundreds of Canadians who are interested in __52__ their name to Elizabeth Gallagher,” Axani said.",
-        "opts": [
-          "interesting",
-          "annoying",
-          "satisfying",
-          "convincing"
-        ],
-        "a": 0,
-        "why": "下文说还有数百名加拿大人想把名字改成这个名字，这件事更有趣，故选 interesting。annoying 烦人的、satisfying 令人满意的、convincing 有说服力的都不对。"
-      },
-      {
-        "id": "en52",
-        "subj": "english",
-        "no": "52",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "52. “More __51__, there are hundreds of Canadians who are interested in __52__ their name to Elizabeth Gallagher,” Axani said.",
-        "opts": [
-          "writing",
-          "giving",
-          "lending",
-          "changing"
-        ],
-        "a": 3,
-        "why": "把他们的名字改成 Elizabeth Gallagher，change one’s name to，故选 D。writing、giving、lending 都不能与 name to 搭配表达「改名」。"
-      },
-      {
-        "id": "en53",
-        "subj": "english",
-        "no": "53",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "53. “It was absolutely out of __53__, thousands of e-mails, people around the world __54__ their stories of travel.”",
-        "opts": [
-          "touch",
-          "question",
-          "date",
-          "control"
-        ],
-        "a": 3,
-        "why": "帖文引来了成千上万封邮件，事情完全失控，out of control，故选 D。out of touch 失去联系、out of question 没有问题、out of date 过时，都是固定短语但不合文意。"
-      },
-      {
-        "id": "en54",
-        "subj": "english",
-        "no": "54",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "54. “It was absolutely out of __53__, thousands of e-mails, people around the world __54__ their stories of travel.”",
-        "opts": [
-          "admiring",
-          "advertising",
-          "sharing",
-          "doubting"
-        ],
-        "a": 2,
-        "why": "世界各地的人们发来邮件分享他们的旅行故事，share stories，故选 C。admire 羡慕、advertise 做广告、doubt 怀疑都不合文意。"
-      },
-      {
-        "id": "en55",
-        "subj": "english",
-        "no": "55",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "55. Axani wrote in his post that he is not __55__ anything in return and that the woman who uses the __56__ ticket can choose to either travel with him or __57__ the ticket and travel on her own.",
-        "opts": [
-          "leaving",
-          "looking for",
-          "losing",
-          "dealing with"
-        ],
-        "a": 1,
-        "why": "下文说拿到票的人可以自己选择出行方式，可见他不求任何回报，look for anything in return，故选 B。leaving、losing、dealing with 都不符合。"
-      },
-      {
-        "id": "en56",
-        "subj": "english",
-        "no": "56",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "56. Axani wrote in his post that he is not __55__ anything in return and that the woman who uses the __56__ ticket can choose to either travel with him or __57__ the ticket and travel on her own.",
-        "opts": [
-          "single",
-          "strange",
-          "regular",
-          "extra"
-        ],
-        "a": 3,
-        "why": "这张票原本属于前女友，现在用不上，是一张多余的票，故选 extra。single 强调「一张」，不是重点；strange 奇怪的、regular 有规律的不合文意。"
-      },
-      {
-        "id": "en57",
-        "subj": "english",
-        "no": "57",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "57. Axani wrote in his post that he is not __55__ anything in return and that the woman who uses the __56__ ticket can choose to either travel with him or __57__ the ticket and travel on her own.",
-        "opts": [
-          "return",
-          "take",
-          "reserve",
-          "hide"
-        ],
-        "a": 1,
-        "why": "与他同行，或者拿着票自己去旅行，take the ticket，故选 B。return 归还、reserve 保留、hide 藏起都不对。"
-      },
-      {
-        "id": "en58",
-        "subj": "english",
-        "no": "58",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "58. The __58__ is scheduled to start on December 21 in New York City and continue on to Milan, Prague, Paris, Bangkok and New Delhi before __59__ in Toronto on January 8.",
-        "opts": [
-          "interview",
-          "program",
-          "trip",
-          "meeting"
-        ],
-        "a": 2,
-        "why": "整件事围绕一次环球旅行展开，这趟行程定于 12 月 21 日从纽约出发，故选 trip。interview 采访、program 项目、meeting 会议都不合文意。"
-      },
-      {
-        "id": "en59",
-        "subj": "english",
-        "no": "59",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "59. The __58__ is scheduled to start on December 21 in New York City and continue on to Milan, Prague, Paris, Bangkok and New Delhi before __59__ in Toronto on January 8.",
-        "opts": [
-          "ending",
-          "calling",
-          "repeating",
-          "staying"
-        ],
-        "a": 0,
-        "why": "行程 12 月 21 日开始，1 月 8 日在多伦多结束，与 start 相对，故选 ending。calling 呼叫、repeating 重复、staying 停留都不合文意。"
-      },
-      {
-        "id": "en60",
-        "subj": "english",
-        "no": "60",
-        "type": "single",
-        "lesson": "en4",
-        "mat": "en-cloze",
-        "q": "60. He said the __60__ woman will be announced on the website and the trip will be shared online.",
-        "opts": [
-          "honored",
-          "lovely",
-          "intelligent",
-          "lucky"
-        ],
-        "a": 3,
-        "why": "免费得到这张环球机票的女士是幸运的，故选 lucky。honored 荣幸的、lovely 可爱的、intelligent 聪明的都不合文意。"
-      },
-      {
-        "id": "en61",
-        "subj": "english",
-        "no": "61–70",
-        "type": "open",
-        "lesson": "en5",
-        "mat": "en-gap",
-        "q": "语法填空（见材料）",
-        "ans": "61. resting（spend time doing sth.）\n62. a（model 是可数名词单数）\n63. has been told / was told（Sarah 与 tell 是被动关系；现在完成时或一般过去时均可）\n64. who（非限制性定语从句，先行词是 Sarah）\n65. to prove（want to do sth.）\n66. education（her 后接名词）\n67. invitations（several 修饰可数名词复数）\n68. in（a degree in… 「……方面的学位」）\n69. comes（客观事实用一般现在时，主语 school 是单数）\n70. certainly（副词修饰形容词 fun）",
-        "why": "有提示词的按句子结构变形（时态语态、非谓语、词性、单复数），没提示词的从固定搭配和句子成分入手，每空只填一个词。"
-      },
-      {
-        "id": "encorr",
-        "subj": "english",
-        "no": "改错",
-        "type": "open",
-        "lesson": "en5",
-        "mat": "en-corr",
-        "q": "短文改错：下面短文共有 10 处语言错误，每句中最多两处，每处错误仅涉及一个单词的增加、删除或修改。",
-        "ans": "① 去掉 of（realize 是及物动词，直接接宾语从句）\n② had → have（in the past few years 用现在完成时）\n③ and → but（not only…but also）\n④ took → taken（photo 与 take 是被动关系）\n⑤ become → became（与 entered 并列，用一般过去时）\n⑥ in 后面加 this / the（in ∧ picture）\n⑦ they → that / which（引导定语从句，修饰 things）\n⑧ difference → different（形容词修饰 kinds）\n⑨ late → latest（「最新的」音乐专辑）\n⑩ your → my（全文说的是「我的」高中时光）",
-        "why": "先通读抓时态和人称，再逐句查动词形式、连词搭配、冠词代词和词性，每处只动一个词。"
-      },
-      {
-        "id": "enw",
-        "subj": "english",
-        "no": "写作",
-        "type": "open",
-        "lesson": "en6",
-        "mat": "en-w",
-        "q": "书面表达：给留学生朋友 Eric 写一封邮件，邀请他加入校乒乓球队（词数 100 左右）。",
-        "ans": "Dear Eric,\nOur school table tennis team is now looking for new members, and I know how well you play, so I would like to invite you to join us.\nAs a member, you will practice with us in the school gym for an hour after class every Tuesday and Friday. We also play friendly matches against other schools every month.\nIf you are interested, please fill in the application form on the school website and email it to the team before June 30.\nI am looking forward to your reply.\nYours,\nLi Hua",
+        "a": "Dear Eric,\nOur school table tennis team is now looking for new members, and I know how well you play, so I would like to invite you to join us.\nAs a member, you will practice with us in the school gym for an hour after class every Tuesday and Friday. We also play friendly matches against other schools every month.\nIf you are interested, please fill in the application form on the school website and email it to the team before June 30.\nI am looking forward to your reply.\nYours,\nLi Hua",
         "why": "两个要点各成一段：球队活动（训练时间、比赛）和报名方式及截止日期，开头交代写信目的，结尾盼回复。"
       }
     ]
@@ -2555,7 +1525,7 @@
         "type": "open",
         "lesson": "bi12",
         "q": "某种病原体的蛋白质A可被吞噬细胞摄入和处理，诱导特异性免疫。回答下列问题。\n（1）病原体感染诱导产生浆细胞的特异性免疫方式属于________。\n（2）溶酶体中蛋白酶可将蛋白质A的一条肽链水解成多个片段，蛋白酶切断的化学键是________。\n（3）不采用荧光素标记蛋白质A，设计实验验证蛋白质A的片段可出现在吞噬细胞的溶酶体中，简要写出实验思路和预期结果。",
-        "ans": "（1）体液免疫；（2）肽键；（3）实验思路：以蛋白质A的片段为抗原制备单克隆抗体，利用差速离心法分离吞噬细胞的溶酶体，提取溶酶体中的蛋白质，用抗原-抗体杂交技术检测。预期结果：出现杂交带，表明蛋白质A的片段可出现在吞噬细胞的溶酶体中。",
+        "a": "（1）体液免疫；（2）肽键；（3）实验思路：以蛋白质A的片段为抗原制备单克隆抗体，利用差速离心法分离吞噬细胞的溶酶体，提取溶酶体中的蛋白质，用抗原-抗体杂交技术检测。预期结果：出现杂交带，表明蛋白质A的片段可出现在吞噬细胞的溶酶体中。",
         "why": "产生浆细胞并分泌抗体的是体液免疫；蛋白酶水解肽链断开的是肽键。第（3）问的关键是「不采用荧光素标记」——换用抗原-抗体杂交：把蛋白质 A 的片段当抗原去制备单克隆抗体，再用它检测溶酶体提取物，出现杂交带即证明片段进了溶酶体。这是把「标记追踪」换成「抗体识别」的验证思路。"
       },
       {
@@ -2565,7 +1535,7 @@
         "type": "open",
         "lesson": "bi14",
         "q": "鸟类B曾濒临灭绝。在某地发现7只野生鸟类B后，经保护其种群规模逐步扩大。回答下列问题。\n（1）保护鸟类B采取「就地保护为主，易地保护为辅」模式。就地保护是________。\n（2）鸟类B经人工繁育达到一定数量后可放飞野外。为保证鸟类B正常生存繁殖，放飞前需考虑的野外生物因素有________。（答出两点即可）\n（3）鸟类B的野生种群稳步增长。通常，种群呈「S」型增长的主要原因是________。\n（4）保护鸟类B等濒危物种的意义是________。",
-        "ans": "（1）在原地对被保护的生态系统或物种建立自然保护区以及国家公园等；（2）天敌、竞争者、食物（答出两点即可）；（3）存在环境阻力（资源与空间有限、天敌与竞争者等）；（4）增加生物多样性（保护基因库，维持生态系统的稳定）。",
+        "a": "（1）在原地对被保护的生态系统或物种建立自然保护区以及国家公园等；（2）天敌、竞争者、食物（答出两点即可）；（3）存在环境阻力（资源与空间有限、天敌与竞争者等）；（4）增加生物多样性（保护基因库，维持生态系统的稳定）。",
         "why": "就地保护的定义就是建立自然保护区、国家公园等原地保护方式。放飞前要评估它在野外的种间关系：食物够不够、有没有天敌和竞争者。S 型增长的成因是环境阻力——资源和空间有限、存在天敌与竞争。保护濒危物种最直接的意义是维持生物多样性与生态系统的稳定。"
       },
       {
@@ -2575,7 +1545,7 @@
         "type": "open",
         "lesson": "bi8",
         "q": "袁隆平研究杂交水稻，对粮食生产具有突出贡献。回答下列问题。\n（1）用性状优良的水稻纯合体（甲）给某雄性不育水稻植株授粉，杂交子一代均表现雄性不育；杂交子一代与甲回交（回交是杂交后代与两个亲本之一再次交配），子代均表现雄性不育；连续回交获得性状优良的雄性不育品系（乙）。由此推测控制雄性不育的基因（A）位于________（填「细胞质」或「细胞核」）。\n（2）将另一性状优良的水稻纯合体（丙）与乙杂交，F1均表现雄性可育，且长势与产量优势明显，F1即为优良的杂交水稻。丙的细胞核基因R的表达产物能够抑制基因A的表达。基因R表达过程中，以mRNA为模板翻译产生多肽链的细胞器是________。F1自交子代中雄性可育株与雄性不育株的数量比为________。\n（3）以丙为父本与甲杂交（正交）得F1，F1自交得F2，则F2中与育性有关表现型有________种。反交结果与正交结果不同，反交的F2中与育性有关的基因型有________种。",
-        "ans": "（1）细胞质；（2）核糖体；3∶1；（3）1 种；3 种",
+        "a": "（1）细胞质；（2）核糖体；3∶1；（3）1 种；3 种",
         "why": "（1）A 基因无论与谁杂交、回交多少代，后代全随母本表现不育——典型母系遗传，A 在细胞质。（2）翻译在核糖体上；F1 的细胞质来自乙（含 A，本应不育），但核基因 Rr 中 R 的产物抑制 A 的表达，所以可育。F1 自交，核基因 RR∶Rr∶rr = 1∶2∶1，细胞质都来自母本（含 A）：RR、Rr 的个体有 R 抑制而可育，rr 无 R、A 表达而不育，可育∶不育 = 3∶1。（3）正交（丙为父本）：F1 细胞质来自甲（不含 A），无论核基因是什么都全可育，F2 表型只有 1 种；反交（甲为父本）：F1 细胞质来自丙（含 A），F1 自交的 F2 中细胞质均含 A，育性由核基因决定——RR、Rr 可育、rr 不育，基因型有 3 种。"
       },
       {
@@ -2714,7 +1684,7 @@
         "type": "open",
         "lesson": "phy8",
         "q": "真空中固定放置两块较大的平行金属板，板间距为 d，下极板接地，板间匀强电场大小恒为 E。现有一质量为 m、电荷量为 q（q>0）的金属微粒，从两极板中央 O 点由静止释放。若微粒与极板碰撞前后瞬间机械能不变，碰撞后电性与极板相同，所带电荷量的绝对值不变。不计微粒重力。求：\n（1）微粒第一次到达下极板所需时间；\n（2）微粒第一次从上极板回到 O 点时的动量大小。",
-        "ans": "（1）t = √(md / qE)；（2）p = 2√(qEmd)",
+        "a": "（1）t = √(md / qE)；（2）p = 2√(qEmd)",
         "why": "（1）O 到下极板距离 d/2，加速度 a = qE/m，由 d/2 = ½at² 得 t = √(md/qE)。（2）碰下板后电性与下板相同，电场力反向、大小仍为 qE，微粒匀加速上行，到上板时 v² = ad + 2ad = 3ad；碰后电性又反，向下的加速度仍为 a，再走 d/2 回到 O，v′² = 3ad + ad = 4ad，故 v′ = 2√(ad) = 2√(qEd/m)，动量 p = mv′ = 2√(qEmd)。"
       },
       {
@@ -2868,7 +1838,7 @@
         "type": "open",
         "lesson": "b2",
         "q": "在温室中种植番茄，光照强度和 CO2 浓度是制约产量的主要因素。某地冬季温室的平均光照强度约为 200 μmol·m⁻²·s⁻¹，CO2 浓度约为 400 μmol·mol⁻¹。为提高温室番茄产量，有人测定了补充光照和 CO2 后番茄植株相关生理指标，结果见下表。回答下列问题。\n组别｜光照强度（μmol·m⁻²·s⁻¹）｜CO2 浓度（μmol·mol⁻¹）｜净光合速率（μmol·m⁻²·s⁻¹）｜气孔导度（mol·m⁻²·s⁻¹）｜叶绿素含量（mg·g⁻¹）\n对照｜200｜400｜7.5｜0.08｜42.8\n甲｜400｜400｜14.0｜0.15｜59.1\n乙｜200｜800｜10.0｜0.08｜55.3\n丙｜400｜800｜17.5｜0.13｜65.0\n注：气孔导度和气孔开放程度呈正相关\n（1）为测定番茄叶片的叶绿素含量，可用____提取叶绿素。色素对特定波长光的吸收量可反映色素的含量，为减少类胡萝卜素的干扰，应选择____（填「蓝紫光」或「红光」）来测定叶绿素含量。\n（2）与对照组相比，甲组光合作用光反应为暗反应提供了更多的____，从而提高了净光合速率。与甲组相比，丙组的净光合速率更高，气孔导度略低，但经测定发现其叶肉细胞间的 CO2 浓度却更高，可能的原因是____。\n（3）根据本研究结果，在冬季温室种植番茄的过程中，若只能从 CO2 浓度加倍或光照强度加倍中选择一种措施来提高番茄产量，应选择____，依据是____。",
-        "ans": "（1）无水乙醇；红光\n（2）ATP 和 NADPH；丙组所处环境（温室）的 CO2 浓度更高（800 对 400 μmol·mol⁻¹），即使气孔导度略低，叶肉细胞间的 CO2 浓度仍然更高\n（3）光照强度加倍；对照→甲（光照加倍）净光合速率由 7.5 升到 14.0，提高 6.5；对照→乙（CO2 加倍）只由 7.5 升到 10.0，提高 2.5，加倍光照的增幅更大",
+        "a": "（1）无水乙醇；红光\n（2）ATP 和 NADPH；丙组所处环境（温室）的 CO2 浓度更高（800 对 400 μmol·mol⁻¹），即使气孔导度略低，叶肉细胞间的 CO2 浓度仍然更高\n（3）光照强度加倍；对照→甲（光照加倍）净光合速率由 7.5 升到 14.0，提高 6.5；对照→乙（CO2 加倍）只由 7.5 升到 10.0，提高 2.5，加倍光照的增幅更大",
         "why": "叶绿素溶于有机溶剂，用无水乙醇（或丙酮）提取；叶绿素吸收红光和蓝紫光，类胡萝卜素只吸收蓝紫光，所以选红光测定可避开干扰。光反应给暗反应的是 ATP 和 NADPH。第（3）问是「二选一」，比较两种加倍各自把净光合速率抬高了多少，选抬得多的那个。"
       },
       {
@@ -2878,8 +1848,8 @@
         "type": "open",
         "lesson": "bi8",
         "q": "水稻的叶色（紫色、绿色）是一对相对性状，由两对等位基因（A/a、D/d）控制；其籽粒颜色（紫色、棕色和白色）也由两对等位基因控制。为研究水稻叶色和粒色的遗传规律，有人用纯合的水稻植株进行了杂交实验，结果见下表。回答下列问题（不考虑基因突变、染色体变异和互换）。\n实验｜亲本｜F1 表型｜F2 表型及比例\n实验 1｜叶色：紫叶×绿叶｜紫叶｜紫叶∶绿叶 = 9∶7\n实验 2｜粒色：紫粒×白粒｜紫粒｜紫粒∶棕粒∶白粒 = 9∶3∶4\n（1）实验 1 中，F2 的绿叶水稻有____种基因型；实验 2 中，控制水稻粒色的两对基因____（填「能」或「不能」）独立遗传。\n（2）研究发现，基因 D/d 控制水稻叶色的同时，也控制水稻的粒色。已知基因型为 BBdd 的水稻籽粒为白色，则紫叶水稻籽粒的颜色有____种；基因型为 Bbdd 的水稻与基因型为____的水稻杂交，子代籽粒的颜色最多。\n（3）为探究 A/a 和 B/b 的位置关系，用基因型为 AaBbDD 的水稻植株 M 与纯合的绿叶棕粒水稻杂交，若 A/a 和 B/b 位于非同源染色体上，则理论上子代植株的表型及比例为____。\n（4）研究证实 A/a 和 B/b 均位于水稻的 4 号染色体上，继续开展如下实验，请预测结果。\n①若用红色和黄色荧光分子分别标记植株 M 细胞中的 A、B 基因，则在一个处于减数分裂Ⅱ的细胞中，最多能观察到____个荧光标记。\n②若植株 M 自交，理论上子代中紫叶紫粒植株所占比例为____。",
-        "ans": "（1）5；能\n（2）2；BbDd 或 bbDd\n（3）紫叶紫粒∶紫叶棕粒∶绿叶紫粒∶绿叶棕粒 = 1∶1∶1∶1\n（4）①4；②1/2 或 3/4（取决于 A/a 与 B/b 在 4 号染色体上的连锁相位）",
-        "why": "实验 1 的 9∶7 是 9∶3∶3∶1 的变形，说明叶色需 A、D 同时显性才呈紫色，F2 绿叶为 A_bb、aaB_、aabb，共 2+2+1=5 种基因型。实验 2 的 9∶3∶4 也是 9∶3∶3∶1 的变形，说明粒色两对基因独立遗传。第（4）问既然 A/a、B/b 都在 4 号染色体上，就是连锁遗传，子代比例要看两对基因在染色体上的组合方式（顺式或反式），所以②有两个可能值。"
+        "a": "（1）5；能\n（2）2；BbDd 或 bbDd\n（3）紫叶紫粒∶紫叶棕粒∶绿叶紫粒∶绿叶棕粒 = 1∶1∶1∶1\n（4）①4；②1/2 或 3/4（取决于 A/a 与 B/b 在 4 号染色体上的连锁相位）",
+        "why": "实验 1 的 9∶7 是 9∶3∶3∶1 的变形，说明叶色需 A、D 同时显性才呈紫色，F2 绿叶为 A_dd、aaD_、aadd，共 2+2+1=5 种基因型。实验 2 的 9∶3∶4 也是 9∶3∶3∶1 的变形，说明粒色两对基因独立遗传。第（4）问既然 A/a、B/b 都在 4 号染色体上，就是连锁遗传，子代比例要看两对基因在染色体上的组合方式（顺式或反式），所以②有两个可能值。"
       },
       {
         "id": "cn25-2",
@@ -3067,7 +2037,7 @@
         "lesson": "cn6",
         "mat": "cn25A",
         "q": "某中学实验室「注意事项」中有一条：「实验操作要如临深渊，如履薄冰。」请结合材料二，对这条表述加以评析。（4 分）",
-        "ans": "①肯定处：用比喻把「谨慎操作」说得形象可感，有警示力量——这符合消极修辞「精确」一面里对表达效果的要求；②不足处：材料二说科学文字、法令文字等记述性文字「没有奇言怪语来分心」，语言应质实、平凡——「注意事项」是实用文体，读者要的是明确的操作规范，「如临深渊，如履薄冰」是文学化的表达，让人分心于语言外表，不如直接写「操作要谨慎、严格遵守规程」。评析＝一赞一弹，都落到材料二的判据上。",
+        "a": "①肯定处：用比喻把「谨慎操作」说得形象可感，有警示力量——这符合消极修辞「精确」一面里对表达效果的要求；②不足处：材料二说科学文字、法令文字等记述性文字「没有奇言怪语来分心」，语言应质实、平凡——「注意事项」是实用文体，读者要的是明确的操作规范，「如临深渊，如履薄冰」是文学化的表达，让人分心于语言外表，不如直接写「操作要谨慎、严格遵守规程」。评析＝一赞一弹，都落到材料二的判据上。",
         "why": "这题的采分结构就是「评」：先用材料二的判据（明白、质实、不分心）量一量这条表述，该肯定肯定、该指出不足指出不足。不要空谈「比喻生动」——要拿「实用文体要求质实」这条判据说话。"
       },
       {
@@ -3078,7 +2048,7 @@
         "lesson": "cn1",
         "mat": "cn25A",
         "q": "学生写作有时存在用语造作的现象，主要表现为狭隘理解「文采」，如过分追求辞藻华丽等。请根据材料谈谈如何在写作中避免这类不良文风。（6 分）",
-        "ans": "①以「实」为基：写符合实际的话、反映自己的判断，不无病呻吟、不堆砌辞藻——内容优先于形式；②以「短」为要：删繁就简，把可有可无的字句段删去，不把「野鸭子的腿加长」；③遵守消极修辞的底线：明确、通顺、平匀、稳密——语言质实平凡，不追求华丽奇特；④「新」是思想之新而非辞藻之新：不刻意求新、不搞文字游戏。每点都先给材料里的判据，再落到「怎么改」。",
+        "a": "①以「实」为基：写符合实际的话、反映自己的判断，不无病呻吟、不堆砌辞藻——内容优先于形式；②以「短」为要：删繁就简，把可有可无的字句段删去，不把「野鸭子的腿加长」；③遵守消极修辞的底线：明确、通顺、平匀、稳密——语言质实平凡，不追求华丽奇特；④「新」是思想之新而非辞藻之新：不刻意求新、不搞文字游戏。每点都先给材料里的判据，再落到「怎么改」。",
         "why": "「根据材料」四个字是路标：答案必须从材料一的三条（短、实、新）和材料二的四端里来，每条都落成可操作的做法。脱离材料谈「多读多写」不得分。"
       },
       {
@@ -3089,7 +2059,7 @@
         "lesson": "cn2",
         "mat": "cn25B",
         "q": "荆元这一形象体现了作者理想中的人格。请结合文本，谈谈这是一种什么样的人格。（6 分）",
-        "ans": "①志趣高雅：工余弹琴写字、做诗品茶，与知己共赏——对艺术有真爱好；②自食其力、不以为贱：认为职业无贵贱，「做了裁缝就玷污了不成」——靠手艺吃饭心里踏实；③精神独立：「又不贪图人的富贵，又不伺候人的颜色」「诸事都由得我」——不攀附文人圈、不看人脸色；④待人真率：与不识字的于老者交好、抱琴自往——以性情相交，不以身份论交。答三点即可，每点先概括后引文。",
+        "a": "①志趣高雅：工余弹琴写字、做诗品茶，与知己共赏——对艺术有真爱好；②自食其力、不以为贱：认为职业无贵贱，「做了裁缝就玷污了不成」——靠手艺吃饭心里踏实；③精神独立：「又不贪图人的富贵，又不伺候人的颜色」「诸事都由得我」——不攀附文人圈、不看人脸色；④待人真率：与不识字的于老者交好、抱琴自往——以性情相交，不以身份论交。答三点即可，每点先概括后引文。",
         "why": "「结合文本」意味着每个概括词后面都要跟原文证据。这题的概括词本身要贴人物（雅、自足、独立、真率），照抄「勤劳」「善良」这类通用词不给分。"
       },
       {
@@ -3100,7 +2070,7 @@
         "lesson": "cn2",
         "mat": "cn25B",
         "q": "王太下棋部分，方括号中的文字是评论者插入的评点，或点出写法之妙，或揭示人物心理。请你参照这种方式，分别就「观棋众人」与「王太的笑」两个方面，各找出一处有所会心的语句，并给出简单的评点。（6 分）",
-        "ans": "示例一（观棋众人）：「小厮们看见他穿的褴褛，推推搡搡，不许他上前。」【以衣帽取人——对穿宝蓝、穿玉色的就奉承，对褴褛的就推搡，势利之态活画而出。】示例二（观棋众人）：「众人大惊，就要拉着王太吃酒。」【吃惊的不是棋艺，是「老爷竟输了」——众人不懂棋，只懂身份。】示例三（王太的笑）：「撑着看了一会，嘻嘻的笑。」【早已看穿「大国手」的成色，笑意藏不住。】示例四（王太的笑）：「哈哈大笑，头也不回，就去了。」【从「嘻嘻」到「大笑」到掉头而去，一笑比一笑张扬——藐视富贵、快意自足的狂士本色。】每处评点＝「引原文＋一句点透」。",
+        "a": "示例一（观棋众人）：「小厮们看见他穿的褴褛，推推搡搡，不许他上前。」【以衣帽取人——对穿宝蓝、穿玉色的就奉承，对褴褛的就推搡，势利之态活画而出。】示例二（观棋众人）：「众人大惊，就要拉着王太吃酒。」【吃惊的不是棋艺，是「老爷竟输了」——众人不懂棋，只懂身份。】示例三（王太的笑）：「撑着看了一会，嘻嘻的笑。」【早已看穿「大国手」的成色，笑意藏不住。】示例四（王太的笑）：「哈哈大笑，头也不回，就去了。」【从「嘻嘻」到「大笑」到掉头而去，一笑比一笑张扬——藐视富贵、快意自足的狂士本色。】每处评点＝「引原文＋一句点透」。",
         "why": "评点题的格式就是照方抓药：先引一句原文，再用【】写一句「这里妙在哪」。评的是写法（对比、动作、神态）或心理，不是复述情节，更不是读后感。"
       },
       {
@@ -3111,7 +2081,7 @@
         "lesson": "cn3",
         "mat": "cn25C",
         "q": "把材料中画横线的句子翻译成现代汉语。（8 分）\n（1）温恒云「京口酒可饮，兵可用」，深不欲愔居之。\n（2）公若大损眠食，可呈此箱，不尔便烧之。",
-        "ans": "（1）桓温常常说：「京口的酒好喝，士兵好用」，（所以）非常不愿意让郗愔驻守在那里。（「恒」＝常常；「深」＝非常；「居之」＝驻守京口。）\n（2）您如果睡眠饮食严重受损，就可以把这个箱子呈给您看，如果不是这样，就把它烧掉。（「若」＝如果；「损」＝减少、受损；「不尔」＝如果不这样，「尔」＝这样。）",
+        "a": "（1）桓温常常说：「京口的酒好喝，士兵好用」，（所以）非常不愿意让郗愔驻守在那里。（「恒」＝常常；「深」＝非常；「居之」＝驻守京口。）\n（2）您如果睡眠饮食严重受损，就可以把这个箱子呈给您看，如果不是这样，就把它烧掉。（「若」＝如果；「损」＝减少、受损；「不尔」＝如果不这样，「尔」＝这样。）",
         "why": "翻译两句都藏着采分点副词：恒（常常）、深（非常）、若（如果）、不尔（不这样）。文言翻译六字诀里「留、删、换」之外，最容易丢分的是这类虚词——阅卷按点给分，漏一个虚词丢一分。"
       },
       {
@@ -3122,7 +2092,7 @@
         "lesson": "cn3",
         "mat": "cn25C",
         "q": "根据材料，说说东坡先生所论「君子之孝」「小人之孝」的内涵分别是什么。（3 分）",
-        "ans": "「君子之孝」：既孝顺父母，更忠于王室（不做不忠不义之事）——孝以忠为前提；「小人之孝」：只对父母尽孝，却在国家大义上有亏（郗超助桓温图谋废立）——孝而不忠，只能算小孝。答题结构：两个概念各一句，都用「孝＋忠」的关系说清。",
+        "a": "「君子之孝」：既孝顺父母，更忠于王室（不做不忠不义之事）——孝以忠为前提；「小人之孝」：只对父母尽孝，却在国家大义上有亏（郗超助桓温图谋废立）——孝而不忠，只能算小孝。答题结构：两个概念各一句，都用「孝＋忠」的关系说清。",
         "why": "这题考的是用材料二自己的逻辑收束：苏轼说的不是「孝与不孝」，而是「孝的大小」。答题时把郗愔（忠臣）与郗超（助温）各归位，就出来了。"
       },
       {
@@ -3133,7 +2103,7 @@
         "lesson": "cn4",
         "mat": "cn25D",
         "q": "两首诗各自展现出了什么样的思想境界？请简要分析。（6 分）",
-        "ans": "①宋之问诗：画鹤「鶱飞竟不去，当是恋恩波」——把画鹤不飞解释为留恋帝王恩泽，颂扬朝廷功德，也透露出诗人热衷利禄、渴望恩遇的心态——境界在「恋恩」；②陈子昂诗：「自矜彩色重，宁忆故池群」「江海联翩翼，长鸣谁复闻」——画鹤卓尔不群、超迈凡俗，孤高而不被理解，寄托诗人孤介耿直、不慕荣利的人格理想——境界在「孤高」。对比作答：各两句（意象＋情感），并点出两人处境与心态的差异。",
+        "a": "①宋之问诗：画鹤「鶱飞竟不去，当是恋恩波」——把画鹤不飞解释为留恋帝王恩泽，颂扬朝廷功德，也透露出诗人热衷利禄、渴望恩遇的心态——境界在「恋恩」；②陈子昂诗：「自矜彩色重，宁忆故池群」「江海联翩翼，长鸣谁复闻」——画鹤卓尔不群、超迈凡俗，孤高而不被理解，寄托诗人孤介耿直、不慕荣利的人格理想——境界在「孤高」。对比作答：各两句（意象＋情感），并点出两人处境与心态的差异。",
         "why": "两诗对比题的答法是「各概括＋找差异」：同一只画鹤，宋诗看到「恋恩」，陈诗看到「孤高」——差异的根源在诗人自身境界（这正是命题人想在第 15/16 两题里让你看出来的）。"
       },
       {
@@ -3144,7 +2114,7 @@
         "lesson": "cn5",
         "mat": "cn25D",
         "q": "补写出下列句子中的空缺部分。（6 分）\n（1）周末的音乐会圆满成功，媒体报道时引用苏轼《赤壁赋》中的「________，________」两句，形容洞箫的尾音婉转悠长，连绵不断。\n（2）老年大学的教室里悬挂着一副对联，写的是陆游《临安春雨初霁》中的「________，________」，对应着开设的书法和茶艺两门课。\n（3）与下图内容相契合的古诗文名句，可以是：「________，________。」（原题为看图默写，图略；下列答案为官方示例）",
-        "ans": "（1）余音袅袅，不绝如缕\n（2）矮纸斜行闲作草，晴窗细乳戏分茶\n（3）开放题，官方示例：千里澄江似练，翠峰如簇／客路青山外，行舟绿水前／两岸青山相对出，孤帆一片日边来／两岸猿声啼不住，轻舟已过万重山（任答一组）",
+        "a": "（1）余音袅袅，不绝如缕\n（2）矮纸斜行闲作草，晴窗细乳戏分茶\n（3）开放题，官方示例：千里澄江似练，翠峰如簇／客路青山外，行舟绿水前／两岸青山相对出，孤帆一片日边来／两岸猿声啼不住，轻舟已过万重山（任答一组）",
         "why": "情境默写的三步：先拆情境的限定（洞箫尾音→余音；书法＋茶艺→两门课各对一句），再按意象检索必背篇目，最后逐字回读——「袅」「缕」「矮」「乳」都是易错字，错一字整句作废。"
       },
       {
@@ -3155,7 +2125,7 @@
         "lesson": "cn6",
         "mat": "cn25E",
         "q": "请在文中横线处填入恰当的关联词语。（3 分。文中三处：①采取这种态度，我们____对于语言里所有新出现的不合习惯的说法都一概承认是合法的，那么……②当一种说法得到社会普遍承认之后，我们____③能承认它的合法性。）",
-        "ans": "①「因为」（承接「这种理论是似是而非的」，解释原因）或「如果」（与后文「那么」构成假设）；②「只有」；③「才」——「只有……才……」构成必要条件。三处合起来：①取一即可，②③必须配套。",
+        "a": "①「因为」（承接「这种理论是似是而非的」，解释原因）或「如果」（与后文「那么」构成假设）；②「只有」；③「才」——「只有……才……」构成必要条件。三处合起来：①取一即可，②③必须配套。",
         "why": "关联词三空题先找「成对」的：②③显然是「只有……才……」；①看后文有没有「那么」——有「那么」就是假设关系，填「如果」；没有则填「因为」表原因。成对关联词一口气填完，不要拆开想。"
       },
       {
@@ -3166,7 +2136,7 @@
         "lesson": "cn6",
         "mat": "cn25E",
         "q": "文中有多处错别字，请找出两处含错别字的词语并改正。（3 分）",
-        "ans": "「事必」改为「势必」；「权利」改为「权力」（另有两处：「庇体」改为「蔽体」；「样示」改为「样式」）。任答两处即可。",
+        "a": "「事必」改为「势必」；「权利」改为「权力」（另有两处：「庇体」改为「蔽体」；「样示」改为「样式」）。任答两处即可。",
         "why": "这题的错别字是命题人故意埋的，都在「同音替代」上：势必/事必、权力/权利、蔽体/庇体、样式/样示。改错别字先读出声——「事必」读不通，「势必」才是「一定」的意思。这是 2025、2026 两年连考的题型。"
       },
       {
@@ -3177,7 +2147,7 @@
         "lesson": "cn6",
         "mat": "cn25E",
         "q": "有些成语在使用过程中，意义会发生变化。比如「空穴来风」，原本比喻消息和传说不是完全没有原因的，现在多用来指消息和传说毫无根据。请根据文中语言学家的观点对这种现象加以解释，并再举出一个类似的成语，说明其意义的变化。（6 分）",
-        "ans": "第一问（用语言学家的观点解释）：①某些成语原本只有一种意义（旧义）；②用的人多了，新用法得到社会普遍承认，就被承认是合法的了——语言规范以「社会普遍承认」为标准，新义由误用而约定俗成。第二问示例：①「鬼斧神工」原本形容自然景观的神奇；②后来也可形容人类艺术创作精妙绝伦（用的人多了，适用范围扩大，新义被普遍接受）。",
+        "a": "第一问（用语言学家的观点解释）：①某些成语原本只有一种意义（旧义）；②用的人多了，新用法得到社会普遍承认，就被承认是合法的了——语言规范以「社会普遍承认」为标准，新义由误用而约定俗成。第二问示例：①「鬼斧神工」原本形容自然景观的神奇；②后来也可形容人类艺术创作精妙绝伦（用的人多了，适用范围扩大，新义被普遍接受）。",
         "why": "两问的分工：第一问必须挂回材料观点（「得到社会普遍承认之后才合法」），第二问举自己的例子时也要走同一逻辑（旧义→新义→被接受）。只举例不解释变化的成因，只给一半分。"
       },
       {
@@ -3187,7 +2157,7 @@
         "type": "open",
         "lesson": "cn7",
         "q": "阅读下面的材料，根据要求写作。（60 分）\n「昨夜闲潭梦落花」「我欲因之梦吴越」「铁马冰河入梦来」……梦往往以一种独特的方式呈现我们的感受和期冀，为我们打开更浩瀚的天空。我们也常常向别人讲述自己的梦，用文字记录自己的梦，以行动实现自己的梦。\n如果有一天，我们能够将梦赠予他人……\n以上材料引发了你怎样的联想和思考？请写一篇文章。要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。",
-        "ans": "审题三步：①三句诗分别是「个人幽梦（张若虚）」「浪漫游梦（李白）」「家国壮梦（陆游）」——梦有私情、有逸兴、有担当，由小到大排开；②材料的关键句是最后一句「如果有一天，我们能够将梦赠予他人」——「赠」字是题眼：梦不只属于自己，还可以传递、点亮、托付；③立意方向（任选其一深写）：把个人的梦融入他人的需要（张桂梅把「让山里女孩读书」的梦赠给学生）；文化的梦代代相赠（航天人把「飞天」之梦从前人手中接到后人手中）；「赠梦」的本质是希望的可传递性。写法上要有一个贯穿的具象（一个人物、一件物、一种手艺），避免空喊「梦想」。",
+        "a": "审题三步：①三句诗分别是「个人幽梦（张若虚）」「浪漫游梦（李白）」「家国壮梦（陆游）」——梦有私情、有逸兴、有担当，由小到大排开；②材料的关键句是最后一句「如果有一天，我们能够将梦赠予他人」——「赠」字是题眼：梦不只属于自己，还可以传递、点亮、托付；③立意方向（任选其一深写）：把个人的梦融入他人的需要（张桂梅把「让山里女孩读书」的梦赠给学生）；文化的梦代代相赠（航天人把「飞天」之梦从前人手中接到后人手中）；「赠梦」的本质是希望的可传递性。写法上要有一个贯穿的具象（一个人物、一件物、一种手艺），避免空喊「梦想」。",
         "why": "2025 作文题的命题逻辑和 2026 一样是「三句诗定调＋一句话出题眼」：三句诗给出梦的三个层次，题眼在「赠」——单向的「实现自己的梦」人人会写，「把梦赠予他人」才是这道题要的思辨。审题先把题眼圈出来，再决定立意站在哪一层。"
       },
       {
@@ -3792,7 +2762,7 @@
         "type": "open",
         "lesson": "en6",
         "q": "应用文写作（15 分）。（网络回忆版题面）你参与的国际交流项目即将截止，请给项目负责人写一封邮件，内容包括：1. 询问项目进展；2. 提醒提交材料的截止日期。注意：词数 80 左右；可适当增加细节。",
-        "ans": "框架：Dear Chris,（1）点题：I’m writing to ask about the progress of the exchange program.（2）询问细节：Has our application been reviewed?（3）提醒：Just a quick reminder that the deadline for materials is June 20th. Please submit yours before then.（4）收尾：Thank you for your time. Looking forward to your reply.",
+        "a": "框架：Dear Chris,（1）点题：I’m writing to ask about the progress of the exchange program.（2）询问细节：Has our application been reviewed?（3）提醒：Just a quick reminder that the deadline for materials is June 20th. Please submit yours before then.（4）收尾：Thank you for your time. Looking forward to your reply.",
         "why": "2025 考的是「询问 + 提醒」两个功能——都不是邀请信。功能句直接用讲义 en6 补的那两套：询问 I’m writing to ask about…；提醒 Just a quick reminder that…。先定功能再选句式，模板句宁短勿错。"
       },
       {
@@ -3802,7 +2772,7 @@
         "type": "open",
         "lesson": "en7",
         "q": "读后续写（25 分）。记叙文续写：班级讨论会上，「我」被邀请向同学解释自己名字的含义。续写两段，每段开头语已给出：\nPara 1: In a class discussion, I was invited to explain the meaning of my name. ____________\nPara 2: Many of my classmates got interested and came up to me after class. ____________\n词数 150 左右。",
-        "ans": "续写要点：①第一段「解释名字」——写名字的文化含义（谁起的、字面义、寄托了什么期望），加一个当时的心理/动作细节（紧张→开口→同学们的反应），不要在第一段把第二段的情节（同学课后来找你）提前写掉；②第二段「交流延伸」——同学提问、你答、可能引发全班讨论名字背后的文化，结尾一句升华：名字不是标签，是家人给你的第一份礼物/文化的一枚邮票。多写对话与动作，少发议论。",
+        "a": "续写要点：①第一段「解释名字」——写名字的文化含义（谁起的、字面义、寄托了什么期望），加一个当时的心理/动作细节（紧张→开口→同学们的反应），不要在第一段把第二段的情节（同学课后来找你）提前写掉；②第二段「交流延伸」——同学提问、你答、可能引发全班讨论名字背后的文化，结尾一句升华：名字不是标签，是家人给你的第一份礼物/文化的一枚邮票。多写对话与动作，少发议论。",
         "why": "两段分工：第一段把开头句的情节演完（解释名字），第二段收人物与主题（名字带来的连接）。开头语是命题人定的路标——第一段只写「讨论会上」，第二段才写「课后来找我」，越界抢戏是续写最常见的丢分点。"
       }
     ]
@@ -3888,8 +2858,8 @@
         "no": "13",
         "type": "open",
         "lesson": "p1",
-        "q": "某款国产民用无人机已实现全自动作业。如图所示，无人机完成某次任务后开始返航，此时所在位置与降落点的水平距离为120m，竖直距离为90m。无人机先以10m/s的速度沿水平直线飞行至与降落点水平距离50m处，然后沿原运动方向做匀减速直线运动至降落点正上方，随后用时33s多竖直下降至降落点，返航结束。求：\n（1）无人机沿水平方向做匀减速直线运动的加速度大小；\n（2）无人机从开始返航到返航结束的位移大小和平均速度大小。",
-        "ans": "（1）1 m/s²；（2）位移 150 m，平均速度大小 3 m/s",
+        "q": "某款国产民用无人机已实现全自动作业。如图所示，无人机完成某次任务后开始返航，此时所在位置与降落点的水平距离为120m，竖直距离为90m。无人机先以10m/s的速度沿水平直线飞行至与降落点水平距离50m处，然后沿原运动方向做匀减速直线运动至降落点正上方，随后用时33s竖直下降至降落点，返航结束。求：\n（1）无人机沿水平方向做匀减速直线运动的加速度大小；\n（2）无人机从开始返航到返航结束的位移大小和平均速度大小。",
+        "a": "（1）1 m/s²；（2）位移 150 m，平均速度大小 3 m/s",
         "why": "水平段先以 10 m/s 匀速飞过 120 − 50 = 70 m，用时 7 s；再在 50 m 内匀减速到 0，由 v² = 2ax 得 a = 100/(2×50) = 1 m/s²，用时 v/a = 10 s；最后 33 s 竖直下降 90 m。位移大小 = 起点到降落点的直线距离 = √(120² + 90²) = 150 m；总时间 = 7 + 10 + 33 = 50 s，平均速度大小 = 150/50 = 3 m/s。注意平均速度用位移（直线距离）除以总时间，不是把三段路程相加。"
       },
       {
@@ -3986,7 +2956,7 @@
           "该染色体断裂事件会阻碍甲和乙之间的基因交流"
         ],
         "a": 1,
-        "why": "题干只说 Dna2 表达降低「改变」端粒酶活性、影响端粒形成，并未给出影响的方向——敲除后端粒酶活性如何变化是未知信息，「不利于」属于超出题干的推断，B 不合理——即答案。端粒酶是逆转录酶复合体，以其自身 RNA 为模板合成 DNA（A 合理）；甲把祖先 1 号断裂成两条，染色体数比乙多 1，减数分裂后成熟生殖细胞甲 16 条、乙 15 条（C 合理）；染色体结构差异会让甲乙杂交代联会异常、育性下降，形成生殖隔离、阻碍基因交流（D 合理）。"
+        "why": "题干只说 Dna2 表达降低「改变」端粒酶活性、影响端粒形成，并未给出影响的方向——敲除后端粒酶活性如何变化是未知信息，「不利于」属于超出题干的推断，B 不合理——即答案。端粒酶是逆转录酶复合体，以其自身 RNA 为模板合成 DNA（A 合理）；甲把祖先 1 号断裂成两条，染色体数比乙多 1，甲的体细胞染色体比乙多 1 对，减数分裂后成熟生殖细胞甲比乙多 1 条（C 合理）；染色体结构差异会让甲乙杂交代联会异常、育性下降，形成生殖隔离、阻碍基因交流（D 合理）。"
       },
       {
         "id": "b26-7",
@@ -4653,8 +3623,8 @@
         "no": "56-65",
         "type": "open",
         "lesson": "en5",
-        "q": "语法填空（每空 1.5 分）。阅读下面短文，在空白处填入 1 个适当的单词或括号内单词的正确形式。\n\nMy first time doing tai chi\n\nFor the first 15 minutes of my tai chi class, we remain 5656.____ (entire) in one spot to warm up. Angela, a tai chi 5756.____ (instruct) with twenty-eight years of experience, says that a successful hour of tai chi is an hour with no negative thoughts. \"Your mind 5856.____ body go together. That’s all that matters.\"\n\nAlthough not a morning person, I begin my lesson with Angela and about twenty others at a Sydney community centre courtyard at 7am. \"Put your 5956.____ (foot) parallel, and use your dan tian to hold up your body,\" she says.\n\nIn tai chi, the dan tian is your qi core and qi in Chinese means life force. Now, I 6056.____ (suppose) to feel the weight on my legs and sink my dan tian.\n\nWe move on to tai chi positions, of 6156.____ there are forty-two in the style that Angela teaches. Today, we will only be doing the first nine. The movements have 6256.____ (describe) names like \"holding the bowl\" and \"grabbing the bird’s tail.\"\n\nDuring most of the class, we follow Angela and concentrate on making tiny, isolated movements. Then, Angela gets us to try the nine movements on our own. I keep my eyes 6356.____ a woman to my right and try to copy her movements, but unfortunately I soon lose focus.\n\nAt the end of the lesson, I feel wide awake, despite it still 6456.____ (be) early at 8am. It’s time for my dan tian 6556.____ (meet) another life force: coffee.",
-        "ans": "56 entirely（副词修饰 remain）；57 instructor（一位教练，单数可数名词）；58 and（mind 和 body 并列主语）；59 feet（your 后用复数）；60 am supposed（be supposed to do，主语 I）；61 which（介词 of + which 指代 positions）；62 descriptive（形容词修饰 names）；63 on（keep one’s eyes on sb 固定搭配）；64 being（despite + 动名词，it still being early 独立主格式）；65 to meet（It’s time for sb/sth to do）",
+        "q": "语法填空（每空 1.5 分）。阅读下面短文，在空白处填入 1 个适当的单词或括号内单词的正确形式。\n\nMy first time doing tai chi\n\nFor the first 15 minutes of my tai chi class, we remain 56.____ (entire) in one spot to warm up. Angela, a tai chi 57.____ (instruct) with twenty-eight years of experience, says that a successful hour of tai chi is an hour with no negative thoughts. \"Your mind 58.____ body go together. That’s all that matters.\"\n\nAlthough not a morning person, I begin my lesson with Angela and about twenty others at a Sydney community centre courtyard at 7am. \"Put your 59.____ (foot) parallel, and use your dan tian to hold up your body,\" she says.\n\nIn tai chi, the dan tian is your qi core and qi in Chinese means life force. Now, I 60.____ (suppose) to feel the weight on my legs and sink my dan tian.\n\nWe move on to tai chi positions, of 61.____ there are forty-two in the style that Angela teaches. Today, we will only be doing the first nine. The movements have 62.____ (describe) names like \"holding the bowl\" and \"grabbing the bird’s tail.\"\n\nDuring most of the class, we follow Angela and concentrate on making tiny, isolated movements. Then, Angela gets us to try the nine movements on our own. I keep my eyes 63.____ a woman to my right and try to copy her movements, but unfortunately I soon lose focus.\n\nAt the end of the lesson, I feel wide awake, despite it still 64.____ (be) early at 8am. It’s time for my dan tian 65.____ (meet) another life force: coffee.",
+        "a": "56 entirely（副词修饰 remain）；57 instructor（一位教练，单数可数名词）；58 and（mind 和 body 并列主语）；59 feet（your 后用复数）；60 am supposed（be supposed to do，主语 I）；61 which（介词 of + which 指代 positions）；62 descriptive（形容词修饰 names）；63 on（keep one’s eyes on sb 固定搭配）；64 being（despite + 动名词，it still being early 独立主格式）；65 to meet（It’s time for sb/sth to do）",
         "why": "十空的套路分布：有提示词的 5 空考词性转换（entire→entirely、instruct→instructor、foot→feet、describe→descriptive）和谓语/非谓语（am supposed、being）；无提示词的 5 空考连接词与搭配（and、which、on、to）。先把每空定性（词性转换还是功能词），再套对应规则。"
       },
       {
@@ -4664,7 +3634,7 @@
         "type": "open",
         "lesson": "en6",
         "q": "应用文写作（15 分）。（网络回忆版题面）你校外国留学生 Kate 打算为校园文化节制作一个介绍中国画的视频，她发邮件询问你的建议。请给她回一封邮件，内容包括：1. 你的建议（配上图画）；2. 你的自荐（愿意帮忙画图）。注意：词数 80 左右；可适当增加细节，以使行文连贯。",
-        "ans": "框架：Dear Kate,（1）点题：I’m glad to hear about your video plan.（2）建议+理由：I’d suggest that you show real paintings in the video, because pictures speak louder than words.（3）自荐+证据：I believe I’m a good fit because I have been learning Chinese painting for three years. I would love to draw some works for you.（4）收尾：Looking forward to your reply. Yours, Li Hua",
+        "a": "框架：Dear Kate,（1）点题：I’m glad to hear about your video plan.（2）建议+理由：I’d suggest that you show real paintings in the video, because pictures speak louder than words.（3）自荐+证据：I believe I’m a good fit because I have been learning Chinese painting for three years. I would love to draw some works for you.（4）收尾：Looking forward to your reply. Yours, Li Hua",
         "why": "两年应用文都不是邀请信：2025 是「询问+提醒」，2026 是「建议+自荐」。先定功能再选句式——建议用 I’d suggest that…，自荐用 I believe I’m a good fit because…（cause 要给证据），别再把邀请信模板硬套上去。"
       },
       {
@@ -4674,7 +3644,7 @@
         "type": "open",
         "lesson": "en7",
         "q": "读后续写（25 分）。（网络回忆版题面）一篇关于改掉熬夜习惯的记叙文：主人公长期熬夜，白天精神不济，经历某次尴尬/失败事件后决心改变。续写两段，每段开头语已给出（原文开头语以试卷为准）。词数 150 左右。",
-        "ans": "续写要点：①第一段承接事件——写熬夜导致的直接后果如何收场（尴尬化解或反思瞬间），用一个具体细节（如课堂上睡着被点名）落地；②第二段写改变——具体动作（固定睡觉时间、手机放客厅）+ 变化（白天清醒、成绩/精神好转），结尾一句升华呼应主题：好的习惯不是靠狠劲，是靠把环境设计好。多写动作与感官细节，少下议论。",
+        "a": "续写要点：①第一段承接事件——写熬夜导致的直接后果如何收场（尴尬化解或反思瞬间），用一个具体细节（如课堂上睡着被点名）落地；②第二段写改变——具体动作（固定睡觉时间、手机放客厅）+ 变化（白天清醒、成绩/精神好转），结尾一句升华呼应主题：好的习惯不是靠狠劲，是靠把环境设计好。多写动作与感官细节，少下议论。",
         "why": "续写的两段分工：第一段「把开头给的情节演完」，第二段「把人物弧线收好」。评分看情节衔接与语言质量，硬凑高级词不如把动作写具体。给的开头语是命题人定的路标，两段各走一段，不要在第一段就把故事讲完。"
       }
     ]
