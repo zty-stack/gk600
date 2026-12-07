@@ -399,8 +399,7 @@ export function computeFirstPrincipleNetworkStats(
   const cached = FIRST_PRINCIPLE_STATS_CACHE.get(state);
   if (cached) return cached;
 
-  const mergedReal = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
-  const allRealItems = Object.values(mergedReal).flatMap((p) => p.items);
+  const allRealItems = Object.values(REAL_EXAMS).flatMap((p) => p.items);
 
   const result = FP_LINK_SETS.map(({ fp, chapIds, geneIds, lessonIds }) => {
     let realExamHits = 0;

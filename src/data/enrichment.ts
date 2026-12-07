@@ -315,7 +315,7 @@ export const LESSON_VISUAL_MAP: Record<string, { kind: string; title: string; ca
   phy14: { kind: 'wave', title: '机械振动与机械波：同侧法判质点振动方向', cap: '波速 v 只由介质决定，频率 f 只由波源决定，波长 λ = vT 两者共同决定。' },
   phy15: { kind: 'atom', title: '玻尔能级跃迁、光电效应与核反应亏损图解', cap: '跃迁吸收光子能量必须精确等于能级差；光电效应截止频率与入射光强无关。' },
   phy16: { kind: 'optics', title: '光的折射与全反射临界角 sinC = 1/n', cap: '红光折射率最小、偏折最小、临界角最大、双缝干涉条纹最宽。' },
-  phy17: { kind: 'lab_phy', title: '四川物理必考实验全景：游标螺旋读数 + 纸带逐差 + 伏安法', cap: '20分度游标卡尺不估读，螺旋测微器估读到千分位；测电源 E,r 注意系统误差修正。' },
+  phy17: { kind: 'lab_phy', title: '四川物理高频实验全景：游标螺旋读数 + 纸带逐差 + 伏安法', cap: '20分度游标卡尺不估读，螺旋测微器估读到千分位；测电源 E,r 注意系统误差修正。' },
   phy18: { kind: 'sensor', title: '传感器工作链路：敏感电阻动态分析（串反并同）', cap: 'NTC 热敏电阻升温阻值下降，光敏电阻照度增强阻值下降。' },
   phy19: { kind: 'relativity', title: '狭义相对论时空观（动钟变慢/动尺缩短）与电磁波谱', cap: '相对论长度收缩只发生在运动方向，所有惯性系真空光速 c 恒定不变。' },
 

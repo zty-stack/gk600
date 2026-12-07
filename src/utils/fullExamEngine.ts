@@ -1,13 +1,11 @@
 import {
-  REAL_EXAMS,
   SICHUAN_DRILLS,
-  SUBJECTS,
   clamp,
   isOfficialOrSupplementItem,
   mergeRealExamsWithInjected,
   todayIso,
 } from '../data/curriculum';
-import { MUNICIPAL_MOCKS } from '../data/municipalMocks';
+import type { MunicipalMockPaper } from '../data/municipalMocks';
 import { findMatchedGeneForItem } from '../data/questionGenes';
 import {
   FullSimItemGrade,
@@ -16,6 +14,7 @@ import {
   FullSimQuestion,
   FullSimulationRecord,
   RealExamItem,
+  RealExamPaper,
   SubjectKey,
   WorkbenchState,
 } from '../types/workbench';
@@ -32,7 +31,7 @@ export interface FullSimPresetMeta {
 }
 
 export const FULL_SIM_DISCLAIMER =
-  '本卷为按考纲题型权重抽题拼装的限时套题训练卷，用于做题节奏与手感校验（非完整真题原卷，折算分仅供参考）。';
+  '本卷为按考纲题型权重抽题拼装的限时套题训练卷，用于做题节奏与手感校验（非完整真题原卷，权重分≠卷面分）。';
 
 export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   {
@@ -160,11 +159,16 @@ function assignQuestionPoints(
 
 export function buildFullSimulationPaper(
   presetId: FullSimPresetId,
-  state: WorkbenchState
+  _state: WorkbenchState,
+  bank?: {
+    realExams: Record<string, RealExamPaper>;
+    municipalMocks: Record<string, MunicipalMockPaper>;
+  }
 ): FullSimPaper {
   const meta =
     FULL_SIM_PRESETS.find((p) => p.id === presetId) || FULL_SIM_PRESETS[0];
-  const mergedReal = mergeRealExamsWithInjected(REAL_EXAMS);
+  const mergedReal = bank?.realExams ? mergeRealExamsWithInjected(bank.realExams) : {};
+  const municipalMocks = bank?.municipalMocks || {};
 
   const candidates: {
     item: RealExamItem;
@@ -180,7 +184,7 @@ export function buildFullSimulationPaper(
   };
 
   if (presetId === 'cd-y1-mix') {
-    Object.values(MUNICIPAL_MOCKS).forEach((paper) => {
+    Object.values(municipalMocks).forEach((paper) => {
       paper.items.forEach((it) => {
         if (!allowSubj(it.subj) && it.subj !== 'math') return;
         candidates.push({

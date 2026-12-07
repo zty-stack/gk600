@@ -59,27 +59,45 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
   onUpdateEngineConfig,
   onResolveTwinAlert,
 }) => {
-  const [subTab, setSubTab] = useState<'diag' | 'syllabus' | 'twin'>(initialSubTab);
-  const [subjFilter, setSubjFilter] = useState<'all' | SubjectKey>(initialSubj);
+  const [subTabOverride, setSubTabOverride] = useState<{
+    from: 'diag' | 'syllabus' | 'twin';
+    val: 'diag' | 'syllabus' | 'twin';
+  } | null>(null);
+  const [subjOverride, setSubjOverride] = useState<{
+    from: 'all' | SubjectKey;
+    val: 'all' | SubjectKey;
+  } | null>(null);
+  const subTab =
+    subTabOverride && subTabOverride.from === initialSubTab ? subTabOverride.val : initialSubTab;
+  const subjFilter =
+    subjOverride && subjOverride.from === initialSubj ? subjOverride.val : initialSubj;
+  const setSubTab = (val: 'diag' | 'syllabus' | 'twin') =>
+    setSubTabOverride({ from: initialSubTab, val });
+  const setSubjFilter = (val: 'all' | SubjectKey) =>
+    setSubjOverride({ from: initialSubj, val });
+
   const [weakOnly, setWeakOnly] = useState(false);
   const [roiGranularity, setRoiGranularity] = useState<'point' | 'chapter'>('point');
   const [showEngineTune, setShowEngineTune] = useState(false);
   const cfg = { ...DEFAULT_ENGINE_CONFIG, ...(state.engineConfig || {}) };
 
   useEffect(() => {
-    setSubTab(initialSubTab);
-  }, [initialSubTab]);
-
-  useEffect(() => {
-    setSubjFilter(initialSubj);
-  }, [initialSubj]);
-
-  useEffect(() => {
     if (!navTarget) return;
-    if (navTarget.subTab) setSubTab(navTarget.subTab);
-    if (navTarget.subj) setSubjFilter(navTarget.subj);
-    onClearNavTarget?.();
-  }, [navTarget, onClearNavTarget]);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (navTarget.subTab) {
+        setSubTabOverride({ from: initialSubTab, val: navTarget.subTab });
+      }
+      if (navTarget.subj) {
+        setSubjOverride({ from: initialSubj, val: navTarget.subj });
+      }
+      onClearNavTarget?.();
+    });
+    return () => {
+      active = false;
+    };
+  }, [navTarget, onClearNavTarget, initialSubTab, initialSubj]);
 
   const ranked = useMemo(
     () => rankedChapters(state, subjFilter === 'all' ? undefined : subjFilter),

@@ -67,11 +67,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    const id = window.setTimeout(() => {
       setQuery(initialQuery);
       setActiveIdx(0);
-      setTimeout(() => inputRef.current?.focus(), 10);
-    }
+      inputRef.current?.focus();
+    }, 10);
+    return () => window.clearTimeout(id);
   }, [open, initialQuery]);
 
   useEffect(() => {
@@ -85,7 +87,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     };
   }, [open, query, wrongs]);
 
-  const dbStats = useMemo(() => getSearchDbStatus(), [open, query, dbReadyTick]);
+  const dbStats = getSearchDbStatus();
 
   const quickCommands: CommandPaletteAction[] = useMemo(
     () => [
@@ -184,7 +186,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if (!open) return [];
     const cleanQ = query.replace(/^[>@!#?]\s*/, '');
     return queryLocalSearch(cleanQ, kindFilter, 120, wrongs);
-  }, [open, query, kindFilter, wrongs, dbReadyTick]);
+  }, [open, query, kindFilter, wrongs]);
+  void dbReadyTick;
 
   const visibleRows: CommandPaletteAction[] = useMemo(() => {
     const q = query.trim();

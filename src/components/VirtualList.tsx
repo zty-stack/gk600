@@ -21,46 +21,58 @@ export function VirtualList<T>({
 }: VirtualListProps<T>) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
-  const [heightsVersion, setHeightsVersion] = useState(0);
-  const heightsRef = useRef<Map<number, number>>(new Map());
+  const [heightsState, setHeightsState] = useState<{
+    len: number;
+    map: Record<number, number>;
+  }>({ len: items.length, map: {} });
+
+  const activeHeights = useMemo(
+    () => (heightsState.len === items.length ? heightsState.map : {}),
+    [heightsState, items.length]
+  );
 
   useEffect(() => {
-    heightsRef.current.clear();
-    setScrollTop(0);
     if (containerRef.current) containerRef.current.scrollTop = 0;
-    setHeightsVersion((v) => v + 1);
   }, [items.length]);
 
-  const measureRef = useCallback((idx: number, el: HTMLDivElement | null) => {
-    if (!el) return;
-    const h = el.getBoundingClientRect().height;
-    if (h > 0 && Math.abs((heightsRef.current.get(idx) ?? -1) - h) > 2) {
-      heightsRef.current.set(idx, h);
-      setHeightsVersion((v) => v + 1);
-    }
-  }, []);
+  const measureRef = useCallback(
+    (idx: number, el: HTMLDivElement | null) => {
+      if (!el) return;
+      const h = el.getBoundingClientRect().height;
+      if (h <= 0) return;
+      setHeightsState((prev) => {
+        const baseMap = prev.len === items.length ? prev.map : {};
+        const prevH = baseMap[idx] ?? -1;
+        if (Math.abs(prevH - h) <= 2) return prev;
+        return { len: items.length, map: { ...baseMap, [idx]: h } };
+      });
+    },
+    [items.length]
+  );
 
   const { offsets, totalHeight } = useMemo(() => {
     const offs = new Float64Array(items.length + 1);
     for (let i = 0; i < items.length; i++) {
-      offs[i + 1] = offs[i] + (heightsRef.current.get(i) ?? estimatedItemHeight);
+      offs[i + 1] = (offs[i] ?? 0) + (activeHeights[i] ?? estimatedItemHeight);
     }
-    return { offsets: offs, totalHeight: offs[items.length] || 0 };
-  }, [items.length, estimatedItemHeight, heightsVersion]);
+    return { offsets: offs, totalHeight: offs[items.length] ?? 0 };
+  }, [items.length, estimatedItemHeight, activeHeights]);
+
+  const effectiveScrollTop = Math.min(scrollTop, Math.max(0, totalHeight - height));
 
   // Binary search start index
   let lo = 0;
   let hi = Math.max(0, items.length - 1);
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (offsets[mid + 1] <= scrollTop) lo = mid + 1;
+    if ((offsets[mid + 1] ?? 0) <= effectiveScrollTop) lo = mid + 1;
     else hi = mid;
   }
   const startIdx = Math.max(0, lo - overscan);
 
-  const viewBottom = scrollTop + height;
+  const viewBottom = effectiveScrollTop + height;
   let endIdx = startIdx;
-  while (endIdx < items.length && offsets[endIdx] < viewBottom) {
+  while (endIdx < items.length && (offsets[endIdx] ?? 0) < viewBottom) {
     endIdx++;
   }
   endIdx = Math.min(items.length, endIdx + overscan);

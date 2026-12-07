@@ -646,9 +646,8 @@ export function clusterItemsToGenes(state?: WorkbenchState): Record<string, Gene
     }
   };
 
-  // 1. Real exams (static + injected)
-  const mergedReal = mergeRealExamsWithInjected(REAL_EXAMS, state?.injectedExams);
-  for (const [paperKey, paper] of Object.entries(mergedReal)) {
+  // 1. Real exams (official + supplement)
+  for (const [paperKey, paper] of Object.entries(REAL_EXAMS)) {
     for (const item of paper.items) {
       const match = matchItemToGeneWithMeta(
         item.subj,

@@ -54,15 +54,10 @@ export interface KcGraphIndex {
   byDrillId: Record<string, string>;
 }
 
-const KC_GRAPH_CACHE = new WeakMap<Record<string, RealExamPaper>, KcGraphIndex>();
-const DEFAULT_KC_GRAPH_SENTINEL: Record<string, RealExamPaper> = {};
+let cachedKcGraph: KcGraphIndex | null = null;
 
-export function buildKcGraphIndex(
-  injectedExams?: Record<string, RealExamPaper>
-): KcGraphIndex {
-  const cacheKey = injectedExams || DEFAULT_KC_GRAPH_SENTINEL;
-  const cached = KC_GRAPH_CACHE.get(cacheKey);
-  if (cached) return cached;
+export function buildKcGraphIndex(): KcGraphIndex {
+  if (cachedKcGraph) return cachedKcGraph;
   const nodes: KcNode[] = [];
   const byKcId: Record<string, KcNode> = {};
   const byChapId: Record<string, KcNode> = {};
@@ -176,8 +171,7 @@ export function buildKcGraphIndex(
   const byRealId: Record<string, string> = {};
   const byDrillId: Record<string, string> = {};
 
-  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, injectedExams);
-  Object.values(mergedExams).forEach((paper) => {
+  Object.values(REAL_EXAMS).forEach((paper) => {
     paper.items.forEach((it) => {
       const node =
         (it.chapId && byChapId[it.chapId]) ||
@@ -249,7 +243,7 @@ export function buildKcGraphIndex(
     byRealId,
     byDrillId,
   };
-  KC_GRAPH_CACHE.set(cacheKey, graph);
+  cachedKcGraph = graph;
   return graph;
 }
 

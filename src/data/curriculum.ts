@@ -225,7 +225,7 @@ export function getLessonChapters(lessonId: string): MappedChapterInfo[] {
 
 export function getLessonConnections(
   lessonId: string,
-  injectedExams?: Record<string, RealExamPaper>
+  examPapers?: Record<string, RealExamPaper>
 ): LessonConnections {
   const cur = LESSON_MAP[lessonId];
   if (!cur) {
@@ -263,7 +263,7 @@ export function getLessonConnections(
   );
 
   // Only official | supplement items count toward real-exam attachments and stats
-  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, injectedExams);
+  const mergedExams = examPapers || REAL_EXAMS;
   const realItems: { year: number; item: RealExamPaper['items'][number] }[] = [];
   const allRealItems: LessonConnections['allRealItems'] = [];
   Object.values(mergedExams)
@@ -391,7 +391,7 @@ export function computeLessonMastery(
   });
 
   // Only count official | supplement real exam items
-  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
+  const mergedExams = REAL_EXAMS;
   const realMcqs: RealExamPaper['items'][number][] = [];
   Object.values(mergedExams).forEach((paper) => {
     paper.items.forEach((it) => {

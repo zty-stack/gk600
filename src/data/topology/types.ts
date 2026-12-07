@@ -139,7 +139,7 @@ export function buildCuratedSecondaryNodes(
           anchor,
         },
         highFreqExams: {
-          frequencyTier: atomKind === 'trap' ? '常考易错' : atomKind === 'formula' ? '必考核心' : '选填稳分',
+          frequencyTier: atomKind === 'trap' ? '常考易错' : atomKind === 'formula' ? '高频核心' : '选填稳分',
           examTags: [`${spec.book.split(' ')[0]}考纲`, `${spec.section.slice(0, 12)}`],
           questionTypes: atomKind === 'lab' ? ['实验探究题'] : ['选择题', '综合计算/简答'],
           sichuanFocus: `${spec.section}（${pages}）${anchor}对应高频命题点`,

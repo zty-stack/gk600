@@ -127,22 +127,41 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
   onSearchInPalette,
   onOpenSolver,
 }) => {
-  const [captureTab, setCaptureTab] = useState<'photo' | 'voice'>('photo');
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [ocrLoading, setOcrLoading] = useState(false);
-  const [ocrNotice, setOcrNotice] = useState<string | null>(null);
+  const [captureUi, setCaptureUi] = useState<{
+    tab: 'photo' | 'voice';
+    previewUrl: string | null;
+    ocrLoading: boolean;
+    ocrNotice: string | null;
+    listening: boolean;
+    interimVoice: string;
+  }>({
+    tab: 'photo',
+    previewUrl: null,
+    ocrLoading: false,
+    ocrNotice: null,
+    listening: false,
+    interimVoice: '',
+  });
+  const [form, setForm] = useState<{
+    stemText: string;
+    correctText: string;
+    whyText: string;
+    subj: SubjectKey;
+    trap: TrapType;
+    sourceHint: string;
+    keyFormula: string;
+  }>({
+    stemText: '',
+    correctText: '',
+    whyText: '',
+    subj: 'phy',
+    trap: '概念混淆',
+    sourceHint: '拍照 / 语音速录错题',
+    keyFormula: '',
+  });
 
-  const [stemText, setStemText] = useState('');
-  const [correctText, setCorrectText] = useState('');
-  const [whyText, setWhyText] = useState('');
-  const [subj, setSubj] = useState<SubjectKey>('phy');
-  const [trap, setTrap] = useState<TrapType>('概念混淆');
-  const [sourceHint, setSourceHint] = useState('拍照 / 语音速录错题');
-  const [keyFormula, setKeyFormula] = useState('');
-
-  // Voice recording state
-  const [listening, setListening] = useState(false);
-  const [interimVoice, setInterimVoice] = useState('');
+  const { tab: captureTab, previewUrl, ocrLoading, ocrNotice, listening, interimVoice } = captureUi;
+  const { stemText, correctText, whyText, subj, trap, sourceHint, keyFormula } = form;
   const recRef = useRef<SpeechRecLike | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -153,18 +172,17 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       } catch {
         // ignore stop error
       }
-      setListening(false);
+      setCaptureUi((p) => ({ ...p, listening: false }));
     }
   }, [open]);
 
   if (!open) return null;
 
   const processImageFile = async (file: File) => {
-    setOcrLoading(true);
-    setOcrNotice(null);
+    setCaptureUi((p) => ({ ...p, ocrLoading: true, ocrNotice: null }));
     try {
       const { base64, previewUrl: url } = await compressImageFile(file);
-      setPreviewUrl(url);
+      setCaptureUi((p) => ({ ...p, previewUrl: url }));
 
       const resp = await fetch('/api/ocr', {
         method: 'POST',
@@ -183,21 +201,33 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
 
       if (json.ok && json.result) {
         const res = json.result;
-        setStemText(res.text);
-        if (VALID_SUBJS.includes(res.subj)) setSubj(res.subj);
-        if (VALID_TRAPS.includes(res.trap)) setTrap(res.trap);
-        if (res.keyFormula) setKeyFormula(res.keyFormula);
-        if (res.sourceHint) setSourceHint(res.sourceHint);
-        setOcrNotice('已完成题目图文识图并自动标注科目与错因标签，可直接微调保存。');
+        setForm((p) => ({
+          ...p,
+          stemText: res.text,
+          subj: VALID_SUBJS.includes(res.subj) ? res.subj : p.subj,
+          trap: VALID_TRAPS.includes(res.trap) ? res.trap : p.trap,
+          keyFormula: res.keyFormula || p.keyFormula,
+          sourceHint: res.sourceHint || p.sourceHint,
+        }));
+        setCaptureUi((p) => ({
+          ...p,
+          ocrNotice: '已完成题目图文识图并自动标注科目与错因标签，可直接微调保存。',
+        }));
       } else {
-        setOcrNotice(
-          json.message || '当前为离线或未配置 OCR 密钥环境：已显示高清预览图，支持对照手输或点语音直接口述录入。'
-        );
+        setCaptureUi((p) => ({
+          ...p,
+          ocrNotice:
+            json.message ||
+            '当前为离线或未配置 OCR 密钥环境：已显示高清预览图，支持对照手输或点语音直接口述录入。',
+        }));
       }
     } catch {
-      setOcrNotice('当前网络离线，已保留题图对照预览，可直接点“语音口述”或粘贴题干文字。');
+      setCaptureUi((p) => ({
+        ...p,
+        ocrNotice: '当前网络离线，已保留题图对照预览，可直接点“语音口述”或粘贴题干文字。',
+      }));
     } finally {
-      setOcrLoading(false);
+      setCaptureUi((p) => ({ ...p, ocrLoading: false }));
     }
   };
 
@@ -206,10 +236,10 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     if (!items) return;
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
-      if (item.type.startsWith('image/')) {
+      if (item && item.type.startsWith('image/')) {
         const f = item.getAsFile();
         if (f) {
-          setCaptureTab('photo');
+          setCaptureUi((p) => ({ ...p, tab: 'photo' }));
           void processImageFile(f);
           break;
         }
@@ -220,7 +250,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
   const toggleVoice = () => {
     if (listening && recRef.current) {
       recRef.current.stop();
-      setListening(false);
+      setCaptureUi((p) => ({ ...p, listening: false }));
       return;
     }
 
@@ -230,9 +260,10 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     };
     const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (!Ctor) {
-      setOcrNotice(
-        '当前浏览器不支持内置语音识别 API（建议使用 Chrome/Edge），你可直接粘贴题干或使用拍照 OCR。'
-      );
+      setCaptureUi((p) => ({
+        ...p,
+        ocrNotice: '当前浏览器不支持内置语音识别 API（建议使用 Chrome/Edge），你可直接粘贴题干或使用拍照 OCR。',
+      }));
       return;
     }
 
@@ -243,35 +274,44 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     rec.onresult = (ev) => {
       let full = '';
       for (let i = 0; i < ev.results.length; i++) {
-        full += ev.results[i][0]?.transcript || '';
+        full += ev.results[i]?.[0]?.transcript || '';
       }
       const normalized = normalizeSpokenStem(full);
-      setInterimVoice(normalized);
-      setStemText(normalized);
       const cls = autoClassifyCapturedText(normalized);
-      setSubj(cls.subj);
-      setTrap(cls.trap);
+      setCaptureUi((p) => ({ ...p, interimVoice: normalized }));
+      setForm((p) => ({
+        ...p,
+        stemText: normalized,
+        subj: cls.subj,
+        trap: cls.trap,
+      }));
     };
     rec.onerror = () => {
-      setListening(false);
-      setOcrNotice('语音录制已停止（请确认麦克风权限已放行）。');
+      setCaptureUi((p) => ({
+        ...p,
+        listening: false,
+        ocrNotice: '语音录制已停止（请确认麦克风权限已放行）。',
+      }));
     };
     rec.onend = () => {
-      setListening(false);
+      setCaptureUi((p) => ({ ...p, listening: false }));
     };
 
     recRef.current = rec;
     rec.start();
-    setListening(true);
-    setOcrNotice('正在聆听（支持中文题干 + 口述公式自动转为 MnO4-、Fe2+、^2、sqrt(...) 等格式）...');
+    setCaptureUi((p) => ({
+      ...p,
+      listening: true,
+      ocrNotice: '正在聆听（支持中文题干 + 口述公式自动转为 MnO4-、Fe2+、^2、sqrt(...) 等格式）...',
+    }));
   };
 
   const handleApplyStemChange = (v: string) => {
-    setStemText(v);
     if (v.trim().length >= 6) {
       const cls = autoClassifyCapturedText(v);
-      setSubj(cls.subj);
-      setTrap(cls.trap);
+      setForm((p) => ({ ...p, stemText: v, subj: cls.subj, trap: cls.trap }));
+    } else {
+      setForm((p) => ({ ...p, stemText: v }));
     }
   };
 
@@ -286,11 +326,8 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       why: whyText.trim() || TRAP_ADVICE[trap],
       trap,
     });
-    setStemText('');
-    setCorrectText('');
-    setWhyText('');
-    setPreviewUrl(null);
-    setOcrNotice(null);
+    setForm((p) => ({ ...p, stemText: '', correctText: '', whyText: '' }));
+    setCaptureUi((p) => ({ ...p, previewUrl: null, ocrNotice: null }));
     onClose();
   };
 
@@ -309,7 +346,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
             <div className="inline-flex rounded-lg border border-slate-200 bg-[#F8F6F1] p-0.5">
               <button
                 type="button"
-                onClick={() => setCaptureTab('photo')}
+                onClick={() => setCaptureUi((p) => ({ ...p, tab: 'photo' }))}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold cursor-pointer ${
                   captureTab === 'photo'
                     ? 'bg-slate-900 text-white'
@@ -321,7 +358,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setCaptureTab('voice')}
+                onClick={() => setCaptureUi((p) => ({ ...p, tab: 'voice' }))}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold cursor-pointer ${
                   captureTab === 'voice'
                     ? 'bg-slate-900 text-white'
@@ -445,7 +482,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                 自动匹配科目
                 <select
                   value={subj}
-                  onChange={(e) => setSubj(e.target.value as SubjectKey)}
+                  onChange={(e) => setForm((p) => ({ ...p, subj: e.target.value as SubjectKey }))}
                   className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
                 >
                   {SUBJECT_ORDER.map((sk) => (
@@ -460,7 +497,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                 归因错因标签
                 <select
                   value={trap}
-                  onChange={(e) => setTrap(e.target.value as TrapType)}
+                  onChange={(e) => setForm((p) => ({ ...p, trap: e.target.value as TrapType }))}
                   className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
                 >
                   {VALID_TRAPS.map((t) => (
@@ -476,7 +513,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                 <input
                   type="text"
                   value={sourceHint}
-                  onChange={(e) => setSourceHint(e.target.value)}
+                  onChange={(e) => setForm((p) => ({ ...p, sourceHint: e.target.value }))}
                   className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
                 />
               </label>
@@ -486,14 +523,14 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
               <input
                 type="text"
                 value={correctText}
-                onChange={(e) => setCorrectText(e.target.value)}
+                onChange={(e) => setForm((p) => ({ ...p, correctText: e.target.value }))}
                 placeholder="正确结论 / 核心方程式（选填）"
                 className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
               />
               <input
                 type="text"
                 value={whyText}
-                onChange={(e) => setWhyText(e.target.value)}
+                onChange={(e) => setForm((p) => ({ ...p, whyText: e.target.value }))}
                 placeholder="卡壳原因或下次第一眼盯哪一条件（选填）"
                 className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
               />

@@ -24,6 +24,7 @@ function main() {
   const years = Object.keys(papers).sort((a, b) => Number(b) - Number(a));
   years.forEach((yr) => {
     const paper = papers[yr];
+    if (!paper) return;
     const bySubj: Record<SubjectKey, number> = {
       chinese: 0,
       math: 0,

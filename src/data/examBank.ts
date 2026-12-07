@@ -67,10 +67,7 @@ export function useExamBank(): { loaded: boolean; bank: LoadedExamBank | null; e
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (cachedBank) {
-      setBank(cachedBank);
-      return;
-    }
+    if (cachedBank) return;
     let cancelled = false;
     loadExamBank()
       .then((res) => {

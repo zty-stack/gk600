@@ -1,26 +1,15 @@
-import React, { Suspense, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import {
+  AlertCircle,
   Camera,
   CheckCircle2,
-  AlertCircle,
   Info,
   Menu,
-  Search,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
-import {
-  ExamSubTab,
-  LearnSubTab,
-  NAV_ITEMS,
-  PracticeSubTab,
-  ROUTE_META,
-  ReviewSubTab,
-  RouteId,
-  SettingsSubTab,
-  resolveNavigationTarget,
-} from './app/routes';
+import { ROUTE_META } from './app/routes';
 import { useWorkbenchState } from './app/state';
+import { useAppNavigation } from './app/useAppNavigation';
 import { diffDays } from './data/meta';
 import {
   computeRouteCompletionMap,
@@ -35,16 +24,12 @@ import {
   loadQuickCaptureModal,
   loadReviewView,
   loadSettingsView,
+  loadSimView,
   loadSolverView,
   loadStrategyView,
-  loadSimView,
   loadTrendView,
-  preloadTab,
-  recordLessonUsage,
-  recordRouteUsage,
 } from './hooks/useTabPreload';
-import { scheduleSearchDbWarmup } from './utils/localSearchDb';
-import { LocalSearchHit, SubjectKey } from './types/workbench';
+import { AppSidebar } from './components/AppSidebar';
 import { CalibrationFlow } from './components/CalibrationFlow';
 import { TodayView } from './components/TodayView';
 
@@ -116,296 +101,46 @@ export function App() {
     logMistake,
   } = useWorkbenchState();
 
-  const [route, setRoute] = useState<RouteId>('today');
-  const [learnSub, setLearnSub] = useState<LearnSubTab>('lesson');
-  const [practiceSub, setPracticeSub] = useState<PracticeSubTab>('real');
-  const [reviewSub, setReviewSub] = useState<ReviewSubTab>('cards');
-  const [examSub, setExamSub] = useState<ExamSubTab>('strategy');
-  const [settingsSub, setSettingsSub] = useState<SettingsSubTab>('profile');
-
-  const [curLessonId, setCurLessonId] = useState<string | null>(null);
-  const [realNavTarget, setRealNavTarget] = useState<{
-    mode?: 'sichuan' | 'real' | 'municipal';
-    year?: string;
-    lessonId?: string;
-  } | null>(null);
-  const [diagNavTarget, setDiagNavTarget] = useState<{
-    subTab?: 'diag' | 'syllabus' | 'twin';
-    subj?: SubjectKey;
-  } | null>(null);
-  const [geneTargetId, setGeneTargetId] = useState<string | null>(null);
-
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteQuery, setPaletteQuery] = useState('');
-  const [captureOpen, setCaptureOpen] = useState(false);
-  const [calibrationOpen, setCalibrationOpen] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [isTabPending, startTabTransition] = useTransition();
-
   const latestStateRef = useRef(state);
-  latestStateRef.current = state;
-
+  useEffect(() => {
+    latestStateRef.current = state;
+  }, [state]);
   const routeCompletionMap = useMemo(() => computeRouteCompletionMap(state), [state]);
 
-  const dLeft = Math.max(
-    0,
-    diffDays(today, state.sprint?.examDate || '2026-06-07')
-  );
+  const nav = useAppNavigation({
+    stateRef: latestStateRef,
+    completionMap: routeCompletionMap,
+    setBanner,
+  });
 
-  // Idle background warmup for search index + keyboard shortcuts
-  useEffect(() => {
-    scheduleSearchDbWarmup(latestStateRef.current.wrongs);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setPaletteOpen((v) => !v);
-      } else if ((e.ctrlKey || e.metaKey) && e.key === '.') {
-        e.preventDefault();
-        setCaptureOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  // Scroll to top cleanly on route or subtab change
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [route, learnSub, practiceSub, reviewSub, examSub, settingsSub]);
-
-  // Auto clear one-shot navigation params once destination renders
-  useEffect(() => {
-    if (realNavTarget && route === 'practice' && practiceSub === 'real') {
-      const id = window.setTimeout(() => setRealNavTarget(null), 150);
-      return () => window.clearTimeout(id);
-    }
-    return undefined;
-  }, [realNavTarget, route, practiceSub]);
-
-  useEffect(() => {
-    if (diagNavTarget && route === 'learn' && diagNavTarget.subTab !== 'diag') {
-      const id = window.setTimeout(() => setDiagNavTarget(null), 150);
-      return () => window.clearTimeout(id);
-    }
-    return undefined;
-  }, [diagNavTarget, route]);
-
-  useEffect(() => {
-    if (geneTargetId && route === 'practice' && practiceSub === 'genes') {
-      const id = window.setTimeout(() => setGeneTargetId(null), 150);
-      return () => window.clearTimeout(id);
-    }
-    return undefined;
-  }, [geneTargetId, route, practiceSub]);
-
-  const switchRoute = (nextRoute: RouteId) => {
-    const prevRoute = route;
-    recordRouteUsage(nextRoute, prevRoute, curLessonId);
-    preloadTab(nextRoute, {
-      lessonId: curLessonId,
-      fromRoute: prevRoute,
-      includeCompanions: true,
-      mode: 'switch',
-      state: latestStateRef.current,
-      completionMap: routeCompletionMap,
-    });
-    setMobileNavOpen(false);
-    startTabTransition(() => {
-      setRoute(nextRoute);
-    });
-  };
-
-  const handleSmartNavigate = (rawTarget: string) => {
-    const resolved = resolveNavigationTarget(rawTarget);
-    if (!resolved.known) {
-      setBanner(`未识别的目标路径「${rawTarget}」，已返回今日作战主屏`, 'info');
-    }
-    if (resolved.learnSub) setLearnSub(resolved.learnSub);
-    if (resolved.practiceSub) setPracticeSub(resolved.practiceSub);
-    if (resolved.reviewSub) setReviewSub(resolved.reviewSub);
-    if (resolved.examSub) setExamSub(resolved.examSub);
-    if (resolved.settingsSub) setSettingsSub(resolved.settingsSub);
-    if (resolved.diagSub) setDiagNavTarget({ subTab: resolved.diagSub });
-    if (resolved.realMode) setRealNavTarget({ mode: resolved.realMode });
-    switchRoute(resolved.route);
-  };
-
-  const handleOpenLesson = (lessonId: string | null) => {
-    recordLessonUsage(lessonId);
-    setCurLessonId(lessonId);
-    setLearnSub('lesson');
-    switchRoute('learn');
-  };
-
-  const handleOpenRealExam = (year: string, lessonId: string) => {
-    setRealNavTarget({ mode: 'real', year, lessonId });
-    setPracticeSub('real');
-    switchRoute('practice');
-  };
-
-  const handleOpenSyllabus = (subj: SubjectKey) => {
-    setDiagNavTarget({ subTab: 'syllabus', subj });
-    setLearnSub('diag');
-    switchRoute('learn');
-  };
-
-  const handleOpenTwin = (subj?: SubjectKey) => {
-    setDiagNavTarget({ subTab: 'twin', subj });
-    setLearnSub('diag');
-    switchRoute('learn');
-  };
-
-  const handleOpenGenes = (geneId?: string) => {
-    setGeneTargetId(geneId || null);
-    setPracticeSub('genes');
-    switchRoute('practice');
-  };
-
-  const handleNavigateSearchHit = (hit: LocalSearchHit) => {
-    const { doc } = hit;
-    const nav = doc.navTarget;
-    if (doc.kind === 'gene' || nav.geneId) {
-      handleOpenGenes(nav.geneId);
-    } else if (doc.kind === 'lesson' || nav.lessonId) {
-      handleOpenLesson(nav.lessonId || null);
-    } else if (doc.kind === 'real') {
-      setRealNavTarget({ mode: 'real', year: nav.year, lessonId: nav.lessonId });
-      setPracticeSub('real');
-      switchRoute('practice');
-    } else if (doc.kind === 'municipal') {
-      setRealNavTarget({ mode: 'municipal' });
-      setPracticeSub('real');
-      switchRoute('practice');
-    } else if (doc.kind === 'chapter') {
-      handleOpenSyllabus(doc.subj === 'mix' ? 'math' : doc.subj);
-    } else {
-      setReviewSub(doc.kind === 'mistake' ? 'mistakes' : 'cards');
-      switchRoute('review');
-    }
-  };
-
-  const activeMeta = ROUTE_META[route];
-
-  const SidebarNav = (
-    <div className="flex h-full flex-col justify-between p-4 bg-white text-slate-900">
-      <div className="space-y-6">
-        <div className="px-2.5 pt-1 pb-3 border-b border-slate-100">
-          <div className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-            750 作战台
-          </div>
-          <p className="mt-1 text-xs text-slate-500 font-mono-num">
-            {state.sprint?.examDate || '2026-06-07'} <span aria-hidden="true">·</span> D-{dLeft}
-          </p>
-        </div>
-
-        <nav className="space-y-1" aria-label="主导航">
-          {NAV_ITEMS.map((it) => {
-            const Icon = it.icon;
-            const active = route === it.id;
-            return (
-              <button
-                key={it.id}
-                type="button"
-                onMouseEnter={() =>
-                  preloadTab(it.id, {
-                    lessonId: curLessonId,
-                    includeCompanions: true,
-                    mode: 'hover',
-                    state: latestStateRef.current,
-                    completionMap: routeCompletionMap,
-                  })
-                }
-                onFocus={() =>
-                  preloadTab(it.id, {
-                    lessonId: curLessonId,
-                    includeCompanions: true,
-                    mode: 'hover',
-                    state: latestStateRef.current,
-                    completionMap: routeCompletionMap,
-                  })
-                }
-                onClick={() => switchRoute(it.id)}
-                className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-500'}`} />
-                <span className="truncate">{it.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="space-y-2 border-t border-slate-100 pt-3">
-        <button
-          type="button"
-          onClick={() => setCalibrationOpen(true)}
-          className="w-full flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer whitespace-nowrap"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-          <span>{state.calibration?.calibrated ? '重校摸底基线' : '60 秒摸底校准'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setPaletteQuery('');
-            setPaletteOpen(true);
-          }}
-          className="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
-        >
-          <span className="flex items-center gap-2">
-            <Search className="h-3.5 w-3.5 text-slate-500" />
-            <span>全局检索</span>
-          </span>
-          <span className="font-mono-num text-[11px] text-slate-400">Ctrl+K</span>
-        </button>
-      </div>
-    </div>
-  );
+  const examDate = state.sprint?.examDate || '2026-06-07';
+  const dLeft = Math.max(0, diffDays(today, examDate));
+  const activeMeta = ROUTE_META[nav.route];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen">
-        {SidebarNav}
-      </aside>
+      <AppSidebar
+        route={nav.route}
+        examDate={examDate}
+        daysLeft={dLeft}
+        calibrated={Boolean(state.calibration?.calibrated)}
+        curLessonId={nav.curLessonId}
+        stateRef={latestStateRef}
+        completionMap={routeCompletionMap}
+        mobileNavOpen={nav.mobileNavOpen}
+        onCloseMobileNav={() => nav.setMobileNavOpen(false)}
+        onSwitchRoute={nav.switchRoute}
+        onOpenCalibration={() => nav.setCalibrationOpen(true)}
+        onOpenPalette={() => nav.openPaletteWithQuery('')}
+      />
 
-      {/* Mobile Drawer */}
-      {mobileNavOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-slate-900/40 backdrop-blur-xs"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileNavOpen(false);
-          }}
-        >
-          <div className="w-64 bg-white h-full shadow-xl border-r border-slate-200">
-            <div className="flex justify-end p-2 border-b border-slate-100">
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen(false)}
-                aria-label="关闭导航"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            {SidebarNav}
-          </div>
-        </div>
-      )}
-
-      {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar Contract: 3 zones */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 py-3">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 sm:gap-8">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
-                onClick={() => setMobileNavOpen(true)}
+                onClick={() => nav.setMobileNavOpen(true)}
                 aria-label="打开导航"
                 className="lg:hidden rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
               >
@@ -425,7 +160,7 @@ export function App() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => setCaptureOpen(true)}
+                onClick={() => nav.setCaptureOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Camera className="h-3.5 w-3.5" />
@@ -435,7 +170,6 @@ export function App() {
           </div>
         </header>
 
-        {/* Tiered Banner */}
         {banner && (
           <div
             role="status"
@@ -471,12 +205,11 @@ export function App() {
         )}
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-          {isTabPending && (
+          {nav.isTabPending && (
             <div className="text-xs text-slate-500">正在切换视图…</div>
           )}
 
-          {/* Contextual Sub-Tab Strip */}
-          {route === 'learn' && (
+          {nav.route === 'learn' && (
             <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
               {(
                 [
@@ -489,9 +222,9 @@ export function App() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setLearnSub(t.id)}
+                  onClick={() => nav.setLearnSub(t.id)}
                   className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                    learnSub === t.id
+                    nav.learnSub === t.id
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
@@ -502,7 +235,7 @@ export function App() {
             </div>
           )}
 
-          {route === 'practice' && (
+          {nav.route === 'practice' && (
             <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
               {(
                 [
@@ -515,9 +248,9 @@ export function App() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setPracticeSub(t.id)}
+                  onClick={() => nav.setPracticeSub(t.id)}
                   className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                    practiceSub === t.id
+                    nav.practiceSub === t.id
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
@@ -528,7 +261,7 @@ export function App() {
             </div>
           )}
 
-          {route === 'review' && (
+          {nav.route === 'review' && (
             <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
               {(
                 [
@@ -541,9 +274,9 @@ export function App() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setReviewSub(t.id)}
+                  onClick={() => nav.setReviewSub(t.id)}
                   className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                    reviewSub === t.id
+                    nav.reviewSub === t.id
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
@@ -554,7 +287,7 @@ export function App() {
             </div>
           )}
 
-          {route === 'exam' && (
+          {nav.route === 'exam' && (
             <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
               {(
                 [
@@ -566,9 +299,9 @@ export function App() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setExamSub(t.id)}
+                  onClick={() => nav.setExamSub(t.id)}
                   className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                    examSub === t.id
+                    nav.examSub === t.id
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
@@ -579,196 +312,223 @@ export function App() {
             </div>
           )}
 
-          {/* Active Route Views */}
-          {route === 'today' && (
+          {nav.route === 'today' && (
             <TodayView
               state={state}
               today={today}
               onToggleTask={handleToggleTask}
               onLogPomo={handleLogPomo}
-              onOpenLesson={handleOpenLesson}
-              onOpenSyllabus={handleOpenSyllabus}
-              onOpenTwin={handleOpenTwin}
-              onNavigate={handleSmartNavigate}
+              onOpenLesson={nav.handleOpenLesson}
+              onOpenSyllabus={nav.handleOpenSyllabus}
+              onOpenTwin={nav.handleOpenTwin}
+              onNavigate={nav.handleSmartNavigate}
               onSetMood={handleSetMood}
               onUpdateEnergyCheckIn={handleUpdateEnergyCheckIn}
               onLogFlowSession={handleLogFlowSession}
               onLogAnxietyIntervention={handleLogAnxietyIntervention}
               onSubmitRoiCalibration={handleSubmitRoiCalibration}
-              onOpenCalibration={() => setCalibrationOpen(true)}
+              onOpenCalibration={() => nav.setCalibrationOpen(true)}
             />
           )}
 
-          {route === 'learn' && (
+          {nav.route === 'learn' && (
             <Suspense fallback={<ViewLoadingFallback />}>
-              {learnSub === 'lesson' && (
+              {nav.learnSub === 'lesson' && (
                 <TeachView
                   state={state}
-                  curId={curLessonId}
-                  onSelectLesson={setCurLessonId}
+                  curId={nav.curLessonId}
+                  onSelectLesson={nav.setCurLessonId}
                   onToggleLessonDone={handleToggleLessonDone}
                   onAnswerQuiz={handleAnswerLessonQuiz}
+                  onAnswerDrill={handleAnswerDrill}
+                  onAnswerRealMcq={handleAnswerRealMcq}
                   onSaveRecallScore={handleSaveRecallScore}
                   onSaveOralExplain30={handleSaveOralExplain30}
                   onTogglePoint={handleTogglePoint}
-                  onOpenRealExam={handleOpenRealExam}
-                  onOpenSyllabus={handleOpenSyllabus}
-                  onOpenPrinciples={() => setLearnSub('principles')}
-                  onNavigate={handleSmartNavigate}
+                  onOpenRealExam={nav.handleOpenRealExam}
+                  onOpenSyllabus={nav.handleOpenSyllabus}
+                  onOpenPrinciples={() => nav.setLearnSub('principles')}
+                  onNavigate={nav.handleSmartNavigate}
                 />
               )}
-              {learnSub === 'tree' && (
+              {nav.learnSub === 'tree' && (
                 <TeachView
                   state={state}
-                  curId={curLessonId}
+                  curId={nav.curLessonId}
                   initialTreeOnly
                   onSelectLesson={(id) => {
-                    setCurLessonId(id);
-                    setLearnSub('lesson');
+                    nav.setCurLessonId(id);
+                    nav.setLearnSub('lesson');
                   }}
                   onToggleLessonDone={handleToggleLessonDone}
                   onAnswerQuiz={handleAnswerLessonQuiz}
+                  onAnswerDrill={handleAnswerDrill}
+                  onAnswerRealMcq={handleAnswerRealMcq}
                   onSaveRecallScore={handleSaveRecallScore}
                   onSaveOralExplain30={handleSaveOralExplain30}
                   onTogglePoint={handleTogglePoint}
-                  onOpenRealExam={handleOpenRealExam}
-                  onOpenSyllabus={handleOpenSyllabus}
-                  onOpenPrinciples={() => setLearnSub('principles')}
-                  onNavigate={handleSmartNavigate}
+                  onOpenRealExam={nav.handleOpenRealExam}
+                  onOpenSyllabus={nav.handleOpenSyllabus}
+                  onOpenPrinciples={() => nav.setLearnSub('principles')}
+                  onNavigate={nav.handleSmartNavigate}
                 />
               )}
-              {learnSub === 'diag' && (
+              {nav.learnSub === 'diag' && (
                 <DiagSyllabusView
                   state={state}
-                  navTarget={diagNavTarget}
-                  onClearNavTarget={() => setDiagNavTarget(null)}
+                  navTarget={nav.diagNavTarget}
+                  onClearNavTarget={() => nav.setDiagNavTarget(null)}
                   onUpdateScores={handleUpdateScores}
                   onTogglePoint={handleTogglePoint}
                   onSetPointMastery={handleSetPointMastery}
-                  onOpenLesson={handleOpenLesson}
+                  onOpenLesson={nav.handleOpenLesson}
                   onResolveTwinAlert={handleResolveTwinAlert}
                   onUpdateEngineConfig={handleUpdateEngineConfig}
                   onSubmitRoiCalibration={handleSubmitRoiCalibration}
                 />
               )}
-              {learnSub === 'principles' && (
+              {nav.learnSub === 'principles' && (
                 <FirstPrinciplesView
                   state={state}
-                  onOpenLesson={handleOpenLesson}
-                  onOpenGenes={handleOpenGenes}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenGenes={nav.handleOpenGenes}
+                  onOpenSolver={() => {
+                    nav.setPracticeSub('solver');
+                    nav.switchRoute('practice');
+                  }}
                 />
               )}
             </Suspense>
           )}
 
-          {route === 'practice' && (
+          {nav.route === 'practice' && (
             <Suspense fallback={<ViewLoadingFallback />}>
-              {practiceSub === 'real' && (
+              {nav.practiceSub === 'real' && (
                 <RealDrillView
                   state={state}
-                  navTarget={realNavTarget}
+                  navTarget={nav.realNavTarget}
                   onAnswerDrill={handleAnswerDrill}
                   onAnswerRealMcq={handleAnswerRealMcq}
-                  onOpenLesson={handleOpenLesson}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenGenes={nav.handleOpenGenes}
                   onLogMistake={logMistake}
                 />
               )}
-              {practiceSub === 'genes' && (
+              {nav.practiceSub === 'genes' && (
                 <GeneWorkbenchView
                   state={state}
-                  initialGeneId={geneTargetId}
-                  onOpenLesson={handleOpenLesson}
-                  onOpenRealExam={handleOpenRealExam}
+                  initialGeneId={nav.geneTargetId}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenRealExam={nav.handleOpenRealExam}
                   onLogMistake={logMistake}
                   onRecordRubricLoss={handleRecordRubricLoss}
                 />
               )}
-              {practiceSub === 'solver' && (
+              {nav.practiceSub === 'solver' && (
                 <VerifiableSolverView
-                  onOpenLesson={handleOpenLesson}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenGenes={nav.handleOpenGenes}
+                  onOpenSyllabus={nav.handleOpenSyllabus}
+                  onOpenRealExam={nav.handleOpenRealExam}
                   onLogMistake={logMistake}
                 />
               )}
-              {practiceSub === 'trend' && (
+              {nav.practiceSub === 'trend' && (
                 <ExpressionTrendView
                   state={state}
                   initialSubTab="trend"
                   onSaveMaterialSnippet={handleSaveMaterialSnippet}
                   onPinToRoi={handlePinToRoi}
                   onUpdateTrendFeedback={handleUpdateTrendFeedback}
-                  onOpenGenes={handleOpenGenes}
-                  onOpenLesson={handleOpenLesson}
+                  onOpenGenes={nav.handleOpenGenes}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenRealExam={nav.handleOpenRealExam}
                 />
               )}
             </Suspense>
           )}
 
-          {route === 'review' && (
+          {nav.route === 'review' && (
             <Suspense fallback={<ViewLoadingFallback />}>
-              {(reviewSub === 'cards' || reviewSub === 'mistakes' || reviewSub === 'immunity') && (
+              {(nav.reviewSub === 'cards' || nav.reviewSub === 'mistakes' || nav.reviewSub === 'immunity') && (
                 <CardsMistakesView
                   state={state}
-                  activeSubTab={reviewSub}
-                  onChangeSubTab={(s) => setReviewSub(s)}
+                  activeSubTab={nav.reviewSub}
+                  onChangeSubTab={(s) => nav.setReviewSub(s)}
                   onGradeCard={handleGradeCard}
                   onReviewMistake={handleReviewMistake}
                   onDeleteMistake={handleDeleteMistake}
-                  onOpenLesson={handleOpenLesson}
+                  onAddManualMistake={logMistake}
+                  onOpenLesson={nav.handleOpenLesson}
                   onRecordImmunityCheck={handleRecordImmunityCheck}
                   onReassignMistakeCausalRoot={handleReassignMistakeCausalRoot}
-                />
-              )}
-              {reviewSub === 'kc' && (
-                <ReviewLayerView
-                  state={state}
-                  onOpenLesson={handleOpenLesson}
-                  onOpenGenes={handleOpenGenes}
-                  onOpenRealExam={handleOpenRealExam}
-                  onUpdateEngineConfig={handleUpdateEngineConfig}
-                />
-              )}
-            </Suspense>
-          )}
-
-          {route === 'exam' && (
-            <Suspense fallback={<ViewLoadingFallback />}>
-              {examSub === 'strategy' && (
-                <ExamStrategyView
-                  state={state}
-                  onToggleStrategyChecklist={handleToggleStrategyChecklist}
-                  onNavigate={handleSmartNavigate}
-                />
-              )}
-              {examSub === 'sim' && (
-                <FullExamSimView
-                  state={state}
-                  onSaveSimulationRecord={handleSaveSimulationRecord}
-                  onOpenTwin={() => handleOpenTwin()}
-                  onOpenImmunity={() => {
-                    setReviewSub('immunity');
-                    switchRoute('review');
+                  onOpenStrategyEngine={() => {
+                    nav.setExamSub('strategy');
+                    nav.switchRoute('exam');
                   }}
                 />
               )}
-              {examSub === 'plan' && (
-                <ScorePlanView
+              {nav.reviewSub === 'kc' && (
+                <ReviewLayerView
                   state={state}
-                  onAddExam={handleAddExam}
-                  onOpenLesson={handleOpenLesson}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenGenes={nav.handleOpenGenes}
+                  onOpenRealExam={nav.handleOpenRealExam}
+                  onUpdateEngineConfig={handleUpdateEngineConfig}
+                  onOpenRoi={() => {
+                    nav.setLearnSub('diag');
+                    nav.switchRoute('learn');
+                  }}
+                  onOpenTwin={(subj) => nav.handleOpenTwin(subj)}
+                  onOpenImmunity={() => nav.setReviewSub('immunity')}
+                  onReviewMistake={handleReviewMistake}
+                  onSetPointMastery={handleSetPointMastery}
                 />
               )}
             </Suspense>
           )}
 
-          {route === 'settings' && (
+          {nav.route === 'exam' && (
+            <Suspense fallback={<ViewLoadingFallback />}>
+              {nav.examSub === 'strategy' && (
+                <ExamStrategyView
+                  state={state}
+                  onToggleStrategyChecklist={handleToggleStrategyChecklist}
+                  onNavigate={nav.handleSmartNavigate}
+                />
+              )}
+              {nav.examSub === 'sim' && (
+                <FullExamSimView
+                  state={state}
+                  onSaveSimulationRecord={handleSaveSimulationRecord}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenTwin={() => nav.handleOpenTwin()}
+                  onOpenImmunity={() => {
+                    nav.setReviewSub('immunity');
+                    nav.switchRoute('review');
+                  }}
+                />
+              )}
+              {nav.examSub === 'plan' && (
+                <ScorePlanView
+                  state={state}
+                  onAddExam={handleAddExam}
+                  onOpenLesson={nav.handleOpenLesson}
+                  onOpenTwin={() => nav.handleOpenTwin()}
+                />
+              )}
+            </Suspense>
+          )}
+
+          {nav.route === 'settings' && (
             <Suspense fallback={<ViewLoadingFallback />}>
               <SettingsView
                 state={state}
-                activeSubTab={settingsSub}
-                onChangeSubTab={setSettingsSub}
+                activeSubTab={nav.settingsSub}
+                onChangeSubTab={nav.setSettingsSub}
                 onUpdateScores={handleUpdateScores}
                 onUpdateSprint={handleUpdateSprint}
-                onOpenCalibration={() => setCalibrationOpen(true)}
+                onOpenCalibration={() => nav.setCalibrationOpen(true)}
                 onExport={handleExport}
                 onApplyImport={applyImportedState}
                 onRestoreSnapshot={restoreFromSnapshot}
@@ -781,41 +541,37 @@ export function App() {
         </main>
       </div>
 
-      {/* Global Dialogs */}
       <CalibrationFlow
-        open={calibrationOpen}
+        open={nav.calibrationOpen}
         state={state}
-        onClose={() => setCalibrationOpen(false)}
+        onClose={() => nav.setCalibrationOpen(false)}
         onApplyCalibration={handleApplyCalibration}
       />
 
-      {paletteOpen && (
+      {nav.paletteOpen && (
         <Suspense fallback={null}>
           <CommandPalette
-            open={paletteOpen}
-            initialQuery={paletteQuery}
+            open={nav.paletteOpen}
+            initialQuery={nav.paletteQuery}
             wrongs={state.wrongs}
-            onClose={() => setPaletteOpen(false)}
-            onNavigateTab={handleSmartNavigate}
-            onNavigateSearchHit={handleNavigateSearchHit}
-            onOpenCapture={() => setCaptureOpen(true)}
+            onClose={() => nav.setPaletteOpen(false)}
+            onNavigateTab={nav.handleSmartNavigate}
+            onNavigateSearchHit={nav.handleNavigateSearchHit}
+            onOpenCapture={() => nav.setCaptureOpen(true)}
           />
         </Suspense>
       )}
 
-      {captureOpen && (
+      {nav.captureOpen && (
         <Suspense fallback={null}>
           <QuickCaptureModal
-            open={captureOpen}
-            onClose={() => setCaptureOpen(false)}
+            open={nav.captureOpen}
+            onClose={() => nav.setCaptureOpen(false)}
             onSaveMistake={logMistake}
-            onSearchInPalette={(q) => {
-              setPaletteQuery(q);
-              setPaletteOpen(true);
-            }}
+            onSearchInPalette={(q) => nav.openPaletteWithQuery(q)}
             onOpenSolver={() => {
-              setPracticeSub('solver');
-              switchRoute('practice');
+              nav.setPracticeSub('solver');
+              nav.switchRoute('practice');
             }}
           />
         </Suspense>

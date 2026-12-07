@@ -152,7 +152,7 @@ function classifyBankItemBucket(
 
 export function computeNationalIIBaselineStats(
   paperId: PaperStrategyId,
-  state: WorkbenchState
+  _state: WorkbenchState
 ): NationalBaselineStatItem[] {
   const merged = mergeRealExamsWithInjected(REAL_EXAMS);
   const targetSubjs = new Set(getTargetSubjectsForPaper(paperId));

@@ -249,7 +249,22 @@ export function buildTelemetryRecord(
   };
   return {
     rec,
-    streamEvent: { ...rec, id: eventId, qKey: opts.key },
+    streamEvent: {
+      ...rec,
+      kcId,
+      pausePoints,
+      pauseCount,
+      longestPauseSec,
+      viewedExplanation,
+      explanationViewSec,
+      helpRequested,
+      helpCount,
+      helpTypes,
+      hasScratchpad,
+      scratchpadStrokeCount,
+      id: eventId,
+      qKey: opts.key,
+    },
   };
 }
 
@@ -257,7 +272,9 @@ export function useWorkbenchState() {
   const [state, setState] = useState<WorkbenchState>(() => loadStateFromStorage());
   const [banner, setBannerState] = useState<BannerState | null>(null);
   const latestStateRef = useRef(state);
-  latestStateRef.current = state;
+  useEffect(() => {
+    latestStateRef.current = state;
+  }, [state]);
 
   const setBanner = (text: string | null, tone: BannerTone = 'info') => {
     if (!text) {

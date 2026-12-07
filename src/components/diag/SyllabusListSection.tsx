@@ -8,11 +8,11 @@ import {
   TEXTBOOK_MAP,
   masteryOfChapter,
 } from '../../data/curriculum';
-import { ChapterItem, WorkbenchState } from '../../types/workbench';
+import { ChapterItem, SubjectKey, WorkbenchState } from '../../types/workbench';
 import { SciText } from '../../utils/sciText';
 
 interface SyllabusListSectionProps {
-  chapters: ChapterItem[];
+  chapters: (ChapterItem & { subj: SubjectKey })[];
   state: WorkbenchState;
   tgtSum: number;
   weakOnly: boolean;

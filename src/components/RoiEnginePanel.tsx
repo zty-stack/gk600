@@ -6,8 +6,8 @@ import {
   Play,
   SlidersHorizontal,
 } from 'lucide-react';
-import { SUBJECTS, SUBJECT_INK, SUBJECT_ORDER, todayIso } from '../../data/meta';
-import { SubjectKey, WorkbenchState } from '../../types/workbench';
+import { SUBJECTS, SUBJECT_INK, SUBJECT_ORDER, todayIso } from '../data/meta';
+import { SubjectKey, WorkbenchState } from '../types/workbench';
 import {
   RoiMicroQuizQuestion,
   RoiTargetItem,
@@ -16,8 +16,8 @@ import {
   computeAllPointRoi,
   computeClosedLoopCalibration,
   getTop5RoiTargets,
-} from '../../utils/roiEngine';
-import { SciText } from '../../utils/sciText';
+} from '../utils/roiEngine';
+import { SciText } from '../utils/sciText';
 import { ActiveAttackSession, RoiAttackSessionCard } from './roi/RoiAttackSessionCard';
 import { RoiSimulatorPanel } from './roi/RoiSimulatorPanel';
 

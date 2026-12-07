@@ -52,7 +52,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
   // Interactive 4-7-8 Breathing Timer
   const [breathRunning, setBreathRunning] = useState(false);
   const [breathPhaseIdx, setBreathPhaseIdx] = useState(0);
-  const [breathPhaseLeft, setBreathPhaseLeft] = useState(BREATH_PHASES[0].sec);
+  const [breathPhaseLeft, setBreathPhaseLeft] = useState(BREATH_PHASES[0]?.sec ?? 4);
   const [breathCyclesDone, setBreathCyclesDone] = useState(0);
   const [calmChecks, setCalmChecks] = useState<boolean[]>([false, false, false]);
 
@@ -74,7 +74,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
               return nextC;
             });
           }
-          setBreathPhaseLeft(BREATH_PHASES[nextIdx].sec);
+          setBreathPhaseLeft(BREATH_PHASES[nextIdx]?.sec ?? 4);
           return nextIdx;
         });
         return 1;
@@ -130,7 +130,8 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
           ? 'border-amber-200 bg-amber-50/50 text-amber-950'
           : 'border-blue-200 bg-blue-50/40 text-slate-900';
 
-  const curBreath = BREATH_PHASES[breathPhaseIdx];
+  const curBreath = BREATH_PHASES[breathPhaseIdx] ??
+    BREATH_PHASES[0] ?? { label: '吸气', sec: 4, cue: '保持深慢均匀呼吸' };
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5">
@@ -430,7 +431,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
                   if (!breathRunning && breathCyclesDone >= 3) {
                     setBreathCyclesDone(0);
                     setBreathPhaseIdx(0);
-                    setBreathPhaseLeft(BREATH_PHASES[0].sec);
+                    setBreathPhaseLeft(BREATH_PHASES[0]?.sec ?? 4);
                   }
                   setBreathRunning((v) => !v);
                 }}

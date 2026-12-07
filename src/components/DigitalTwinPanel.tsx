@@ -7,20 +7,20 @@ import {
   ShieldAlert,
   TrendingUp,
 } from 'lucide-react';
-import { SUBJECT_INK } from '../../data/meta';
-import { useDigitalTwin } from '../../hooks/useDigitalTwin';
+import { SUBJECT_INK } from '../data/meta';
+import { useDigitalTwin } from '../hooks/useDigitalTwin';
 import {
   CognitiveMasteryClass,
   KcMemoryDimensions,
   SubjectKey,
   WorkbenchState,
-} from '../../types/workbench';
+} from '../types/workbench';
 import {
   MASTERY_CLASS_META,
   PSEUDO_CRITERION_META,
   QuestionTwinCornerBadge,
-} from '../../utils/questionTelemetry';
-import { SciText } from '../../utils/sciText';
+} from '../utils/questionTelemetry';
+import { SciText } from '../utils/sciText';
 import { DigitalTwinForecastChart } from './twin/DigitalTwinForecastChart';
 import { DigitalTwinVulnList } from './twin/DigitalTwinVulnList';
 

@@ -98,11 +98,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [sprintStart, setSprintStart] = useState(state.sprint?.startDate || todayIso());
   const [sprintExam, setSprintExam] = useState(state.sprint?.examDate || '2026-06-07');
 
-  const snapshots: SnapshotSummary[] = useMemo(
-    () => listSnapshots(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snapRefreshTick, state.lessons, state.wrongs.length, state.exams.length]
-  );
+  const snapshots: SnapshotSummary[] = useMemo(() => {
+    void snapRefreshTick;
+    return listSnapshots();
+  }, [snapRefreshTick]);
 
   const currentStats = useMemo(() => summarizeStateMetrics(state), [state]);
 

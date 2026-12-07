@@ -34,7 +34,7 @@ export const MathDerivHomomorphDiagram: React.FC = () => {
 
             {/* y = x + 1 and y = x - 1 dashed symmetry y = x */}
             <line x1="70" y1="205" x2="255" y2="20" stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
-            <text x="252" y="34" fill="#64748b" fontSize="9.5">y=x</text>
+            <text x="252" y="34" fill="#64748b" fontSize="10">y=x</text>
 
             {/* e^x curve (passes through (130, 115) tangent to y=x+1) */}
             <path d="M 55,141 Q 106,136 130,115 T 185,30" fill="none" stroke="#1d4ed8" strokeWidth="2.6" />
@@ -95,7 +95,7 @@ export const MathDerivHomomorphDiagram: React.FC = () => {
 
             {/* Symmetric mirror point 2x0 - x1 */}
             <circle cx="182" cy="114" r="3.5" fill="#64748b" />
-            <text x="182" y="104" textAnchor="middle" fill="#64748b" fontSize="9.5" fontWeight="700">2x₀−x₁</text>
+            <text x="182" y="104" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="700">2x₀−x₁</text>
 
             <rect x="364" y="24" width="260" height="182" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
             <text x="494" y="48" textAnchor="middle" fill="#1d4ed8" fontSize="11.5" fontWeight="700">
@@ -113,7 +113,7 @@ export const MathDerivHomomorphDiagram: React.FC = () => {
             <text x="378" y="158" fill="#dc2626" fontSize="10.5" fontWeight="700">
               4. 结合右侧单调性直接推出 x₂ ＞ 2x₀ − x₁!
             </text>
-            <text x="378" y="184" fill="#475569" fontSize="9.5">
+            <text x="378" y="184" fill="#475569" fontSize="10">
               比值换元 t=x₂/x₁ 或 ALG 不等式需先 3 行证出再代
             </text>
           </svg>
@@ -397,7 +397,7 @@ export const MathTopicDiagram: React.FC<{ kind: string }> = ({ kind }) => {
             <rect x="430" y="16" width="194" height="188" rx="10" fill="#f0fdf4" stroke="#86efac" />
             <text x="527" y="36" textAnchor="middle" fill="#15803d" fontSize="11.5" fontWeight="700">抛物线：y² = 2px (PF = PM)</text>
             <line x1="462" y1="52" x2="462" y2="148" stroke="#dc2626" strokeDasharray="3 2" strokeWidth="1.8" />
-            <text x="454" y="64" textAnchor="end" fill="#dc2626" fontSize="9.5" fontWeight="700">准线</text>
+            <text x="454" y="64" textAnchor="end" fill="#dc2626" fontSize="10" fontWeight="700">准线</text>
             <path d="M 578,56 Q 444,100 578,144" fill="none" stroke="#15803d" strokeWidth="2.2" />
             <circle cx="526" cy="100" r="3.5" fill="#dc2626" />
             <text x="534" y="104" fill="#dc2626" fontSize="10" fontWeight="700">F</text>
@@ -512,6 +512,7 @@ export const MathTopicDiagram: React.FC<{ kind: string }> = ({ kind }) => {
         },
       };
       const cur = m[kind] || m.deriv;
+      if (!cur) return null;
       return (
         <DiagramStage maxWidthClass="max-w-[740px]">
           <svg viewBox="0 0 640 205" className="w-full h-auto">

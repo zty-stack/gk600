@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Filter,
@@ -21,6 +20,15 @@ import {
   WorkbenchState,
 } from '../types/workbench';
 import { SciText } from '../utils/sciText';
+
+const BRANCH_ACCENT_COLOR: Record<CausalBranchId, string> = {
+  knowledge: '#4338ca',
+  reading: '#b45309',
+  calculation: '#be123c',
+  expression: '#7e22ce',
+  time: '#0e7490',
+  mindset: '#047857',
+};
 
 interface ErrorImmunityPanelProps {
   state: WorkbenchState;
@@ -223,7 +231,7 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
                         </span>
                         <span
                           className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-bold"
-                          style={{ color: branchMeta.priorityColor }}
+                          style={{ color: BRANCH_ACCENT_COLOR[node.def.branchId] }}
                         >
                           {branchMeta.label}
                         </span>
@@ -251,7 +259,7 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
                     </div>
 
                     <div className="text-right font-mono-num shrink-0">
-                      <div className="text-[10px] text-slate-500">跨题复发率</div>
+                      <div className="text-[11px] text-slate-500">跨题复发率</div>
                       <div
                         className={`text-xl font-bold ${
                           node.recurrenceRatePct >= 45
@@ -399,7 +407,6 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {snapshot.branches.map((br) => {
             const active = selectedBranch === br.branchId;
-            const meta = CAUSAL_BRANCH_META[br.branchId];
             return (
               <button
                 key={br.branchId}
@@ -433,7 +440,7 @@ export const ErrorImmunityPanel: React.FC<ErrorImmunityPanelProps> = ({
                     className="h-full"
                     style={{
                       width: `${Math.max(8, br.avgImmunityPct)}%`,
-                      backgroundColor: active ? '#34d399' : meta.priorityColor,
+                      backgroundColor: active ? '#34d399' : BRANCH_ACCENT_COLOR[br.branchId],
                     }}
                   />
                 </div>

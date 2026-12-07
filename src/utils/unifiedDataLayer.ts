@@ -243,7 +243,7 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
 ): UnifiedKnowledgeTelemetrySnapshot {
   const cached = UNIFIED_SNAPSHOT_CACHE.get(state);
   if (cached) return cached;
-  const kcGraph = buildKcGraphIndex(state.injectedExams);
+  const kcGraph = buildKcGraphIndex();
   const events: TelemetryEventRecord[] = [];
   const seenQKeys = new Set<string>();
   const today = todayIso();

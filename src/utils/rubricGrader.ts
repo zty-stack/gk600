@@ -396,8 +396,8 @@ export function gradeStudentAnswer(
     const stepNoBadge = `第${['①', '②', '③', '④', '⑤', '⑥'][step.order - 1] || step.order}步`;
     const ruleTail = step.strictRule ? `（细则红线：${step.strictRule}）` : '';
 
-    let reason = '';
-    let whyDeducted = '';
+    let reason: string;
+    let whyDeducted: string;
     let upgradeSuggestion =
       step.upgradeTip ||
       `建议按标答规范改写为：「${step.standardExpression}」${step.strictRule ? `，务必落实“${step.strictRule}”。` : '。'}`;

@@ -8,10 +8,10 @@ import {
   HeartPulse,
   Shield,
 } from 'lucide-react';
+import { ALL_CARDS } from '../../data/curriculum';
 import {
-  ALL_CARDS,
-  LESSON_MAP,
-  LESSONS,
+  LESSON_SUMMARIES,
+  LESSON_SUMMARY_MAP,
   SUBJECTS,
   SUBJECT_BG,
   SUBJECT_INK,
@@ -124,8 +124,8 @@ export const TodayCockpitLazy: React.FC<TodayCockpitLazyProps> = ({
           <span className="font-mono-num">紧张度：{adaptation.anxietyTierLabel || '中'}</span>
           <span aria-hidden="true" className="text-slate-300">·</span>
           <span className="font-mono-num text-emerald-800 font-semibold">
-            {twinSnapshot.isObserving
-              ? `观察中（累计 ${twinSnapshot.totalSampleCount}/50 题后启用假会警报）`
+            {twinSnapshot.isColdStartObservedOnly
+              ? `观察中（累计 ${twinSnapshot.totalAssessedCount}/${twinSnapshot.coldStartThreshold} 题后启用假会警报）`
               : `孪生预测区间 ${twinSnapshot.effectiveBandNow[0]}–${twinSnapshot.effectiveBandNow[1]} 分 · 警报 ${twinSnapshot.vulnerabilities.length} 项`}
           </span>
         </div>
@@ -190,7 +190,7 @@ export const TodayCockpitLazy: React.FC<TodayCockpitLazyProps> = ({
             <p className="text-xs text-slate-500 mt-0.5">
               {topRoiPick
                 ? `当前头号高回报模块：${topRoiPick.subjName} · ${topRoiPick.questionTypeLabel}（收益档 ${topRoiPick.expectedGainTier || '中'} · 约 ${topRoiPick.costMins}m）`
-                : `待复习到期卡片 ${dueCardsCount} 张 · 已完成讲义 ${Object.keys(state.lessons).length}/${LESSONS.length}`}
+                : `待复习到期卡片 ${dueCardsCount} 张 · 已完成讲义 ${Object.keys(state.lessons).length}/${LESSON_SUMMARIES.length}`}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export const TodayCockpitLazy: React.FC<TodayCockpitLazyProps> = ({
                 const subInk = t.subj === 'mix' ? '#475569' : SUBJECT_INK[sk];
                 const subBg = t.subj === 'mix' ? '#f1f5f9' : SUBJECT_BG[sk];
                 const subShort = t.subj === 'mix' ? '复盘' : SUBJECTS[sk].short;
-                const les = t.lessonId ? LESSON_MAP[t.lessonId] : undefined;
+                const les = t.lessonId ? LESSON_SUMMARY_MAP[t.lessonId] : undefined;
 
                 return (
                   <div

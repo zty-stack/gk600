@@ -3,6 +3,8 @@ import { WorkbenchState } from '../types/workbench';
 
 const BACKUP_PREFIX = 'gk750_backup_';
 
+export type SnapshotReason = 'manual' | 'before_import' | 'before_reset' | 'auto';
+
 export interface SnapshotSummary {
   id: string;
   key: string;

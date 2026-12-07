@@ -77,7 +77,9 @@ export const LESSON_SUMMARY_MAP: Record<string, LessonSummary> = Object.fromEntr
 );
 
 export const MASTERY_750_LESSON_IDS = new Set(
-  LESSON_SUMMARIES.filter((l) => l.no.includes('750')).map((l) => l.id)
+  LESSON_SUMMARIES.filter(
+    (l) => Number(l.no) >= 81 || l.no.includes('750') || l.title.includes('750')
+  ).map((l) => l.id)
 );
 
 export const PHASES = rawPlan.phases as PhaseInfo[];

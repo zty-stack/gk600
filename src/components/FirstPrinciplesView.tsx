@@ -55,11 +55,17 @@ export const FirstPrinciplesView: React.FC<FirstPrinciplesViewProps> = ({
     () => stats.find((s) => s.principle.id === selectedId) || stats[0],
     [stats, selectedId]
   );
-  const activeFp = activeStat.principle;
-  const activeCrossLinks = useMemo(() => getCrossLinksForPrinciple(activeFp), [activeFp]);
-  const activeGenes = useMemo(() => getGenesForPrinciple(activeFp), [activeFp]);
+  const activeFp = activeStat?.principle;
+  const activeCrossLinks = useMemo(
+    () => (activeFp ? getCrossLinksForPrinciple(activeFp) : []),
+    [activeFp]
+  );
+  const activeGenes = useMemo(
+    () => (activeFp ? getGenesForPrinciple(activeFp) : []),
+    [activeFp]
+  );
 
-  const getClearedSubjectsCount = (fp: typeof activeFp) => {
+  const getClearedSubjectsCount = (fp: NonNullable<typeof activeFp>) => {
     return fp.subjectNodes.filter((n) => {
       const lessonCleared = n.linkedLessonIds.some(
         (lid) => Boolean(state.lessons[lid]) || (state.recallScores[lid]?.score || 0) >= 70
@@ -70,7 +76,7 @@ export const FirstPrinciplesView: React.FC<FirstPrinciplesViewProps> = ({
       return lessonCleared || chapCleared;
     }).length;
   };
-  const activeClearedSubjs = getClearedSubjectsCount(activeFp);
+  const activeClearedSubjs = activeFp ? getClearedSubjectsCount(activeFp) : 0;
 
   const totalUniqueRealCovered = useMemo(
     () => stats.reduce((acc, s) => acc + s.realExamHits, 0),
@@ -86,12 +92,15 @@ export const FirstPrinciplesView: React.FC<FirstPrinciplesViewProps> = ({
 
   const visibleNodes = useMemo(
     () =>
-      activeFp.subjectNodes.filter((n) =>
-        focusedSubj === 'all' ? true : n.subj === focusedSubj
-      ),
+      activeFp
+        ? activeFp.subjectNodes.filter((n) =>
+            focusedSubj === 'all' ? true : n.subj === focusedSubj
+          )
+        : [],
     [activeFp, focusedSubj]
   );
 
+  if (!activeStat || !activeFp) return null;
   const pickedChoice = drillPicked[activeFp.transferDrill.id];
 
   return (

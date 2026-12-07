@@ -228,7 +228,7 @@ const SPECIFIC_GUIDES: Record<string, LessonDeepGuide> = {
       wrongIntuition: '误把向量数量积 a·b > 0 等价于夹角是锐角，或把复数 3+4i 的虚部写成 4i。',
       rigorousTruth: 'a·b > 0 包含夹角为 0°（同向共线）的情况，因此只是“锐角”的必要不充分条件；复数虚部是实数 4，不带 i。',
     },
-    mutationPath: '必修二向量与复数运算 → 2020-2025 每卷必考第 1-2 题 5 分保底分。',
+    mutationPath: '必修二向量与复数运算 → 2020-2025 每卷高频第 1-2 题 5 分保底分。',
   },
   ma6: {
     firstPrinciple: '数列是定义在正整数 N* 上的离散函数：等差看线性递增（a_n = dn+c），等比看指数倍增（a_n = c·qⁿ），Sₙ 与 aₙ 的桥梁永远是分段差 aₙ = Sₙ − Sₙ₋₁ (n≥2)。',
@@ -326,7 +326,7 @@ const SPECIFIC_GUIDES: Record<string, LessonDeepGuide> = {
       wrongIntuition: '把 ΔH = 生成物键能 − 反应物键能（跟能量高低公式搞反！）。',
       rigorousTruth: '能量公式是 ΔH = E(生成物总能量) − E(反应物总能量)；键能越强物质自身能量越低越稳定，故键能公式正好相反：ΔH = 反应物总键能 − 生成物总键能！',
     },
-    mutationPath: '选必一反应热盖斯定律 → 四川反应原理大题第（1）问 ΔH 计算必考 2-3 分。',
+    mutationPath: '选必一反应热盖斯定律 → 四川反应原理大题第（1）问 ΔH 计算高频 2-3 分。',
   },
   c4: {
     firstPrinciple: '化学平衡是“v_正 = v_逆 ≠ 0”的动态均势；勒夏特列原理本质是系统对外部扰动的负反馈抵抗（只减弱改变，绝不抵消或逆转改变）。',
@@ -374,7 +374,7 @@ const SPECIFIC_GUIDES: Record<string, LessonDeepGuide> = {
       wrongIntuition: '提纯含 Fe²⁺ 的溶液时直接尝试调 pH 把 Fe(OH)₂ 沉淀出去。',
       rigorousTruth: 'Fe(OH)₂ 完全沉淀的 pH 高于 Cu²⁺ 等二价金属沉淀起点，必须先加 H₂O₂ / Cl₂ / O₂ 氧化成 Fe³⁺，才能在低 pH 下彻底沉淀分离！',
     },
-    mutationPath: '选必一盐类水解与 Ksp 联合应用 → 四川化学每年必考 14 分大题“矿物浸出-除杂-结晶”完整工艺链。',
+    mutationPath: '选必一盐类水解与 Ksp 联合应用 → 四川化学每年高频 14 分大题“矿物浸出-除杂-结晶”完整工艺链。',
   },
 
   // ================= 生物核心深挖 =================
