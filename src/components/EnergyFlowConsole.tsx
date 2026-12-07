@@ -11,7 +11,7 @@ import {
   ShieldAlert,
   Wind,
 } from 'lucide-react';
-import { MOOD_PRESCRIPTIONS } from '../data/curriculum';
+import { MOOD_PRESCRIPTIONS } from '../data/meta';
 import {
   EnergyCheckIn,
   EnergyScheduleAdaptation,
@@ -194,8 +194,8 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
                 aria-label="昨晚实际睡眠小时数"
                 className="w-full accent-slate-900 cursor-pointer"
               />
-              <div className="flex justify-between font-mono-num text-[10px] text-slate-500">
-                <span>4.5h 严重缺觉</span>
+              <div className="flex justify-between font-mono-num text-[11px] text-slate-500">
+                <span>4.5h 缺觉</span>
                 <span>7.5h 标准线</span>
                 <span>9.5h 充足</span>
               </div>
@@ -228,10 +228,10 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
                 aria-label="考前焦虑紧绷度"
                 className="w-full accent-rose-700 cursor-pointer"
               />
-              <div className="flex justify-between font-mono-num text-[10px] text-slate-500">
-                <span>0 平静笃定</span>
+              <div className="flex justify-between font-mono-num text-[11px] text-slate-500">
+                <span>0 平静</span>
                 <span>5 微紧张</span>
-                <span>10 惊恐干扰</span>
+                <span>10 明显干扰</span>
               </div>
             </div>
 
@@ -326,13 +326,13 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold">{adaptation.regimeTitle}</span>
               {adaptation.isPreExamTwoWeekMode && (
-                <span className="rounded border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-900">
-                  考前两周减量提频保底
+                <span className="text-[11px] font-semibold text-indigo-900">
+                  · 考前两周减量提频保底
                 </span>
               )}
             </div>
             <div className="font-mono-num text-xs font-bold">
-              认知带宽 {adaptation.readinessScore}/100 · 透支风险 {adaptation.burnoutRiskPct}%
+              精力档：{adaptation.energyTierLabel || '中'} · 紧张度：{adaptation.anxietyTierLabel || '中'}
             </div>
           </div>
 
@@ -342,9 +342,9 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
             (adaptation.behaviorSignals && adaptation.behaviorSignals.length > 0)) && (
             <div className="rounded-lg border border-black/10 bg-white/80 p-2.5 text-[11px] space-y-1">
               <div className="flex items-center justify-between font-bold text-slate-800">
-                <span>行为遥测先于自评推断</span>
+                <span>作答节奏观察</span>
                 <span className="font-mono-num">
-                  行为疲劳度 {adaptation.behaviorFatigueScore ?? 0}/100
+                  {(adaptation.behaviorFatigueScore ?? 0) >= 55 ? '建议放缓降难' : '节律平稳'}
                 </span>
               </div>
               {adaptation.behaviorSignals && adaptation.behaviorSignals.length > 0 ? (
@@ -352,7 +352,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
                   {adaptation.behaviorSignals.map((sig, idx) => (
                     <span
                       key={idx}
-                      className="rounded border border-slate-200 bg-[#F8F6F1] px-2 py-0.5 text-[10px] text-slate-700"
+                      className="rounded border border-slate-200 bg-[#F8F6F1] px-2 py-0.5 text-[11px] text-slate-700"
                     >
                       {sig}
                     </span>
@@ -366,7 +366,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
 
           <div className="grid grid-cols-3 gap-2 rounded-lg border border-black/10 bg-white/80 p-3 text-center font-mono-num">
             <div>
-              <div className="text-[10px] font-sans text-slate-500">动态难度上限</div>
+              <div className="text-[11px] font-sans text-slate-500">难度上限</div>
               <div className="mt-0.5 text-xs font-bold text-slate-900">
                 {adaptation.difficultyCeiling === 'hard_allowed'
                   ? '压轴放行'
@@ -376,15 +376,15 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-sans text-slate-500">建议单块节拍</div>
+              <div className="text-[11px] font-sans text-slate-500">建议单块节拍</div>
               <div className="mt-0.5 text-xs font-bold text-blue-800">
                 {adaptation.recommendedBlockMins}m + 休 {adaptation.recommendedBreakMins}m
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-sans text-slate-500">今日总负荷系数</div>
+              <div className="text-[11px] font-sans text-slate-500">今日负荷档位</div>
               <div className="mt-0.5 text-xs font-bold text-slate-900">
-                {adaptation.dailyLoadRatioPct}%
+                {adaptation.dailyLoadRatioPct >= 95 ? '常规满载' : adaptation.dailyLoadRatioPct >= 75 ? '适度稳推' : '减负保护'}
               </div>
             </div>
           </div>
@@ -419,7 +419,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
               <div className="text-xs font-bold text-slate-900">
                 {breathRunning
                   ? `${curBreath.label} · 倒计时 ${breathPhaseLeft}s`
-                  : '考前心跳加速 / 脑子一片空白时先用 60 秒复位神经系统'}
+                  : '考前心跳加速或走神时，先用 60 秒深慢呼吸平稳专注'}
               </div>
               <p className="text-[11px] text-slate-600">{curBreath.cue}</p>
             </div>
@@ -498,7 +498,7 @@ export const EnergyFlowConsole: React.FC<EnergyFlowConsoleProps> = ({
 
           <div className="rounded-lg border border-slate-200 bg-white p-3 flex items-center justify-between text-xs font-mono-num">
             <div>
-              <div className="text-[10px] font-sans text-slate-500">已受保护深度心流</div>
+              <div className="text-[11px] font-sans text-slate-500">已受保护专注时段</div>
               <div className="font-bold text-slate-900">
                 {flowStats.protectedSessions} 次 · {flowStats.protectedMinutes} 分钟
               </div>

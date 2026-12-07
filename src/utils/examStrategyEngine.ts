@@ -1,4 +1,10 @@
-import { REAL_EXAMS, SUBJECTS, clamp, mergeRealExamsWithInjected } from '../data/curriculum';
+import {
+  REAL_EXAMS,
+  SUBJECTS,
+  clamp,
+  isOfficialOrSupplementItem,
+  mergeRealExamsWithInjected,
+} from '../data/curriculum';
 import {
   BattleSheetSummary,
   ExamStrategyPlan,
@@ -148,7 +154,7 @@ export function computeNationalIIBaselineStats(
   paperId: PaperStrategyId,
   state: WorkbenchState
 ): NationalBaselineStatItem[] {
-  const merged = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
+  const merged = mergeRealExamsWithInjected(REAL_EXAMS);
   const targetSubjs = new Set(getTargetSubjectsForPaper(paperId));
   const counts: Record<string, number> = {
     single: 0,
@@ -160,8 +166,9 @@ export function computeNationalIIBaselineStats(
     writing: 0,
   };
 
-  Object.values(merged).forEach((paper) => {
+  Object.entries(merged).forEach(([yr, paper]) => {
     paper.items.forEach((it) => {
+      if (!isOfficialOrSupplementItem(it, yr)) return;
       if (!targetSubjs.has(it.subj)) return;
       const bucket = classifyBankItemBucket(it, paperId);
       counts[bucket] = (counts[bucket] || 0) + 1;

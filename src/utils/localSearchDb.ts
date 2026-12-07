@@ -1,15 +1,7 @@
-import {
-  ALL_CARDS,
-  ALL_CHAPTERS,
-  LESSONS,
-  REAL_EXAMS,
-  SUBJECTS,
-} from '../data/curriculum';
-import { MUNICIPAL_MOCKS } from '../data/municipalMocks';
-import { QUESTION_GENES } from '../data/questionGenes';
+import { SUBJECTS } from '../data/meta';
 import { LocalSearchDoc, LocalSearchHit, MistakeRecord } from '../types/workbench';
 
-const IDB_NAME = 'gk750_local_fts_v2';
+const IDB_NAME = 'gk750_local_fts_v3';
 const IDB_VERSION = 1;
 const STORE_DOCS = 'docs';
 const STORE_META = 'meta';
@@ -37,109 +29,126 @@ function extractTokens(q: string): string[] {
 
 let staticDocsCache: LocalSearchDoc[] | null = null;
 let staticLowerCache: { doc: LocalSearchDoc; titleLow: string; subLow: string; bodyLow: string }[] | null = null;
-let warmTimerId: number | null = null;
-
-function buildStaticSearchDocs(): {
+let loadPromise: Promise<{
   docs: LocalSearchDoc[];
   lower: { doc: LocalSearchDoc; titleLow: string; subLow: string; bodyLow: string }[];
-} {
+}> | null = null;
+let warmTimerId: number | null = null;
+
+async function buildStaticSearchDocsAsync(): Promise<{
+  docs: LocalSearchDoc[];
+  lower: { doc: LocalSearchDoc; titleLow: string; subLow: string; bodyLow: string }[];
+}> {
   if (staticDocsCache && staticLowerCache) {
     return { docs: staticDocsCache, lower: staticLowerCache };
   }
-  const docs: LocalSearchDoc[] = [];
+  if (loadPromise) return loadPromise;
 
-  for (const l of LESSONS) {
-    docs.push({
-      id: `lesson:${l.id}`,
-      kind: 'lesson',
-      subj: l.chain,
-      title: `第 ${l.no} 讲 · ${l.title}`,
-      subtitle: `${SUBJECTS[l.chain].name} · ${l.sub}`,
-      body: `${l.hook.q} ${l.nail} ${l.blocks
-        .map((b) => ('x' in b ? b.x : 'items' in b ? b.items.join(' ') : ''))
-        .join(' ')}`.slice(0, 420),
-      navTarget: { tab: 'teach', lessonId: l.id },
-    });
-  }
+  loadPromise = Promise.all([
+    import('../data/curriculum'),
+    import('../data/municipalMocks'),
+    import('../data/questionGenes'),
+  ]).then(([curr, muni, genes]) => {
+    const docs: LocalSearchDoc[] = [];
 
-  for (const ch of ALL_CHAPTERS) {
-    const subj = ch.subj || 'phy';
-    docs.push({
-      id: `chapter:${ch.id}`,
-      kind: 'chapter',
-      subj,
-      title: ch.name,
-      subtitle: `${SUBJECTS[subj].name} · ${ch.book}`,
-      body: ch.pts.join(' · '),
-      navTarget: { tab: 'diag' },
-    });
-  }
-
-  ALL_CARDS.forEach((c, idx) => {
-    docs.push({
-      id: `card:${idx}`,
-      kind: 'card',
-      subj: c.s,
-      title: c.q,
-      subtitle: `${SUBJECTS[c.s].name} 记忆卡 · 章节 ${c.c}`,
-      body: c.a,
-      navTarget: { tab: 'cards' },
-    });
-  });
-
-  for (const g of QUESTION_GENES) {
-    docs.push({
-      id: `gene:${g.id}`,
-      kind: 'gene',
-      subj: g.subj,
-      title: `${g.code} · ${g.title}`,
-      subtitle: `${SUBJECTS[g.subj].name} · ${g.examFreqLabel} · 占分 ${g.scoreStake} 分`,
-      body: `${g.corePattern} ${g.invariantLaw} ${g.triggerKeywords.join(' ')} ${g.motherStem.slice(0, 160)}`,
-      navTarget: { tab: 'genes', geneId: g.id },
-    });
-  }
-
-  Object.entries(REAL_EXAMS).forEach(([yr, paper]) => {
-    for (const item of paper.items) {
+    for (const l of curr.LESSONS) {
       docs.push({
-        id: `real:${yr}:${item.id}`,
-        kind: 'real',
-        subj: item.subj,
-        title: `${yr} ${paper.title} · 第${item.no}题`,
-        subtitle: `${SUBJECTS[item.subj].name} · ${(item.knowledgeTags || []).slice(0, 3).join(' / ') || '高考真题'}`,
-        body: `${item.q} ${item.why || ''}`.slice(0, 360),
-        navTarget: { tab: 'real', year: yr, lessonId: item.lesson },
+        id: `lesson:${l.id}`,
+        kind: 'lesson',
+        subj: l.chain,
+        title: `第 ${l.no} 讲 · ${l.title}`,
+        subtitle: `${SUBJECTS[l.chain].name} · ${l.sub}`,
+        body: `${l.hook.q} ${l.nail} ${l.blocks
+          .map((b) => ('x' in b ? b.x : 'items' in b ? b.items.join(' ') : ''))
+          .join(' ')}`.slice(0, 420),
+        navTarget: { route: 'learn', lessonId: l.id },
       });
     }
-  });
 
-  Object.values(MUNICIPAL_MOCKS).forEach((paper) => {
-    for (const item of paper.items) {
+    for (const ch of curr.ALL_CHAPTERS) {
+      const subj = ch.subj || 'phy';
       docs.push({
-        id: `muni:${paper.id}:${item.id}`,
-        kind: 'municipal',
-        subj: item.subj,
-        title: `${paper.title} · 第${item.no}题`,
-        subtitle: `${SUBJECTS[item.subj].name} · 名市模考 (${paper.city}·${paper.round})`,
-        body: `${item.q} ${item.why || ''}`.slice(0, 320),
-        navTarget: { tab: 'real' },
+        id: `chapter:${ch.id}`,
+        kind: 'chapter',
+        subj,
+        title: ch.name,
+        subtitle: `${SUBJECTS[subj].name} · ${ch.book}`,
+        body: ch.pts.join(' · '),
+        navTarget: { route: 'learn', sub: 'diag' },
       });
     }
+
+    curr.ALL_CARDS.forEach((c, idx) => {
+      docs.push({
+        id: `card:${idx}`,
+        kind: 'card',
+        subj: c.s,
+        title: c.q,
+        subtitle: `${SUBJECTS[c.s].name} 记忆卡 · 章节 ${c.c}`,
+        body: c.a,
+        navTarget: { route: 'review', sub: 'cards' },
+      });
+    });
+
+    for (const g of genes.QUESTION_GENES) {
+      docs.push({
+        id: `gene:${g.id}`,
+        kind: 'gene',
+        subj: g.subj,
+        title: `${g.code} · ${g.title}`,
+        subtitle: `${SUBJECTS[g.subj].name} · ${g.examFreqLabel} · 占分 ${g.scoreStake} 分`,
+        body: `${g.corePattern} ${g.invariantLaw} ${g.triggerKeywords.join(' ')} ${g.motherStem.slice(0, 160)}`,
+        navTarget: { route: 'practice', sub: 'genes', geneId: g.id },
+      });
+    }
+
+    Object.entries(curr.REAL_EXAMS).forEach(([yr, paper]) => {
+      for (const item of paper.items) {
+        if (!curr.isOfficialOrSupplementItem(item, yr)) continue;
+        docs.push({
+          id: `real:${yr}:${item.id}`,
+          kind: 'real',
+          subj: item.subj,
+          title: `${yr} ${paper.title} · 第${item.no}题`,
+          subtitle: `${SUBJECTS[item.subj].name} · ${(item.knowledgeTags || []).slice(0, 3).join(' / ') || '高考真题'}`,
+          body: `${item.q} ${item.why || ''}`.slice(0, 360),
+          navTarget: { route: 'practice', sub: 'real', year: yr, lessonId: item.lesson },
+        });
+      }
+    });
+
+    Object.values(muni.MUNICIPAL_MOCKS).forEach((paper) => {
+      for (const item of paper.items) {
+        docs.push({
+          id: `muni:${paper.id}:${item.id}`,
+          kind: 'municipal',
+          subj: item.subj,
+          title: `${paper.title} · 第${item.no}题`,
+          subtitle: `${SUBJECTS[item.subj].name} · 名市模考 (${paper.city}·${paper.round})`,
+          body: `${item.q} ${item.why || ''}`.slice(0, 320),
+          navTarget: { route: 'practice', sub: 'real' },
+        });
+      }
+    });
+
+    staticDocsCache = docs;
+    staticLowerCache = docs.map((doc) => ({
+      doc,
+      titleLow: doc.title.toLowerCase(),
+      subLow: doc.subtitle.toLowerCase(),
+      bodyLow: doc.body.toLowerCase(),
+    }));
+    return { docs: staticDocsCache, lower: staticLowerCache };
   });
 
-  staticDocsCache = docs;
-  staticLowerCache = docs.map((doc) => ({
-    doc,
-    titleLow: doc.title.toLowerCase(),
-    subLow: doc.subtitle.toLowerCase(),
-    bodyLow: doc.body.toLowerCase(),
-  }));
-  return { docs: staticDocsCache, lower: staticLowerCache };
+  return loadPromise;
 }
 
-export function buildAllSearchDocs(wrongs: MistakeRecord[] = []): LocalSearchDoc[] {
+export async function ensureSearchDocsLoaded(
+  wrongs: MistakeRecord[] = []
+): Promise<LocalSearchDoc[]> {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  const base = buildStaticSearchDocs();
+  const base = await buildStaticSearchDocsAsync();
   const wrongDocs: LocalSearchDoc[] = wrongs.map((w) => ({
     id: `mistake:${w.id}`,
     kind: 'mistake',
@@ -147,7 +156,7 @@ export function buildAllSearchDocs(wrongs: MistakeRecord[] = []): LocalSearchDoc
     title: `错题本：${w.q.slice(0, 64)}`,
     subtitle: `${SUBJECTS[w.subj].name} · ${w.trap} · ${w.source}`,
     body: `${w.correctChoice} ${w.why}`,
-    navTarget: { tab: 'cards' },
+    navTarget: { route: 'review', sub: 'mistakes' },
   }));
 
   cachedDocs = [...base.docs, ...wrongDocs];
@@ -223,8 +232,9 @@ export function warmLocalSearchIndex(wrongs: MistakeRecord[] = []): void {
     warmTimerId = null;
   }
   const runWarm = () => {
-    const docs = buildAllSearchDocs(wrongs);
-    void persistSearchDocsToIndexedDb(docs);
+    void ensureSearchDocsLoaded(wrongs).then((docs) => {
+      void persistSearchDocsToIndexedDb(docs);
+    });
   };
   warmTimerId = window.setTimeout(() => {
     warmTimerId = null;
@@ -247,7 +257,8 @@ export function queryLocalSearch(
   wrongs: MistakeRecord[] = []
 ): LocalSearchHit[] {
   if (cachedLower.length === 0) {
-    buildAllSearchDocs(wrongs);
+    void ensureSearchDocsLoaded(wrongs);
+    return [];
   }
   const qRaw = query.trim().toLowerCase();
   const tokens = extractTokens(qRaw);
@@ -281,7 +292,6 @@ export function queryLocalSearch(
     }
 
     if (score > 0) {
-      // Bonus weight for actionable high-yield items (genes/lessons/mistakes)
       if (entry.doc.kind === 'gene') score += 8;
       if (entry.doc.kind === 'mistake') score += 6;
       if (entry.doc.kind === 'lesson') score += 5;

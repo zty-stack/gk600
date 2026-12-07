@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Filter, FlaskConical, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import {
   ALL_CHAPTERS,
   CHAP_TO_LESSON,
@@ -9,7 +9,6 @@ import {
   SUBJECTS,
   SUBJECT_INK,
   SUBJECT_ORDER,
-  TEXTBOOK_MAP,
   baseTotalScore,
   clamp,
   masteryOfChapter,
@@ -18,14 +17,18 @@ import {
   targetTotalScore,
 } from '../data/curriculum';
 import { EngineConfig, SubjectKey, TRAP_ADVICE, TrapType, WorkbenchState } from '../types/workbench';
-import { computeAllPointRoi } from '../utils/roiEngine';
+import { RoiMicroQuizQuestion, RoiTargetItem, computeAllPointRoi } from '../utils/roiEngine';
 import { SciText } from '../utils/sciText';
 import { DigitalTwinPanel } from './DigitalTwinPanel';
+import { EngineTunePanel } from './diag/EngineTunePanel';
+import { SyllabusListSection } from './diag/SyllabusListSection';
 
 interface DiagSyllabusViewProps {
   state: WorkbenchState;
   initialSubTab?: 'diag' | 'syllabus' | 'twin';
   initialSubj?: 'all' | SubjectKey;
+  navTarget?: { subTab?: 'diag' | 'syllabus' | 'twin'; subj?: SubjectKey } | null;
+  onClearNavTarget?: () => void;
   onUpdateScores: (kind: 'base' | 'stageTarget' | 'target', subj: SubjectKey, val: number) => void;
   onTogglePoint: (chapId: string, ptIdx: number) => void;
   onSetPointMastery?: (chapId: string, ptIdx: number, val: 0 | 1 | 2) => void;
@@ -33,12 +36,21 @@ interface DiagSyllabusViewProps {
   onOpenPractice?: (lessonId: string) => void;
   onUpdateEngineConfig?: (patch: Partial<EngineConfig>) => void;
   onResolveTwinAlert?: (alertId: string) => void;
+  onSubmitRoiCalibration?: (payload: {
+    target: RoiTargetItem;
+    quizTotal: number;
+    quizCorrect: number;
+    elapsedMins: number;
+    missedItems?: { question: RoiMicroQuizQuestion; pickedIdx: number }[];
+  }) => void;
 }
 
 export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
   state,
   initialSubTab = 'diag',
   initialSubj = 'all',
+  navTarget,
+  onClearNavTarget,
   onUpdateScores,
   onTogglePoint,
   onSetPointMastery,
@@ -62,6 +74,13 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
     setSubjFilter(initialSubj);
   }, [initialSubj]);
 
+  useEffect(() => {
+    if (!navTarget) return;
+    if (navTarget.subTab) setSubTab(navTarget.subTab);
+    if (navTarget.subj) setSubjFilter(navTarget.subj);
+    onClearNavTarget?.();
+  }, [navTarget, onClearNavTarget]);
+
   const ranked = useMemo(
     () => rankedChapters(state, subjFilter === 'all' ? undefined : subjFilter),
     [state, subjFilter]
@@ -72,13 +91,15 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
     [state, subjFilter]
   );
 
-  const filteredChapters = useMemo(() => {
-    return ALL_CHAPTERS.filter((c) => {
-      if (subjFilter !== 'all' && c.subj !== subjFilter) return false;
-      if (weakOnly && masteryOfChapter(c, state.pts) >= 0.85) return false;
-      return true;
-    });
-  }, [subjFilter, weakOnly, state.pts]);
+  const filteredChapters = useMemo(
+    () =>
+      ALL_CHAPTERS.filter((c) => {
+        if (subjFilter !== 'all' && c.subj !== subjFilter) return false;
+        if (weakOnly && masteryOfChapter(c, state.pts) >= 0.85) return false;
+        return true;
+      }),
+    [subjFilter, weakOnly, state.pts]
+  );
 
   const trapList = useMemo(() => {
     const keys = Object.keys(TRAP_ADVICE) as TrapType[];
@@ -98,7 +119,6 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Sub-navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
           <button
@@ -174,158 +194,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
       </div>
 
       {showEngineTune && onUpdateEngineConfig && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <div>
-              <div className="font-bold text-slate-900">
-                全局引擎参数与阈值调校（修改后 1 次重绘实时生效）
-              </div>
-              <div className="text-[11px] text-slate-500">
-                覆盖 ROI 平滑速率 α、边际上限 m_cap、孪生冷启动观察题数 N、蒙对时间比、错因连续不犯免疫线、止损倍数与考前两周模式
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onUpdateEngineConfig({ ...DEFAULT_ENGINE_CONFIG })}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>恢复默认</span>
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>ROI 校准平滑 α</span>
-                <span className="font-mono-num text-blue-700">{cfg.roiEmaAlpha.toFixed(2)}</span>
-              </div>
-              <input
-                type="range"
-                min={0.1}
-                max={0.6}
-                step={0.05}
-                value={cfg.roiEmaAlpha}
-                onChange={(e) => onUpdateEngineConfig({ roiEmaAlpha: Number(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>KC 边际上限 m_cap</span>
-                <span className="font-mono-num text-blue-700">{Math.round(cfg.roiMCap * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0.65}
-                max={0.95}
-                step={0.02}
-                value={cfg.roiMCap}
-                onChange={(e) => onUpdateEngineConfig({ roiMCap: Number(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>孪生冷启动观察线 N</span>
-                <span className="font-mono-num text-blue-700">{cfg.twinColdStartN} 题</span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={100}
-                step={10}
-                value={cfg.twinColdStartN}
-                onChange={(e) => onUpdateEngineConfig({ twinColdStartN: Number(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>蒙对短时比例</span>
-                <span className="font-mono-num text-blue-700">×{cfg.twinLuckyGuessRatio.toFixed(2)}</span>
-              </div>
-              <input
-                type="range"
-                min={0.15}
-                max={0.5}
-                step={0.05}
-                value={cfg.twinLuckyGuessRatio}
-                onChange={(e) => onUpdateEngineConfig({ twinLuckyGuessRatio: Number(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>错因免疫连续达标</span>
-                <span className="font-mono-num text-blue-700">{cfg.immunityCleanStreakTarget} 次</span>
-              </div>
-              <input
-                type="range"
-                min={2}
-                max={5}
-                step={1}
-                value={cfg.immunityCleanStreakTarget}
-                onChange={(e) =>
-                  onUpdateEngineConfig({ immunityCleanStreakTarget: Number(e.target.value) })
-                }
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>考场止损线倍数</span>
-                <span className="font-mono-num text-blue-700">×{cfg.strategyStopLossMult.toFixed(1)}</span>
-              </div>
-              <input
-                type="range"
-                min={1.2}
-                max={2.2}
-                step={0.1}
-                value={cfg.strategyStopLossMult}
-                onChange={(e) =>
-                  onUpdateEngineConfig({ strategyStopLossMult: Number(e.target.value) })
-                }
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <label className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="flex justify-between font-semibold text-slate-700">
-                <span>FSRS 记忆保留目标</span>
-                <span className="font-mono-num text-blue-700">{Math.round(cfg.fsrsTargetRetention * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0.82}
-                max={0.96}
-                step={0.02}
-                value={cfg.fsrsTargetRetention}
-                onChange={(e) =>
-                  onUpdateEngineConfig({ fsrsTargetRetention: Number(e.target.value) })
-                }
-                className="w-full accent-blue-600 cursor-pointer"
-              />
-            </label>
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-1">
-              <div className="font-semibold text-slate-700">考前两周减量保底模式</div>
-              <div className="grid grid-cols-3 gap-1 pt-0.5">
-                {(['auto', 'on', 'off'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => onUpdateEngineConfig({ preExamTwoWeekMode: mode })}
-                    className={`rounded border py-1 text-[11px] font-semibold cursor-pointer ${
-                      cfg.preExamTwoWeekMode === mode
-                        ? 'border-blue-600 bg-blue-600 text-white'
-                        : 'border-slate-200 bg-white text-slate-600'
-                    }`}
-                  >
-                    {mode === 'auto' ? '自动(≤14d)' : mode === 'on' ? '强制开启' : '关闭'}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <EngineTunePanel cfg={cfg} onUpdateEngineConfig={onUpdateEngineConfig} />
       )}
 
       {subTab === 'twin' ? (
@@ -339,21 +208,18 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
         />
       ) : subTab === 'diag' ? (
         <div className="space-y-6">
-          {/* Score Matrix & Raw vs Graded note */}
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  六科基线 · 阶段计划 {stageSum} 分 · 总计划 {tgtSum} 分拆解（可微调）
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  当前总分 <b className="font-mono-num text-slate-900">{baseSum}</b> → 阶段计划{' '}
-                  <b className="font-mono-num text-amber-700">{stageSum}</b> → 总计划{' '}
-                  <b className="font-mono-num text-blue-700">{tgtSum}</b>（总冲刺空间{' '}
-                  <b className="font-mono-num text-red-600">+{Math.max(0, tgtSum - baseSum)}</b> 分）。
-                  先确保阶段 600 底座稳固，再按第 81–98 讲（18 大 750 进阶专题）攻克压轴清零满分 750。
-                </p>
-              </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                六科基线 · 阶段目标 {stageSum} 分 · 总冲刺计划 {tgtSum} 分拆解
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                当前基线 <b className="font-mono-num text-slate-900">{baseSum}</b> → 阶段目标{' '}
+                <b className="font-mono-num text-amber-700">{stageSum}</b> → 总计划{' '}
+                <b className="font-mono-num text-blue-700">{tgtSum}</b>（总冲刺空间{' '}
+                <b className="font-mono-num text-red-600">+{Math.max(0, tgtSum - baseSum)}</b> 分）。
+                先稳住基础题型底座，再通过第 81–98 讲压轴专题冲刺 750 高分目标。
+              </p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -420,7 +286,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                       </label>
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      阶段缺口 <b className="font-mono-num text-amber-700">+{stageGap}</b> · 满分缺口{' '}
+                      阶段缺口 <b className="font-mono-num text-amber-700">+{stageGap}</b> · 总计划缺口{' '}
                       <b className="font-mono-num text-slate-900">+{fullGap}</b> 分
                     </div>
                   </div>
@@ -429,7 +295,6 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
             </div>
           </div>
 
-          {/* Error Trap Profile + ROI Table */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div>
@@ -440,7 +305,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
               </div>
               {trapList.total === 0 ? (
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  暂无错因记录。去讲义自测或「真题 · 特训 · 模考」做题，错题会自动在此生成错因分布与纠偏处方。
+                  暂无错因记录。去讲义自测或「演练 · 题根 · 推理」做题，错题会自动在此生成错因分布与纠偏处方。
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -476,13 +341,13 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
                     {roiGranularity === 'point'
-                      ? '知识点 / 题型单位时间提分 ROI 排行'
-                      : '章节投入产出比（ROI）排行'}
+                      ? '知识点 / 题型提分性价比分位排行'
+                      : '章节投入产出排序'}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5 font-mono-num">
                     {roiGranularity === 'point'
-                      ? '提分效率 (分/时) = (考频 × 你的错误率 × 单题分值) ÷ 掌握耗时'
-                      : '章节综合指数 = 真题考频^1.5 × (1 − 掌握度) × 分差系数 ÷ 章节耗时'}
+                      ? '排序逻辑：考频 × 错误率 × 分值权重 × (1 − 掌握度) ÷ 耗时 · 按档位展示避免伪精确'
+                      : '综合排序因子：真题考频、未掌握度、分差系数与章节耗时'}
                   </p>
                 </div>
 
@@ -536,8 +401,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                             <div className="text-[11px] text-slate-500 font-mono-num">
                               f={item.examFreq.toFixed(2)} · e={Math.round(item.errorRate * 100)}%
                               {item.isColdStart ? '(同龄先验)' : ''} · s={item.itemScore}分 · 把握度{' '}
-                              {item.confidencePct}% · 耗时 {item.costMins}分钟 · 预计 +
-                              {item.expectedGain.toFixed(2)}分
+                              {item.confidencePct}% · 耗时 {item.costMins}分钟
                             </div>
                           </div>
                         </div>
@@ -557,7 +421,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                             {item.masteryLabel}
                           </button>
                           <span className="font-mono-num font-bold text-blue-700">
-                            +{item.gainPerMin.toFixed(3)} 分/分
+                            {item.expectedGainTier || '中'}回报 · {item.roiPercentileLabel || '前 50%'}
                           </span>
                           {item.lessonId && (
                             <button
@@ -575,6 +439,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                       const sub = SUBJECTS[item.chapter.subj];
                       const ink = SUBJECT_INK[item.chapter.subj];
                       const lid = CHAP_TO_LESSON[item.chapter.id];
+                      const tier = idx < 6 ? '高优先' : idx < 15 ? '中优先' : '常规';
                       return (
                         <div
                           key={item.chapter.id}
@@ -591,7 +456,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                               <div className="truncate font-semibold text-slate-900">
                                 <SciText text={item.chapter.name} />
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-[11px] text-slate-500 font-mono-num">
                                 考频权 {item.chapter.w} · 耗时 {item.chapter.h}h · 掌握{' '}
                                 {Math.round(item.mastery * 100)}%
                               </div>
@@ -600,7 +465,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
 
                           <div className="flex items-center gap-3">
                             <span className="font-mono-num font-bold text-cyan-700">
-                              ROI {item.idx.toFixed(1)}
+                              {tier}
                             </span>
                             {lid && LESSON_MAP[lid] && (
                               <button
@@ -620,133 +485,15 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
           </div>
         </div>
       ) : (
-        /* Syllabus + Textbook + Labs Checklist */
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-xs">
-            <span className="text-slate-600">
-              点击每条考点左侧状态标签切换：<b className="text-slate-500">未掌握</b> →{' '}
-              <b className="text-amber-700">模糊</b> → <b className="text-emerald-700">已掌握</b>（实时折算到 {tgtSum} 分总计划推进度）
-            </span>
-            <button
-              type="button"
-              onClick={() => setWeakOnly((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold cursor-pointer ${
-                weakOnly
-                  ? 'border-amber-400 bg-amber-50 text-amber-800'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <Filter className="h-3.5 w-3.5" />
-              <span>{weakOnly ? '仅看未吃透章节' : '显示全部章节'}</span>
-            </button>
-          </div>
-
-          <div className="space-y-4">
-            {filteredChapters.map((ch) => {
-              const sub = SUBJECTS[ch.subj];
-              const ink = SUBJECT_INK[ch.subj];
-              const m = masteryOfChapter(ch, state.pts);
-              const tb = TEXTBOOK_MAP[ch.id];
-              const lid = CHAP_TO_LESSON[ch.id];
-
-              return (
-                <div
-                  key={ch.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold" style={{ color: ink }}>
-                          {sub.name}
-                        </span>
-                        <span className="text-sm font-bold text-slate-900">
-                          <SciText text={ch.name} />
-                        </span>
-                      </div>
-                      <div className="text-xs text-slate-600 flex items-center gap-1.5">
-                        <BookOpen className="h-3.5 w-3.5 text-blue-700" />
-                        <span>{ch.book}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono-num text-xs font-bold text-cyan-700">
-                        掌握 {Math.round(m * 100)}%
-                      </span>
-                      {lid && LESSON_MAP[lid] && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenLesson(lid)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
-                        >
-                          <span>第 {LESSON_MAP[lid].no} 讲</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Textbook sections, labs, homework */}
-                  {tb && (
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs space-y-1">
-                      {tb.sections && tb.sections.length > 0 && (
-                        <div className="text-slate-700">
-                          教材节次：<SciText text={tb.sections.join(' ／ ')} />
-                        </div>
-                      )}
-                      {tb.labs && tb.labs.length > 0 && (
-                        <div className="text-cyan-800 font-medium flex items-start gap-1.5">
-                          <FlaskConical className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                          <span>
-                            实验：<SciText text={tb.labs.join('；')} />
-                          </span>
-                        </div>
-                      )}
-                      {tb.hw && (
-                        <div className="text-amber-800 font-medium">
-                          必做课后题：<SciText text={tb.hw} />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Interactive mastery checklist points */}
-                  <div className="space-y-1.5">
-                    {ch.pts.map((pt, pi) => {
-                      const val = state.pts[`${ch.id}:${pi}`] || 0;
-                      const label = val === 2 ? '已掌握' : val === 1 ? '模糊' : '未掌握';
-                      const dotColor =
-                        val === 2
-                          ? 'bg-emerald-600 text-white'
-                          : val === 1
-                          ? 'bg-amber-500 text-white'
-                          : 'bg-slate-200 text-slate-600';
-                      return (
-                        <button
-                          key={pi}
-                          type="button"
-                          onClick={() => onTogglePoint(ch.id, pi)}
-                          className="w-full flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-left text-xs hover:border-blue-300 hover:bg-white cursor-pointer"
-                        >
-                          <span
-                            className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${dotColor}`}
-                          >
-                            {label}
-                          </span>
-                          <span className={`leading-relaxed ${val === 2 ? 'text-slate-400 line-through' : 'text-slate-800 font-medium'}`}>
-                            <SciText text={pt} />
-                          </span>
-                          {val === 2 && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 ml-auto mt-0.5" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <SyllabusListSection
+          chapters={filteredChapters}
+          state={state}
+          tgtSum={tgtSum}
+          weakOnly={weakOnly}
+          onToggleWeakOnly={() => setWeakOnly((v) => !v)}
+          onTogglePoint={onTogglePoint}
+          onOpenLesson={onOpenLesson}
+        />
       )}
     </div>
   );

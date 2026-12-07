@@ -8,10 +8,10 @@ import {
   Search,
   ShieldCheck,
   Upload,
-  X,
 } from 'lucide-react';
-import { SUBJECTS, SUBJECT_ORDER } from '../data/curriculum';
+import { SUBJECTS, SUBJECT_ORDER } from '../data/meta';
 import { QuickCaptureResult, SubjectKey, TRAP_ADVICE, TrapType } from '../types/workbench';
+import { Modal } from './Modal';
 
 interface QuickCaptureModalProps {
   open: boolean;
@@ -295,30 +295,15 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
-      onPaste={handlePaste}
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="零摩擦快速录题"
+      subtitle="拍照 OCR / Ctrl+V 截图粘贴 / 语音转化学与数学公式"
+      maxWidthClass="max-w-2xl"
     >
-      <div className="max-w-2xl w-full rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
-        {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 bg-[#FDFBF7]">
-          <div className="flex items-center gap-2">
-            <Camera className="h-4 w-4 text-blue-700" />
-            <h3 className="text-sm font-bold text-slate-900">
-              零摩擦快速录题（拍照 OCR / Ctrl+V 截图 / 语音公式速记）
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-            aria-label="关闭录题面板"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSave} className="p-5 space-y-4 overflow-y-auto text-xs">
+      <div onPaste={handlePaste}>
+        <form onSubmit={handleSave} className="space-y-4 text-xs">
           {/* Capture Mode Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex rounded-lg border border-slate-200 bg-[#F8F6F1] p-0.5">
@@ -554,6 +539,6 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 };

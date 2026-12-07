@@ -58,7 +58,7 @@ import {
 import { SciText } from '../utils/sciText';
 import { buildRubricForRealExamItem } from '../utils/rubricGrader';
 import { ExaminerGraderPanel } from './ExaminerGraderPanel';
-import { QuestionFigure } from './QuestionFigures';
+import { QuestionExplanationFigure, QuestionFigure } from './QuestionFigures';
 
 interface RealDrillViewProps {
   state: WorkbenchState;
@@ -97,6 +97,62 @@ interface RealDrillViewProps {
   onOpenGenes?: (geneId?: string) => void;
 }
 
+type DrillInquiryMode = 'direct' | 'guided';
+
+const INQUIRY_MODE_STORAGE_KEY = 'gk600_drill_inquiry_mode_v1';
+
+function readStoredInquiryMode(): DrillInquiryMode {
+  try {
+    const raw = window.localStorage.getItem(INQUIRY_MODE_STORAGE_KEY);
+    return raw === 'guided' ? 'guided' : 'direct';
+  } catch {
+    return 'direct';
+  }
+}
+
+function buildGuidedStepPrompts(subj: SubjectKey, qText: string): { step: string; prompt: string }[] {
+  const subMatches = qText.match(/[（(][1-4][）)][^\n]+/g) || [];
+  const baseSteps: Record<SubjectKey, { step: string; prompt: string }[]> = {
+    phy: [
+      { step: '第①问 · 建模受力', prompt: '先确定研究对象与各阶段运动性质（临界速度/加速度/磁场圆心在哪？）。' },
+      { step: '第②问 · 原始方程', prompt: '逐条写出原始定律方程（牛二/动能定理/动量守恒/电磁感应），切忌直接写合并结果。' },
+      { step: '第③问 · 边界与单位', prompt: '核查刹车时间、矢量正负号及最终物理量单位。' },
+    ],
+    chem: [
+      { step: '第①问 · 核心反应与配平', prompt: '找准氧化剂/还原剂或沉淀/络合反应物，确认反应条件与配平。' },
+      { step: '第②问 · 守恒与定量依据', prompt: '结合三大守恒、Ksp 或均摊权重列关系式，标出调 pH/温度控制理由。' },
+      { step: '第③问 · 规范化学用语', prompt: '检查离子符号、可逆号、气体/沉淀箭头与实验操作关键词。' },
+    ],
+    bio: [
+      { step: '第①问 · 实验/生理定位', prompt: '明确自变量、因变量或系谱显隐性/染色体位置。' },
+      { step: '第②问 · 因果三段式', prompt: '按“处理方式 → 细胞/分子直接变化 → 宏观结果”组织语言，不跳步。' },
+      { step: '第③问 · 教材核心术语', prompt: '确保出现关键专业名词（如负反馈、配子比例、对照原则）。' },
+    ],
+    math: [
+      { step: '第①问 · 定义域与几何转化', prompt: '先标出定义域、空集或曲线定义/切点坐标，避免漏掉端点边界。' },
+      { step: '第②问 · 核心代数变形', prompt: '求导判单调、联立韦达判 Δ>0，或按参数区间分类讨论。' },
+      { step: '第③问 · 结论回代检验', prompt: '检验等号成立条件、增根舍去及最终集合/范围表达。' },
+    ],
+    chinese: [
+      { step: '第①问 · 原文锚点定位', prompt: '先回到题干指定段落/诗句，划出意象词、核心概念或人物动作。' },
+      { step: '第②问 · 手法与语境拆解', prompt: '点明具体修辞/表现手法/论证方法，并结合语境分析其作用。' },
+      { step: '第③问 · 主旨情感落点', prompt: '分条标号作答，落到人物形象、情感基调或文章中心论点。' },
+    ],
+    english: [
+      { step: '第①问 · 要点与语境锁定', prompt: '先列出题目要求的 2–3 个核心信息要点，或分析空格前后句法成分。' },
+      { step: '第②问 · 句型升级与纠错', prompt: '优先使用非谓语、定语从句、无灵主语或地道衔接词组织句链。' },
+      { step: '第③问 · 时态主谓核验', prompt: '检查人称、时态呼应、拼写与礼仪格式（称呼/落款）。' },
+    ],
+  };
+  if (subMatches.length >= 2) {
+    return subMatches.slice(0, 3).map((line, i) => ({
+      step: `拆解第 ${i + 1} 问`,
+      prompt: `${line.slice(0, 48)}${line.length > 48 ? '…' : ''} —— ${baseSteps[subj][Math.min(i, 2)].prompt}`,
+    }));
+  }
+  return baseSteps[subj];
+}
+
 export const RealDrillView: React.FC<RealDrillViewProps> = ({
   state,
   initialMode,
@@ -133,9 +189,19 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
   const [year, setYear] = useState<string>(initialYear || availableYears[0] || '2025');
   const [visibleLimit, setVisibleLimit] = useState<number>(24);
   const [blindMode, setBlindMode] = useState<boolean>(true);
+  const [inquiryMode, setInquiryMode] = useState<DrillInquiryMode>(() => readStoredInquiryMode());
   const [crossYearLessonOnly, setCrossYearLessonOnly] = useState<boolean>(false);
   const [openMaterials, setOpenMaterials] = useState<Record<string, boolean>>({});
   const telemetryCtrl = useQuestionTelemetryController();
+
+  const handleChangeInquiryMode = (next: DrillInquiryMode) => {
+    setInquiryMode(next);
+    try {
+      window.localStorage.setItem(INQUIRY_MODE_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Municipal Mocks filters & state
   const [cityFilter, setCityFilter] = useState<'all' | SichuanCity>('all');
@@ -426,6 +492,33 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                 </span>
               </button>
             )}
+              <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+                <span className="px-2 text-[11px] font-semibold text-slate-500 hidden sm:inline">
+                  询问方式：
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleChangeInquiryMode('direct')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                    inquiryMode === 'direct'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  原卷直答（即点即判）
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChangeInquiryMode('guided')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                    inquiryMode === 'guided'
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  遥测追问（把握度+分步支架）
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() => setBlindMode((v) => !v)}
@@ -1027,7 +1120,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                 </div>
 
                 <SciText as="p" className="text-sm font-medium leading-relaxed text-slate-900" text={item.q} />
-                <QuestionFigure itemId={item.id} subject={item.subj} />
+                <QuestionFigure
+                  itemId={item.id}
+                  subject={item.subj}
+                  item={{
+                    q: item.q,
+                    subType: item.tag,
+                    knowledgeTags: showMeta ? [item.tag] : undefined,
+                    type: 'single',
+                  }}
+                />
 
                 <div className="grid grid-cols-1 gap-2">
                   {item.opts.map((opt, oi) => {
@@ -1050,8 +1152,12 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                         disabled={Boolean(ans)}
                         onMouseEnter={() => telemetryCtrl.onHoverOption(qKey, oi, Boolean(ans))}
                         onClick={() =>
-                          telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
-                            onAnswerDrill(item, p, tInput)
+                          telemetryCtrl.handleSingleClick(
+                            qKey,
+                            oi,
+                            (p, tInput) => onAnswerDrill(item, p, tInput),
+                            undefined,
+                            inquiryMode === 'direct'
                           )
                         }
                         className={`w-full rounded-lg border px-3.5 py-2.5 text-left text-xs flex items-start gap-2.5 ${cls} ${
@@ -1065,7 +1171,7 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                   })}
                 </div>
 
-                {!ans && (
+                {!ans && inquiryMode === 'guided' && (
                   <TelemetryConfirmBar
                     qKey={qKey}
                     draft={draft}
@@ -1108,6 +1214,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                     <p className="text-amber-800 font-medium">
                       避坑提醒：<SciText text={item.pitfall} />
                     </p>
+                    <QuestionExplanationFigure
+                      itemId={item.id}
+                      subject={item.subj}
+                      item={{
+                        q: item.q,
+                        subType: item.tag,
+                        knowledgeTags: [item.tag],
+                        type: 'single',
+                      }}
+                    />
                     <TelemetryResultStrip telemetry={tele} resolvedEvent={twinEv} />
                   </div>
                 )}
@@ -1284,7 +1400,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                   className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-slate-900"
                   text={item.q}
                 />
-                <QuestionFigure itemId={item.id} subject={item.subj} />
+                <QuestionFigure
+                  itemId={item.id}
+                  subject={item.subj}
+                  item={{
+                    q: item.q,
+                    subType: item.subType,
+                    knowledgeTags: showSpoiler ? item.knowledgeTags : undefined,
+                    type: item.type,
+                  }}
+                />
 
                 {/* Single / Multi choice */}
                 {item.type !== 'open' && item.opts && (() => {
@@ -1330,8 +1455,12 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                               if (isMulti) {
                                 telemetryCtrl.toggleMultiOption(qKey, oi);
                               } else {
-                                telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
-                                  onAnswerRealMcq(item, paperYear, p, tInput)
+                                telemetryCtrl.handleSingleClick(
+                                  qKey,
+                                  oi,
+                                  (p, tInput) => onAnswerRealMcq(item, paperYear, p, tInput),
+                                  undefined,
+                                  inquiryMode === 'direct'
                                 );
                               }
                             }}
@@ -1345,7 +1474,30 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                         );
                       })}
 
-                      {!answered && (
+                      {!answered && inquiryMode === 'direct' && isMulti && draft.pickedMulti.length > 0 && (
+                        <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs">
+                          <span className="text-slate-700">
+                            已勾选多选：
+                            <b className="font-mono-num text-blue-800 ml-1">
+                              {draft.pickedMulti.map((i) => ['A', 'B', 'C', 'D'][i] || String(i + 1)).join('')}
+                            </b>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              telemetryCtrl.submitMulti(qKey, (arr, tInput) =>
+                                onAnswerRealMcq(item, paperYear, arr, tInput)
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            <span>提交多选</span>
+                          </button>
+                        </div>
+                      )}
+
+                      {!answered && inquiryMode === 'guided' && (
                         <TelemetryConfirmBar
                           qKey={qKey}
                           draft={draft}
@@ -1386,6 +1538,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                               .join('')}
                           </div>
                           <SciText as="p" className="leading-relaxed text-slate-700" text={item.why} />
+                          <QuestionExplanationFigure
+                            itemId={item.id}
+                            subject={item.subj}
+                            item={{
+                              q: item.q,
+                              subType: item.subType,
+                              knowledgeTags: item.knowledgeTags,
+                              type: item.type,
+                            }}
+                          />
                           <TelemetryResultStrip telemetry={tele} resolvedEvent={realTwinEv} />
                         </div>
                       )}
@@ -1398,8 +1560,21 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                   const openRubric = openGraderVisible[item.id]
                     ? buildRubricForRealExamItem(item)
                     : null;
+                  const guidedSteps =
+                    inquiryMode === 'guided' ? buildGuidedStepPrompts(item.subj, item.q) : [];
                   return (
                     <div className="space-y-3">
+                      {inquiryMode === 'guided' && guidedSteps.length > 0 && (
+                        <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3 space-y-1.5 text-xs">
+                          <div className="font-bold text-blue-900">分步追问支架（引导思考，不剧透答案）：</div>
+                          {guidedSteps.map((gs) => (
+                            <div key={gs.step} className="flex items-start gap-2 text-slate-700">
+                              <span className="shrink-0 font-semibold text-blue-700">{gs.step}：</span>
+                              <span>{gs.prompt}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       <textarea
                         rows={3}
                         value={openDrafts[item.id] || ''}
@@ -1489,6 +1664,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                               text={item.why}
                             />
                           )}
+                          <QuestionExplanationFigure
+                            itemId={item.id}
+                            subject={item.subj}
+                            item={{
+                              q: item.q,
+                              subType: item.subType,
+                              knowledgeTags: item.knowledgeTags,
+                              type: item.type,
+                            }}
+                          />
                         </div>
                       )}
                     </div>
@@ -1648,7 +1833,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                     className="text-sm font-medium leading-relaxed whitespace-pre-wrap text-slate-900"
                     text={item.q}
                   />
-                  <QuestionFigure itemId={item.id} subject={item.subj} />
+                  <QuestionFigure
+                    itemId={item.id}
+                    subject={item.subj}
+                    item={{
+                      q: item.q,
+                      subType: item.subType,
+                      knowledgeTags: showSpoiler ? item.knowledgeTags : undefined,
+                      type: item.type,
+                    }}
+                  />
 
                   {/* Single / Multi choice options */}
                   {item.type !== 'open' && item.opts && (() => {
@@ -1694,8 +1888,12 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                                 if (isMulti) {
                                   telemetryCtrl.toggleMultiOption(qKey, oi);
                                 } else {
-                                  telemetryCtrl.handleSingleClick(qKey, oi, (p, tInput) =>
-                                    handleAnswerMunicipalMcq(item, p, tInput)
+                                  telemetryCtrl.handleSingleClick(
+                                    qKey,
+                                    oi,
+                                    (p, tInput) => handleAnswerMunicipalMcq(item, p, tInput),
+                                    undefined,
+                                    inquiryMode === 'direct'
                                   );
                                 }
                               }}
@@ -1709,7 +1907,30 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                           );
                         })}
 
-                        {!answered && (
+                        {!answered && inquiryMode === 'direct' && isMulti && draft.pickedMulti.length > 0 && (
+                          <div className="flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs">
+                            <span className="text-slate-700">
+                              已勾选多选：
+                              <b className="font-mono-num text-indigo-800 ml-1">
+                                {draft.pickedMulti.map((i) => ['A', 'B', 'C', 'D'][i] || String(i + 1)).join('')}
+                              </b>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                telemetryCtrl.submitMulti(qKey, (arr, tInput) =>
+                                  handleAnswerMunicipalMcq(item, arr, tInput)
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              <span>提交多选</span>
+                            </button>
+                          </div>
+                        )}
+
+                        {!answered && inquiryMode === 'guided' && (
                           <TelemetryConfirmBar
                             qKey={qKey}
                             draft={draft}
@@ -1750,6 +1971,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                                 .join('')}
                             </div>
                             <SciText as="p" className="leading-relaxed text-slate-700" text={item.why} />
+                            <QuestionExplanationFigure
+                              itemId={item.id}
+                              subject={item.subj}
+                              item={{
+                                q: item.q,
+                                subType: item.subType,
+                                knowledgeTags: item.knowledgeTags,
+                                type: item.type,
+                              }}
+                            />
                             <TelemetryResultStrip telemetry={tele} resolvedEvent={muniTwinEv} />
                           </div>
                         )}
@@ -1759,6 +1990,17 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
 
                   {/* Official Reference & Examiner Grader for Municipal Mocks */}
                   <div className="pt-1 space-y-2.5">
+                    {item.type === 'open' && inquiryMode === 'guided' && (
+                      <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 space-y-1.5 text-xs">
+                        <div className="font-bold text-indigo-950">分步追问支架（引导思考，不剧透答案）：</div>
+                        {buildGuidedStepPrompts(item.subj, item.q).map((gs) => (
+                          <div key={gs.step} className="flex items-start gap-2 text-slate-700">
+                            <span className="shrink-0 font-semibold text-indigo-700">{gs.step}：</span>
+                            <span>{gs.prompt}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     {item.type === 'open' && (
                       <textarea
                         rows={2}
@@ -1842,6 +2084,16 @@ export const RealDrillView: React.FC<RealDrillViewProps> = ({
                             text={item.why}
                           />
                         )}
+                        <QuestionExplanationFigure
+                          itemId={item.id}
+                          subject={item.subj}
+                          item={{
+                            q: item.q,
+                            subType: item.subType,
+                            knowledgeTags: item.knowledgeTags,
+                            type: item.type,
+                          }}
+                        />
                       </div>
                     )}
                   </div>

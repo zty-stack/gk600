@@ -3,6 +3,7 @@ import {
   REAL_EXAMS,
   SUBJECTS,
   clamp,
+  isOfficialOrSupplementItem,
 } from '../data/curriculum';
 import { MUNICIPAL_MOCKS } from '../data/municipalMocks';
 import { QUESTION_GENES } from '../data/questionGenes';
@@ -122,6 +123,7 @@ export function computeTrendTagMatrix(
   Object.entries(REAL_EXAMS).forEach(([yrStr, paper]) => {
     const yr = Number(yrStr);
     paper.items.forEach((item) => {
+      if (!isOfficialOrSupplementItem(item, yrStr)) return;
       if (subjFilter !== 'all' && item.subj !== subjFilter) return;
       const topic = inferKnowledgeTopic(item);
       const key = `${item.subj}:${topic}`;
@@ -168,7 +170,7 @@ export function computeTrendTagMatrix(
 
     let momentumLabel: ExamTrendTagStat['momentumLabel'] = '考频相对平稳';
     if (rec.recentCount >= 4 || (rec.recentCount >= 2 && muniBoost >= 1)) {
-      momentumLabel = '持续升温必考';
+      momentumLabel = '持续升温';
     } else if (rec.recentCount >= 2 && rec.midCount >= 3) {
       momentumLabel = '新高考稳态高频';
     } else if (!has2026 && (has2025 || rec.midCount >= 2)) {
@@ -260,24 +262,24 @@ export function computeHighProbabilityPredictions(
       96
     );
 
-    const baseProb =
-      t.momentumLabel === '持续升温必考'
+    const baseHeat =
+      t.momentumLabel === '持续升温'
         ? 89
         : t.momentumLabel === '新高考稳态高频'
           ? 83
           : t.momentumLabel === '轮动回补窗口'
             ? 77
             : 66;
-    const probabilityPct = clamp(
-      baseProb + Math.min(9, Math.floor(t.recentCount / 2)),
+    const freqRankScore = clamp(
+      baseHeat + Math.min(9, Math.floor(t.recentCount / 2)),
       62,
       96
     );
-    const compositePriority = Math.round(probabilityPct * 0.62 + personalWeaknessPct * 0.38);
+    const compositePriority = Math.round(freqRankScore * 0.62 + personalWeaknessPct * 0.38);
 
-    const trendRationale = `近 3 年（2024–2026）真题已现 ${t.recentCount} 次、中期累积 ${t.midCount} 次；${
+    const trendRationale = `近 3 年（2024–2026）考纲题库已现 ${t.recentCount} 次、中期累积 ${t.midCount} 次；${
       t.momentumLabel === '轮动回补窗口'
-        ? '2026 卷短暂轮空后今年具备高概率回调特征。'
+        ? '2026 卷短暂轮空后近期考频存在回调关注窗口。'
         : '近年呈持续高频/跨科融合命题态势。'
     }`;
 
@@ -287,7 +289,6 @@ export function computeHighProbabilityPredictions(
       subj: t.subj,
       title: `${SUBJECTS[t.subj].name} · ${t.tag}`,
       predictedType: t.momentumLabel,
-      probabilityPct,
       personalWeaknessPct,
       compositePriority,
       trendRationale,

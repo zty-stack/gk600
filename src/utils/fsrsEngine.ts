@@ -1,9 +1,10 @@
-import { ALL_CARDS, SICHUAN_DRILLS, addDays, diffDays, todayIso } from '../data/curriculum';
+import { ALL_CARDS, SICHUAN_DRILLS, addDays, diffDays, getSprintDayMeta, todayIso } from '../data/curriculum';
 import {
   CardFsrsState,
   Flashcard,
   FsrsRating,
   InterferenceTwinCluster,
+  MistakeRecord,
   SubjectKey,
   WorkbenchState,
 } from '../types/workbench';
@@ -377,7 +378,8 @@ export interface CardInterferenceLink {
 
 export function findInterferenceForCard(
   card: Flashcard,
-  selfIdx: number
+  selfIdx: number,
+  cards: Flashcard[] = ALL_CARDS
 ): CardInterferenceLink | null {
   const haystack = `${card.q} ${card.a}`.toLowerCase();
   const candidates = INTERFERENCE_CLUSTERS.filter((c) => c.subj === card.s);
@@ -399,7 +401,7 @@ export function findInterferenceForCard(
   if (!matchedCluster || bestHits === 0) return null;
 
   const twinCards: { idx: number; card: Flashcard }[] = [];
-  ALL_CARDS.forEach((other, idx) => {
+  cards.forEach((other, idx) => {
     if (idx === selfIdx || other.s !== card.s) return;
     const oh = `${other.q} ${other.a}`.toLowerCase();
     const hits = [...matchedCluster!.keywordsA, ...matchedCluster!.keywordsB].filter((k) =>
@@ -685,4 +687,123 @@ export function evaluateActiveRetrieval(
     scorePct >= 85 ? 4 : scorePct >= 55 ? 3 : scorePct >= 25 ? 2 : 1;
 
   return { scorePct, hitTerms, missedTerms, suggestedRating };
+}
+
+export function computeMistakeNextFsrs(
+  mistake: MistakeRecord,
+  rating: FsrsRating,
+  today = todayIso(),
+  optsOrRetention: number | { selfConfirmed?: boolean; targetRetention?: number } = W.targetRetention
+): Pick<MistakeRecord, 'fsrs' | 'nextReviewAt' | 'reviewCount' | 'lastRating' | 'selfConfirmedAt' | 'mastered'> {
+  const targetRetention =
+    typeof optsOrRetention === 'number'
+      ? optsOrRetention
+      : optsOrRetention.targetRetention ?? W.targetRetention;
+  const explicitSelfConfirmed =
+    typeof optsOrRetention === 'object' ? optsOrRetention.selfConfirmed : undefined;
+
+  const seededPrev: CardFsrsState | undefined =
+    mistake.fsrs ??
+    (mistake.reviewCount > 0
+      ? {
+          box: Math.min(4, mistake.reviewCount),
+          due: mistake.nextReviewAt || today,
+          reps: mistake.reviewCount,
+          stability: inferInitialStabilityFromBox(Math.min(4, mistake.reviewCount)),
+          difficulty: 5.2,
+          lastReviewAt: addDays(mistake.nextReviewAt || today, -Math.max(1, mistake.reviewCount * 2)),
+        }
+      : undefined);
+
+  const nextFsrs = computeNextFsrsState(seededPrev, rating, today, undefined, targetRetention);
+  const nextReviewCount = (mistake.reviewCount || 0) + 1;
+  const isSelfConfirmed =
+    explicitSelfConfirmed !== undefined ? explicitSelfConfirmed && rating >= 3 : rating >= 3;
+  const selfConfirmedAt = isSelfConfirmed ? today : mistake.selfConfirmedAt;
+  const mastered =
+    rating === 1 || rating === 2
+      ? false
+      : explicitSelfConfirmed === false
+      ? false
+      : rating === 4 || Boolean(mistake.selfConfirmedAt) || (mistake.reviewCount || 0) >= 1;
+
+  return {
+    fsrs: nextFsrs,
+    nextReviewAt: nextFsrs.due,
+    reviewCount: nextReviewCount,
+    lastRating: rating,
+    selfConfirmedAt,
+    mastered,
+  };
+}
+
+export interface DailyCardQueueResult {
+  reviewQueue: ScheduledCardEntry[];
+  newQueue: ScheduledCardEntry[];
+  dueMistakes: MistakeRecord[];
+  effectiveNewLimit: number;
+  totalDueCount: number;
+}
+
+export function buildDailyQueue(
+  state: WorkbenchState,
+  opts?: {
+    newLimit?: number;
+    reviewLimit?: number;
+    today?: string;
+    strategy?: ScheduleStrategy;
+    cards?: Flashcard[];
+  }
+): DailyCardQueueResult {
+  const today = opts?.today || todayIso();
+  const cards = opts?.cards || ALL_CARDS;
+  const reviewLimit = opts?.reviewLimit ?? 40;
+  const strategy = opts?.strategy ?? 'interleaved';
+
+  const dayMeta = getSprintDayMeta(today, state.sprint);
+  const rampCap = dayMeta.dayNumber <= 2 ? 10 : dayMeta.dayNumber <= 5 ? 15 : 20;
+  const effectiveNewLimit = Math.min(opts?.newLimit ?? 20, rampCap);
+
+  const dueReviewEntries: { card: Flashcard; idx: number; retrievability: number }[] = [];
+  const newEntries: { card: Flashcard; idx: number }[] = [];
+
+  cards.forEach((card, idx) => {
+    const cs = state.cardState[String(idx)];
+    if (!cs || cs.reps === 0) {
+      newEntries.push({ card, idx });
+      return;
+    }
+    const metrics = getCardMetrics(cs, today);
+    if (metrics.isDue) {
+      dueReviewEntries.push({ card, idx, retrievability: metrics.retrievability });
+    }
+  });
+
+  // Sort due reviews by lowest retrievability first before capping & interleaving
+  dueReviewEntries.sort((a, b) => a.retrievability - b.retrievability);
+  const cappedReviews = dueReviewEntries
+    .slice(0, reviewLimit)
+    .map(({ card, idx }) => ({ card, idx }));
+
+  const reviewQueue = buildScientificCardSchedule(state, cappedReviews, strategy, today);
+  const cappedNew = newEntries.slice(0, effectiveNewLimit);
+  const newQueue = buildScientificCardSchedule(state, cappedNew, strategy, today);
+
+  const dueMistakes = (state.wrongs || [])
+    .filter((w) => !w.mastered && (!w.nextReviewAt || w.nextReviewAt <= today))
+    .slice()
+    .sort((a, b) => {
+      const ra = getCardMetrics(a.fsrs, today).retrievability;
+      const rb = getCardMetrics(b.fsrs, today).retrievability;
+      if (ra !== rb) return ra - rb;
+      return (a.nextReviewAt || '').localeCompare(b.nextReviewAt || '');
+    });
+
+  return {
+    reviewQueue,
+    newQueue,
+    dueMistakes,
+    effectiveNewLimit,
+    totalDueCount: dueReviewEntries.length,
+  };
 }

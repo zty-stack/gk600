@@ -1,6 +1,6 @@
 // Service Worker for 750 作战台 PWA (Production Offline Cache)
-const CACHE_NAME = 'sc750-cache-v3';
-const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'gk750-cache-v4';
+const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/pwa-192x192.png', '/pwa-512x512.png', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

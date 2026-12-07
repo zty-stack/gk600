@@ -1,15 +1,13 @@
 import {
   ALL_CHAPTERS,
   CHAP_TO_LESSON,
-  EMOTION_WAVE_25,
   LESSON_MAP,
-  SPRINT_START,
   SUBJECTS,
   actualTotalScore,
   addDays,
   clamp,
-  diffDays,
   estTotalScore,
+  getSprintDayMeta,
   targetTotalScore,
   todayIso,
 } from '../data/curriculum';
@@ -631,8 +629,7 @@ export function computeDigitalTwinSnapshot(
     const dateIso = addDays(today, d);
     const [, mm, dd] = dateIso.split('-');
     const dateLabel = d === 0 ? '今天' : `${Number(mm)}/${Number(dd)}`;
-    const sprintDayIdx = clamp(diffDays(SPRINT_START, dateIso), 0, EMOTION_WAVE_25.length - 1);
-    const wave = EMOTION_WAVE_25[sprintDayIdx];
+    const { wave } = getSprintDayMeta(dateIso, state.sprint);
 
     if (d > 0) {
       // Uncorrected trajectory: hidden pseudo-mastery & lucky-guess decay when facing variants

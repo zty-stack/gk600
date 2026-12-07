@@ -3,6 +3,12 @@ import { ChevronDown, ChevronRight, Maximize2 } from 'lucide-react';
 import { SubjectKey } from '../types/workbench';
 import { SciSvgText, SciText } from '../utils/sciText';
 import { DiagramLightboxModal, DiagramSvgDefs } from './diagrams/DiagramShell';
+import {
+  getAdditionalBespokeFigure,
+  getOriginalSupplementFigure,
+  getSubjectContextualFigure,
+  QuestionFigureContext,
+} from './diagrams/SubjectContextualFigures';
 
 interface FigureEntry {
   title: string;
@@ -1659,26 +1665,36 @@ function getFigureEntry(itemId: string): FigureEntry | null {
   }
 }
 
-export function hasQuestionFigure(itemId: string): boolean {
-  return getFigureEntry(itemId) !== null;
+export function hasQuestionFigure(
+  itemId: string,
+  _subject?: SubjectKey,
+  item?: QuestionFigureContext
+): boolean {
+  return (
+    getFigureEntry(itemId) !== null ||
+    getOriginalSupplementFigure(itemId, item) !== null
+  );
 }
 
-export const QuestionFigure: React.FC<{
-  itemId: string;
-  subject?: SubjectKey;
+const FigureCardShell: React.FC<{
+  badgeLabel: string;
+  entry: FigureEntry;
   defaultOpen?: boolean;
-}> = ({ itemId, defaultOpen = true }) => {
-  const entry = getFigureEntry(itemId);
+  variant?: 'stem' | 'explanation';
+}> = ({ badgeLabel, entry, defaultOpen = true, variant = 'stem' }) => {
   const rawId = useId().replace(/:/g, '');
   const prefix = `qf-${rawId}`;
   const [open, setOpen] = useState(defaultOpen);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  if (!entry) return null;
+  const shellCls =
+    variant === 'explanation'
+      ? 'rounded-lg border border-blue-200/80 bg-white/90 p-2.5 space-y-2'
+      : 'rounded-xl border border-slate-200 bg-slate-50/75 p-2.5 sm:p-3 space-y-2';
 
   return (
     <>
-      <div className="rounded-xl border border-slate-200 bg-slate-50/75 p-2.5 sm:p-3 space-y-2">
+      <div className={shellCls}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
@@ -1691,7 +1707,7 @@ export const QuestionFigure: React.FC<{
               <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
             )}
             <span>
-              附图 · <SciText text={entry.title} bold={false} />
+              {badgeLabel} · <SciText text={entry.title} bold={false} />
             </span>
           </button>
 
@@ -1729,5 +1745,39 @@ export const QuestionFigure: React.FC<{
         <div className="mx-auto w-full max-w-[920px]">{entry.render(`${prefix}-zoom`)}</div>
       </DiagramLightboxModal>
     </>
+  );
+};
+
+export const QuestionFigure: React.FC<{
+  itemId: string;
+  subject?: SubjectKey;
+  item?: QuestionFigureContext;
+  defaultOpen?: boolean;
+}> = ({ itemId, item, defaultOpen = true }) => {
+  const entry = getFigureEntry(itemId) || getOriginalSupplementFigure(itemId, item);
+  if (!entry) return null;
+  return <FigureCardShell badgeLabel="题目原图" entry={entry} defaultOpen={defaultOpen} variant="stem" />;
+};
+
+export const QuestionExplanationFigure: React.FC<{
+  itemId: string;
+  subject?: SubjectKey;
+  item?: QuestionFigureContext;
+  defaultOpen?: boolean;
+}> = ({ itemId, subject, item, defaultOpen = true }) => {
+  if (getFigureEntry(itemId) || getOriginalSupplementFigure(itemId, item)) {
+    return null;
+  }
+  const entry =
+    getAdditionalBespokeFigure(itemId, item) ||
+    (subject ? getSubjectContextualFigure(subject, item) : null);
+  if (!entry) return null;
+  return (
+    <FigureCardShell
+      badgeLabel="解析图解"
+      entry={entry}
+      defaultOpen={defaultOpen}
+      variant="explanation"
+    />
   );
 };

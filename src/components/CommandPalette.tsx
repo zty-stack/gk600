@@ -9,11 +9,14 @@ import {
   Search,
   ShieldCheck,
   Target,
-  X,
 } from 'lucide-react';
-import { SUBJECTS, SUBJECT_INK } from '../data/curriculum';
+import { SUBJECTS, SUBJECT_INK } from '../data/meta';
 import { LocalSearchDoc, LocalSearchHit, MistakeRecord } from '../types/workbench';
-import { getSearchDbStatus, queryLocalSearch } from '../utils/localSearchDb';
+import {
+  ensureSearchDocsLoaded,
+  getSearchDbStatus,
+  queryLocalSearch,
+} from '../utils/localSearchDb';
 import { SciText } from '../utils/sciText';
 import { VirtualList } from './VirtualList';
 
@@ -60,6 +63,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState(initialQuery);
   const [kindFilter, setKindFilter] = useState<LocalSearchDoc['kind'] | 'all'>('all');
   const [activeIdx, setActiveIdx] = useState(0);
+  const [dbReadyTick, setDbReadyTick] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -70,7 +74,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
   }, [open, initialQuery]);
 
-  const dbStats = useMemo(() => getSearchDbStatus(), [open, query]);
+  useEffect(() => {
+    if (!open && !query) return;
+    let active = true;
+    void ensureSearchDocsLoaded(wrongs).then(() => {
+      if (active) setDbReadyTick((n) => n + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open, query, wrongs]);
+
+  const dbStats = useMemo(() => getSearchDbStatus(), [open, query, dbReadyTick]);
 
   const quickCommands: CommandPaletteAction[] = useMemo(
     () => [
@@ -83,27 +98,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
       {
         id: 'cmd-strategy',
-        label: '临场策略引擎（时间切分 / 题序 / 放弃线）',
-        sub: '数学 120m + 物化生 75m + 理综 150m 分钟预算、草稿涂卡与节拍模拟',
+        label: '考场策略引擎（时间切分 / 题序 / 放弃线）',
+        sub: '数学 120m + 物化生 75m + 理综 150m 分钟预算与节拍模拟',
         shortcut: '@strategy',
         kind: 'tab',
-        tab: 'strategy',
+        tab: 'exam:strategy',
       },
       {
         id: 'cmd-review',
-        label: '复盘底座（KC 图谱 / 7 维遥测流 / 个人 KC 错因库）',
-        sub: '一套 KC + 遥测数据同时驱动 ROI、数字孪生与错因免疫树（支持按 KC 编号检索）',
+        label: 'KC 知识图谱与遥测底座',
+        sub: 'KC 编号与前置依赖、7 维遥测事件流与个人 KC 错因库',
         shortcut: '@kc',
         kind: 'tab',
-        tab: 'review',
+        tab: 'review:kc',
       },
       {
         id: 'cmd-immunity',
-        label: '错因免疫因果树（跨题复发率打击）',
-        sub: '6 大根因枝干追踪同一根因跨题复发率，过滤偶发只打重复犯根因',
+        label: '错因免疫因果树（跨题复发阻断）',
+        sub: '6 大标准化根因追踪跨题复发率，过滤偶发只打重复犯根因',
         shortcut: '@immunity',
         kind: 'tab',
-        tab: 'cards:immunity',
+        tab: 'review:immunity',
       },
       {
         id: 'cmd-solver',
@@ -111,63 +126,55 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         sub: '物理符号+量纲校验 / 化学线性配平 / 生物遗传配子与贝叶斯',
         shortcut: '@solver',
         kind: 'tab',
-        tab: 'solver',
+        tab: 'practice:solver',
       },
       {
         id: 'cmd-cards',
-        label: 'FSRS 科学调度与干扰对比卡',
-        sub: '交错出题 + 主动提取核对 + 16 组易混双胞胎辨析',
+        label: 'FSRS 到期记忆卡调度',
+        sub: '交错出题 + 主动提取核对 + 易混对比卡',
         shortcut: '@cards',
         kind: 'tab',
-        tab: 'cards',
+        tab: 'review:cards',
       },
       {
         id: 'cmd-sim',
-        label: '全真仿真模考场（套卷 + 标准机读答题卡 + 自动阅卷归因）',
-        sub: '数学/理综/语英/名市联考完整套卷限时脱敏、自动批改并同步错因免疫树',
+        label: '限时套题训练与答题卡自测',
+        sub: '数学/理综/语英/名市套卷限时训练、主观评估并同步错因免疫树',
         shortcut: '@sim',
         kind: 'tab',
-        tab: 'sim',
-      },
-      {
-        id: 'cmd-expression',
-        label: '主观表达升格引擎（语文作文 / 英语续写 / 生化长句）',
-        sub: '素材-结构-三类升一类对比 · 读后续写 25 分自测 · 生化采分关键词校对',
-        shortcut: '@expression',
-        kind: 'tab',
-        tab: 'expression',
+        tab: 'exam:sim',
       },
       {
         id: 'cmd-trend',
-        label: '考情趋势图谱 & 今年高概率押题靶单',
-        sub: '2011–2026 真题冷热演变矩阵 · 设问与情境迁移 · 结合个人薄弱度排押题榜',
+        label: '表达升格 & 考情演变趋势',
+        sub: '2011–2026 真题冷热演变矩阵 · 设问与情境迁移 · 表达升格规范',
         shortcut: '@trend',
         kind: 'tab',
-        tab: 'expression:trend',
+        tab: 'practice:trend',
       },
       {
         id: 'cmd-principles',
-        label: '第一性原理跨科模型网络（物 ↔ 数 ↔ 化 ↔ 生少而通）',
-        sub: '守恒、极值、变化率、平衡与正交 5 套底层公理覆盖全卷母题，支持同构迁移演练',
+        label: '第一性原理跨科模型网络',
+        sub: '守恒、极值、变化率、平衡与正交 5 套底层公理覆盖高频模型',
         shortcut: '@principles',
         kind: 'tab',
-        tab: 'principles',
+        tab: 'learn:principles',
       },
       {
         id: 'cmd-energy',
-        label: '今日作战 · 精力睡眠动态调难度 & 考前焦虑干预',
-        sub: '按昨晚睡眠、当下精力与焦虑指数自动降难/拆块，内置 4-7-8 呼吸器与心流护盾',
-        shortcut: '@energy',
+        label: '今日作战主线与性价比直达',
+        sub: '单主线节奏推进、精力状态适配、极简计时与前 5 高回报提分点',
+        shortcut: '@today',
         kind: 'tab',
         tab: 'today',
       },
       {
         id: 'cmd-genes',
-        label: '36 题型基因三轴变式与阅卷台',
+        label: '36 母题六轴变式与采分阅卷台',
         sub: '改条件/改设问/换情境变形 + 采分点 Diff 评分',
         shortcut: '@genes',
         kind: 'tab',
-        tab: 'genes',
+        tab: 'practice:genes',
       },
     ],
     []
@@ -177,7 +184,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if (!open) return [];
     const cleanQ = query.replace(/^[>@!#?]\s*/, '');
     return queryLocalSearch(cleanQ, kindFilter, 120, wrongs);
-  }, [open, query, kindFilter, wrongs]);
+  }, [open, query, kindFilter, wrongs, dbReadyTick]);
 
   const visibleRows: CommandPaletteAction[] = useMemo(() => {
     const q = query.trim();
@@ -242,8 +249,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         }
       }}
     >
-      <div className="max-w-3xl w-full rounded-xl border border-slate-200 bg-white shadow-2xl overflow-hidden flex flex-col">
-        {/* Search Input Row */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="全局检索与命令面板"
+        className="max-w-3xl w-full rounded-xl border border-slate-200 bg-white shadow-2xl overflow-hidden flex flex-col"
+      >
         <div className="flex items-center gap-2.5 border-b border-slate-200 px-4 py-3 bg-[#FDFBF7]">
           <Search className="h-4 w-4 text-blue-700 shrink-0" />
           <input
@@ -266,7 +277,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </button>
         </div>
 
-        {/* Kind Filter Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-100 bg-white px-4 py-2 text-[11px]">
           {(Object.keys(KIND_LABELS) as (LocalSearchDoc['kind'] | 'all')[]).map((k) => (
             <button
@@ -287,11 +297,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           ))}
         </div>
 
-        {/* Virtualized Results Body */}
         <div className="p-2 bg-white">
           {visibleRows.length === 0 ? (
             <div className="py-12 text-center text-xs text-slate-500">
-              未匹配到「{query}」，试试搜索学科名词、年份真题或化学式（如 Cr2O7、双杆、光补偿点）。
+              {dbStats.docCount === 0
+                ? '正在异步加载本地检索索引，请稍候…'
+                : `未匹配到「${query}」，试试搜索学科名词、年份真题或化学式（如 Cr2O7、双杆、光补偿点）。`}
             </div>
           ) : (
             <VirtualList
@@ -320,7 +331,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         {item.kind === 'capture' ? (
                           <Camera className="h-3.5 w-3.5 text-blue-700 shrink-0" />
                         ) : item.kind === 'tab' ? (
-                          item.tab === 'solver' ? (
+                          item.tab === 'practice:solver' ? (
                             <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
                           ) : (
                             <Compass className="h-3.5 w-3.5 text-blue-700 shrink-0" />
@@ -361,13 +372,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
         </div>
 
-        {/* Footer Hints */}
         <div className="border-t border-slate-200 bg-[#F8F6F1] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
           <div className="flex items-center gap-1.5 font-mono-num">
             <Database className="h-3 w-3 text-slate-500" />
             <span>
               本地全文检索库：{dbStats.docCount} 条文档（建索引 {dbStats.indexingMs}ms ·{' '}
-              {dbStats.idbPersisted ? 'IndexedDB 已持久化' : '内存实时就绪'}）
+              {dbStats.idbPersisted ? 'IndexedDB 已持久化' : '异步按需加载'}）
             </span>
           </div>
           <div className="flex items-center gap-3 font-mono-num">

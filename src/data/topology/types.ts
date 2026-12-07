@@ -18,7 +18,7 @@ export interface TextbookPageMapping {
  * 叶子节点的高频考点与四川真题/地市诊断关联
  */
 export interface HighFreqExamLink {
-  frequencyTier: '必考核心' | '高频压轴' | '常考易错' | '选填稳分';
+  frequencyTier: '高频核心' | '高频压轴' | '常考易错' | '选填稳分';
   examTags: string[];       // 例：['四川物理T7', '成都一诊', '绵阳二诊']
   questionTypes: string[];  // 例：['多选题', '压轴计算题']
   sichuanFocus: string;     // 四川新高考命题角度与阅卷采分点

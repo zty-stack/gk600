@@ -3,6 +3,7 @@ import {
   SICHUAN_DRILLS,
   SUBJECTS,
   clamp,
+  isOfficialOrSupplementItem,
   mergeRealExamsWithInjected,
   todayIso,
 } from '../data/curriculum';
@@ -30,11 +31,14 @@ export interface FullSimPresetMeta {
   targetItemCount: number;
 }
 
+export const FULL_SIM_DISCLAIMER =
+  '本卷为按考纲题型权重抽题拼装的限时套题训练卷，用于做题节奏与手感校验（非完整真题原卷，折算分仅供参考）。';
+
 export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   {
     id: 'math-sc2025',
-    title: '四川新高考 · 数学全真仿真模考卷',
-    subtitle: '2025–2026 真题 + 四川对标压轴重组 · 120 分钟标准计时 & 双向机读卡',
+    title: '四川新高考 · 数学限时套题训练卷',
+    subtitle: '2025–2026 真题重组抽练 · 120 分钟计时 & 答题卡节奏校验',
     subjScope: 'math',
     totalMinutes: 120,
     targetFullScore: 150,
@@ -43,8 +47,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'phy-sc2026',
-    title: '四川 3+1+2 · 物理全真仿真模考卷',
-    subtitle: '2026 四川物理真题主卷 + 实验与复合场大题 · 75 分钟高强度脱敏演练',
+    title: '四川 3+1+2 · 物理限时套题训练卷',
+    subtitle: '物理主干题 + 实验与复合场大题抽练 · 75 分钟节奏校验',
     subjScope: 'phy',
     totalMinutes: 75,
     targetFullScore: 100,
@@ -53,8 +57,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'chem-sc2026',
-    title: '四川 3+1+2 · 化学全真仿真模考卷',
-    subtitle: '2026 四川化学真题主卷 + 工艺流程/反应原理/有机推断大题 · 75 分钟',
+    title: '四川 3+1+2 · 化学限时套题训练卷',
+    subtitle: '化学工艺流程/反应原理/有机推断抽练 · 75 分钟节奏校验',
     subjScope: 'chem',
     totalMinutes: 75,
     targetFullScore: 100,
@@ -63,8 +67,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'bio-sc2026',
-    title: '四川 3+1+2 · 生物全真仿真模考卷',
-    subtitle: '2026 四川生物真题主卷 + 光合稳态/实验设计/遗传大题 · 75 分钟',
+    title: '四川 3+1+2 · 生物限时套题训练卷',
+    subtitle: '生物稳态/实验设计/遗传大题抽练 · 75 分钟节奏校验',
     subjScope: 'bio',
     totalMinutes: 75,
     targetFullScore: 100,
@@ -73,8 +77,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'lizong-2025',
-    title: '理综三科联考 · 物化生综合仿真卷',
-    subtitle: '物化生联合高压限时仿真（150 分钟 / 300 分）· 锻炼跨科抗压切换',
+    title: '理综三科联考 · 限时套题训练卷',
+    subtitle: '物化生联合限时套题训练（150 分钟 / 300 分）· 锻炼跨科切换节奏',
     subjScope: 'lizong',
     totalMinutes: 150,
     targetFullScore: 300,
@@ -83,8 +87,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'english-2025',
-    title: '新课标 II 卷 · 英语全真仿真模考卷',
-    subtitle: '2025–2026 真实语篇阅读/七选五/完形/语法填空/读后续写 · 120 分钟',
+    title: '新课标 II 卷 · 英语限时套题训练卷',
+    subtitle: '阅读/七选五/完形/语法填空/读后续写抽练 · 120 分钟节奏校验',
     subjScope: 'english',
     totalMinutes: 120,
     targetFullScore: 150,
@@ -93,8 +97,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'chinese-2025',
-    title: '新课标 II 卷 · 语文全真仿真模考卷',
-    subtitle: '2025 真实现代文/文言文/古诗/名句默写/思辨作文全卷 · 150 分钟',
+    title: '新课标 II 卷 · 语文限时套题训练卷',
+    subtitle: '现代文/文言文/古诗/名句默写/作文抽练 · 150 分钟节奏校验',
     subjScope: 'chinese',
     totalMinutes: 150,
     targetFullScore: 150,
@@ -103,8 +107,8 @@ export const FULL_SIM_PRESETS: FullSimPresetMeta[] = [
   },
   {
     id: 'cd-y1-mix',
-    title: '川内名市诊断（成都/绵阳一诊）联合仿真卷',
-    subtitle: '汇聚成绵德南泸宜诊断精选题 + 新高考高保真对照题 · 120 分钟',
+    title: '川内名市诊断风格 · 限时套题训练卷',
+    subtitle: '成绵德南泸宜诊断风格题组抽练 · 120 分钟节奏校验',
     subjScope: 'lizong',
     totalMinutes: 120,
     targetFullScore: 300,
@@ -160,7 +164,7 @@ export function buildFullSimulationPaper(
 ): FullSimPaper {
   const meta =
     FULL_SIM_PRESETS.find((p) => p.id === presetId) || FULL_SIM_PRESETS[0];
-  const mergedReal = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
+  const mergedReal = mergeRealExamsWithInjected(REAL_EXAMS);
 
   const candidates: {
     item: RealExamItem;
@@ -197,6 +201,7 @@ export function buildFullSimulationPaper(
     const paper = mergedReal[yr];
     if (!paper) return;
     paper.items.forEach((it) => {
+      if (!isOfficialOrSupplementItem(it, yr)) return;
       if (!allowSubj(it.subj)) return;
       const mat = it.mat ? paper.materials[it.mat] : undefined;
       candidates.push({
@@ -295,6 +300,7 @@ export function buildFullSimulationPaper(
     presetId,
     title: meta.title,
     subtitle: meta.subtitle,
+    disclaimer: FULL_SIM_DISCLAIMER,
     subjScope: meta.subjScope,
     totalMinutes: meta.totalMinutes,
     totalScore,
@@ -380,7 +386,7 @@ export function gradeFullSimulationPaper(
           subj: q.subj,
           chapId: q.chapId,
           lessonId: q.lessonId,
-          source: `全真仿真·${q.sourceLabel}`,
+          source: `套题训练·${q.sourceLabel}`,
           q: q.stem,
           myChoice: userTxt,
           correctChoice: expTxt,
@@ -443,7 +449,7 @@ export function gradeFullSimulationPaper(
           subj: q.subj,
           chapId: q.chapId,
           lessonId: q.lessonId,
-          source: `全真仿真·${q.sourceLabel}`,
+          source: `套题训练·${q.sourceLabel}`,
           q: q.stem,
           myChoice: userTxt,
           correctChoice: expTxt,
@@ -500,7 +506,7 @@ export function gradeFullSimulationPaper(
           subj: q.subj,
           chapId: q.chapId,
           lessonId: q.lessonId,
-          source: `全真仿真大题·${q.sourceLabel}`,
+          source: `套题训练大题·${q.sourceLabel}`,
           q: q.stem,
           myChoice: draft ? draft.slice(0, 60) : '交卷未作答',
           correctChoice:
@@ -553,6 +559,8 @@ export function gradeFullSimulationPaper(
     elapsedMinutes: Math.max(1, Math.round(elapsedMinutes)),
     rawEarnedPoints: Number(rawEarned.toFixed(1)),
     rawTotalPoints: paper.totalScore,
+    weightedEarnedPoints: Number(rawEarned.toFixed(1)),
+    weightedTotalPoints: paper.totalScore,
     scaledSubjectScore,
     scaledSubjectFull,
     projectedTotal750,

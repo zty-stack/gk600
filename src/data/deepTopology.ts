@@ -208,7 +208,7 @@ function buildHighFreqExamsForLesson(
     atomKind === 'trap'
       ? '常考易错'
       : atomKind === 'formula' || atomKind === 'lab'
-      ? '必考核心'
+      ? '高频核心'
       : atomKind === 'template' || atomKind === 'model'
       ? '高频压轴'
       : '选填稳分';
@@ -592,7 +592,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
         anchor: `四川对标母题：${d.tag}`,
       },
       highFreqExams: {
-        frequencyTier: d.difficulty === '难' ? '高频压轴' : '必考核心',
+        frequencyTier: d.difficulty === '难' ? '高频压轴' : '高频核心',
         examTags: [d.tag, `四川特训第${lesson.no}讲`],
         questionTypes: ['选择题', '四川诊断压轴变式'],
         sichuanFocus: truncateSciLabel(d.why, 49),

@@ -16,7 +16,7 @@ const generated = generateSichuanExamTemplates({ mode });
 const mergedAfter = mergeRealExamsWithInjected(REAL_EXAMS, generated.papers);
 const afterAudit = auditExamCoverageMatrix(mergedAfter);
 
-const outDir = path.resolve(process.cwd(), 'src/data/generated');
+const outDir = path.resolve(process.cwd(), 'scripts/artifacts');
 fs.mkdirSync(outDir, { recursive: true });
 const outFile = path.join(outDir, 'exam_templates_2020_2026.json');
 

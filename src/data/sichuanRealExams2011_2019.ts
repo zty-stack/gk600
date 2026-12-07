@@ -7,7 +7,7 @@ import { RealExamItem, RealExamPaper } from '../types/workbench';
 export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
   '2011': {
     year: 2011,
-    title: '2011 年四川省高考真题全科精粹（四川自主命题 · 大纲版）',
+    title: '2011 年 · 四川自主命题精选',
     note: '2011 年四川语文、数学、英语、理综全面自主命题（大纲版阶段）。侧重基本概念辨析、几何立体投影与力学多过程能量定量。',
     materials: {},
     items: [
@@ -250,7 +250,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2012': {
     year: 2012,
-    title: '2012 年四川省高考真题全科精粹（四川自主命题 · 大纲收官卷）',
+    title: '2012 年 · 四川自主命题精选',
     note: '2012 年四川大纲版收官真题，数学选填技巧性强、物理电场与磁场偏转结合度高、化学滴定与平衡图线高频考查。',
     materials: {},
     items: [
@@ -471,7 +471,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2013': {
     year: 2013,
-    title: '2013 年四川省高考真题全科精粹（新课标四川自主命题元年）',
+    title: '2013 年 · 四川新课标自主命题精选',
     note: '2013 年四川步入新课标自主命题首年，理综引入必修+选修核心体系，数学与物理开始注重多维函数图像与复合场建模。',
     materials: {},
     items: [
@@ -624,7 +624,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
         score: 12,
         q: '四川某攀枝花钒钛磁铁矿酸浸滤液中主要含 Fe²⁺、Fe³⁺、TiO²⁺ 等离子，提纯某金属盐前需彻底除去铁离子。\n（1）除铁前先向滤液中加入适量 H₂O₂ 溶液的目的及离子方程式是什么？\n（2）加入 H₂O₂ 时需控制温度不能过高（一般低于 40℃），原因是什么？',
         a: '（1）目的：将 Fe²⁺ 全部氧化为更易沉淀水解的 Fe³⁺（避免调节 pH 时 Fe²⁺ 未除尽或目标离子提前沉淀）。离子方程式：2Fe²⁺ + H₂O₂ + 2H⁺ = 2Fe³⁺ + 2H₂O。\n（2）防止温度过高导致 H₂O₂ 受热分解损耗。',
-        why: '四川化工流程必考“先氧化后调 pH”模板：说明氧化原因时一定要扣住“Fe(OH)₃ 比 Fe(OH)₂ 更易在较低 pH 下完全沉淀”。',
+        why: '四川化工流程高频“先氧化后调 pH”模板：说明氧化原因时一定要扣住“Fe(OH)₃ 比 Fe(OH)₂ 更易在较低 pH 下完全沉淀”。',
       },
       {
         id: 'sc13-bio-1',
@@ -675,7 +675,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2014': {
     year: 2014,
-    title: '2014 年四川省高考真题全科精粹（新课标四川自主命题成熟卷）',
+    title: '2014 年 · 四川新课标自主命题精选',
     note: '2014 年四川自主命题卷在导数切线距离、恒定电流电桥、化学平衡图像与遗传系谱计算上形成高辨识度命题模板。',
     materials: {},
     items: [
@@ -869,7 +869,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2015': {
     year: 2015,
-    title: '2015 年四川省高考真题全科精粹（新课标四川自主理综收官之年）',
+    title: '2015 年 · 四川新课标自主命题精选',
     note: '2015 年四川卷极具代表性，函数零点与导数放缩、圆周碰撞组合、有机逆合成路线均贴近当代新高考压轴思维。',
     materials: {},
     items: [
@@ -1061,7 +1061,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2016': {
     year: 2016,
-    title: '2016 年四川省高考真题全科精粹（过渡卷：四川数理化生 + 全国 III 卷语英）',
+    title: '2016 年 · 四川数理化生与全国 III 卷语英精选',
     note: '2016 年是四川高考关键转折年：语文/英语率先采用全国 III 卷，而数学和理综（物化生）为四川最后一届自主命题。',
     materials: {},
     items: [
@@ -1221,14 +1221,14 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2018': {
     year: 2018,
-    title: '2018 年全国卷 III · 四川高考真题全科精粹',
-    note: '2018 年四川省全科采用全国卷 III（语数外+理综）。本卷精选全国 III 卷原题框架与高频易错题，全科无死角覆盖。',
+    title: '2018 年 · 全国卷 III（四川）精选',
+    note: '2018 年四川省全科采用全国卷 III（语数外+理综）。本卷整理全国 III 卷原题框架与高频易错题。',
     materials: {},
     items: [
       {
         id: 'sc18-cn-1',
         subj: 'chinese',
-        no: '全国III语 17',
+        no: '全国III语 18',
         type: 'single',
         track: 'sichuan',
         province: '四川（全国III卷）',
@@ -1459,7 +1459,7 @@ export const SICHUAN_REAL_EXAMS_2011_2019: Record<string, RealExamPaper> = {
 
   '2019': {
     year: 2019,
-    title: '2019 年全国卷 III · 四川高考真题全科精粹',
+    title: '2019 年 · 全国卷 III（四川）精选',
     note: '2019 年全国卷 III 出现极多经典高频题（如椭圆离心率、点到直线距离、电化学双膜与生态能量），在后续 2021–2025 四川真题中屡屡再现变式。',
     materials: {},
     items: [

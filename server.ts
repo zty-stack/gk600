@@ -9,17 +9,41 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
+const OCR_MODEL = process.env.GEMINI_OCR_MODEL || 'gemini-4-hydrogen';
+
+const ocrRateBuckets = new Map<string, number[]>();
+const OCR_RATE_WINDOW_MS = 60_000;
+const OCR_RATE_MAX = 10;
+
+function checkOcrRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const prev = (ocrRateBuckets.get(ip) || []).filter((ts) => now - ts < OCR_RATE_WINDOW_MS);
+  if (prev.length >= OCR_RATE_MAX) {
+    ocrRateBuckets.set(ip, prev);
+    return false;
+  }
+  prev.push(now);
+  ocrRateBuckets.set(ip, prev);
+  return true;
+}
 
 async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '4mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
   });
 
   app.post('/api/ocr', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'local';
+    if (!checkOcrRateLimit(clientIp)) {
+      return res.status(429).json({
+        ok: false,
+        message: 'OCR 请求过于频繁（每分钟最多 10 次），请稍后再试或使用本地文本录入。',
+      });
+    }
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(503).json({
@@ -58,7 +82,7 @@ async function startServer() {
 
       if (mode === 'answer') {
         const response = await ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
+          model: OCR_MODEL,
           contents: [
             {
               role: 'user',
@@ -108,7 +132,7 @@ async function startServer() {
       }
 
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: OCR_MODEL,
         contents: [
           {
             role: 'user',
@@ -199,7 +223,7 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`[600-workbench] server listening on http://0.0.0.0:${PORT}`);
+    console.log(`[750-workbench] server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

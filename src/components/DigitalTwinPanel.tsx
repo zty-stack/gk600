@@ -1,33 +1,28 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
-  ArrowDownRight,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
   Clock,
-  Crosshair,
-  Eye,
   Layers,
   RefreshCw,
   ShieldAlert,
   TrendingUp,
 } from 'lucide-react';
-import { LESSON_MAP, SUBJECT_INK } from '../data/curriculum';
+import { SUBJECT_INK } from '../../data/meta';
+import { useDigitalTwin } from '../../hooks/useDigitalTwin';
 import {
   CognitiveMasteryClass,
   KcMemoryDimensions,
-  PseudoCriterionId,
   SubjectKey,
   WorkbenchState,
-} from '../types/workbench';
-import { computeDigitalTwinSnapshot } from '../utils/digitalTwinEngine';
+} from '../../types/workbench';
 import {
   MASTERY_CLASS_META,
   PSEUDO_CRITERION_META,
   QuestionTwinCornerBadge,
-} from '../utils/questionTelemetry';
-import { SciText } from '../utils/sciText';
+} from '../../utils/questionTelemetry';
+import { SciText } from '../../utils/sciText';
+import { DigitalTwinForecastChart } from './twin/DigitalTwinForecastChart';
+import { DigitalTwinVulnList } from './twin/DigitalTwinVulnList';
 
 interface DigitalTwinPanelProps {
   state: WorkbenchState;
@@ -39,14 +34,10 @@ interface DigitalTwinPanelProps {
 }
 
 type QuadFilter = 'all' | CognitiveMasteryClass;
-type CriterionFilter = 'all' | PseudoCriterionId;
 type KcVerdictType = KcMemoryDimensions['verdict'];
 type VerdictFilter = 'all' | KcVerdictType;
 
-const VERDICT_META: Record<
-  KcVerdictType,
-  { badgeCls: string; barCls: string }
-> = {
+const VERDICT_META: Record<KcVerdictType, { badgeCls: string; barCls: string }> = {
   true_mastery: {
     badgeCls: 'border-emerald-300 bg-emerald-50 text-emerald-900',
     barCls: 'bg-emerald-600',
@@ -77,26 +68,17 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
   onOpenPractice,
   onResolveAlert,
 }) => {
-  const snapshot = useMemo(() => computeDigitalTwinSnapshot(state), [state]);
+  const snapshot = useDigitalTwin(state);
   const [quadFilter, setQuadFilter] = useState<QuadFilter>('all');
-  const [criterionFilter, setCriterionFilter] = useState<CriterionFilter>('all');
   const [verdictFilter, setVerdictFilter] = useState<VerdictFilter>('all');
-  const [showVolatilityBand, setShowVolatilityBand] = useState(true);
-  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(7);
-  const [showObservedCandidates, setShowObservedCandidates] = useState(false);
 
-  const filteredVulnerabilities = useMemo(() => {
-    return snapshot.vulnerabilities.filter((v) => {
-      if (subjFilter !== 'all' && v.subj !== subjFilter) return false;
-      if (
-        criterionFilter !== 'all' &&
-        !v.triggeredCriteria.includes(criterionFilter)
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [snapshot.vulnerabilities, subjFilter, criterionFilter]);
+  const filteredVulnerabilities = useMemo(
+    () =>
+      snapshot.vulnerabilities.filter(
+        (v) => subjFilter === 'all' || v.subj === subjFilter
+      ),
+    [snapshot.vulnerabilities, subjFilter]
+  );
 
   const filteredKcDimensions = useMemo(() => {
     const order: Record<KcVerdictType, number> = {
@@ -120,13 +102,15 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
       });
   }, [snapshot.kcDimensionsList, subjFilter, verdictFilter]);
 
-  const filteredEvaluated = useMemo(() => {
-    return snapshot.evaluatedItems.filter((it) => {
-      if (subjFilter !== 'all' && it.subj !== subjFilter) return false;
-      if (quadFilter !== 'all' && it.masteryClass !== quadFilter) return false;
-      return true;
-    });
-  }, [snapshot.evaluatedItems, subjFilter, quadFilter]);
+  const filteredEvaluated = useMemo(
+    () =>
+      snapshot.evaluatedItems.filter((it) => {
+        if (subjFilter !== 'all' && it.subj !== subjFilter) return false;
+        if (quadFilter !== 'all' && it.masteryClass !== quadFilter) return false;
+        return true;
+      }),
+    [snapshot.evaluatedItems, subjFilter, quadFilter]
+  );
 
   const filteredCounts = useMemo(() => {
     const base = { true_mastery: 0, pseudo_mastery: 0, lucky_guess: 0, unmastered: 0 };
@@ -137,90 +121,11 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
     return base;
   }, [snapshot.evaluatedItems, subjFilter]);
 
-  // SVG 7-Day Forecast Interval Geometry
-  const W = 680;
-  const H = 228;
-  const L = 48;
-  const R = 26;
-  const T = 20;
-  const B = 32;
-
-  const allVals = snapshot.forecast7Days.flatMap((d) => [
-    d.uncorrectedBandLow,
-    d.uncorrectedBandHigh,
-    d.correctedBandLow,
-    d.correctedBandHigh,
-  ]);
-  const rawMin = allVals.length ? Math.min(...allVals) : 420;
-  const rawMax = allVals.length ? Math.max(...allVals) : 520;
-  const minY = Math.floor((rawMin - 6) / 10) * 10;
-  const maxY = Math.ceil((rawMax + 8) / 10) * 10;
-
-  const px = (idx: number) => L + (idx / 7) * (W - L - R);
-  const py = (val: number) =>
-    T + (1 - (val - minY) / Math.max(20, maxY - minY)) * (H - T - B);
-
-  const corrPts = snapshot.forecast7Days
-    .map((d) => `${px(d.dayOffset).toFixed(1)},${py(d.correctedScore).toFixed(1)}`)
-    .join(' ');
-  const uncorrPts = snapshot.forecast7Days
-    .map((d) => `${px(d.dayOffset).toFixed(1)},${py(d.uncorrectedScore).toFixed(1)}`)
-    .join(' ');
-
-  const uncorrBandPolygonPts = [
-    ...snapshot.forecast7Days.map(
-      (d) => `${px(d.dayOffset).toFixed(1)},${py(d.uncorrectedBandHigh).toFixed(1)}`
-    ),
-    ...snapshot.forecast7Days
-      .slice()
-      .reverse()
-      .map((d) => `${px(d.dayOffset).toFixed(1)},${py(d.uncorrectedBandLow).toFixed(1)}`),
-  ].join(' ');
-
-  const corrBandPolygonPts = [
-    ...snapshot.forecast7Days.map(
-      (d) => `${px(d.dayOffset).toFixed(1)},${py(d.correctedBandHigh).toFixed(1)}`
-    ),
-    ...snapshot.forecast7Days
-      .slice()
-      .reverse()
-      .map((d) => `${px(d.dayOffset).toFixed(1)},${py(d.correctedBandLow).toFixed(1)}`),
-  ].join(' ');
-
-  const yTicks = [
-    minY,
-    Math.round((minY + (maxY - minY) * 0.33) / 5) * 5,
-    Math.round((minY + (maxY - minY) * 0.66) / 5) * 5,
-    maxY,
-  ];
-
-  const activeDay =
-    snapshot.forecast7Days[selectedDayIdx] ||
-    snapshot.forecast7Days[snapshot.forecast7Days.length - 1];
-
   const totalFilteredCount =
     filteredCounts.true_mastery +
     filteredCounts.pseudo_mastery +
     filteredCounts.lucky_guess +
     filteredCounts.unmastered;
-
-  const criterionCounts = useMemo(() => {
-    const map: Record<PseudoCriterionId, number> = {
-      rush_plus_variant_fail: 0,
-      orig_right_variant_wrong: 0,
-      oral_30s_unclear: 0,
-      spaced_retrieval_fail: 0,
-      context_transfer_collapse: 0,
-    };
-    snapshot.vulnerabilities
-      .filter((v) => subjFilter === 'all' || v.subj === subjFilter)
-      .forEach((v) => {
-        v.triggeredCriteria.forEach((cid) => {
-          map[cid] += 1;
-        });
-      });
-    return map;
-  }, [snapshot.vulnerabilities, subjFilter]);
 
   return (
     <div className="space-y-6">
@@ -302,438 +207,17 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
         </div>
       </div>
 
-      {/* 7-Day Dual-Trajectory Interval Forecast Chart */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
-              未来 7 天分数区间预测（排雷纠偏区间 vs 放任假会退化区间）
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              点击任意预测日查看分数区间上下限；绿色阴影为补漏后稳固得分区间，琥珀阴影为未消除假会/蒙对的考场波动区间
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowVolatilityBand((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-              showVolatilityBand
-                ? 'border-amber-300 bg-amber-50 text-amber-900'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span>{showVolatilityBand ? '隐藏区间波动带' : '显示区间波动带'}</span>
-          </button>
-        </div>
+      <DigitalTwinForecastChart snapshot={snapshot} />
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
-            {yTicks.map((v, i) => (
-              <g key={`${v}-${i}`}>
-                <line x1={L} y1={py(v)} x2={W - R} y2={py(v)} stroke="#e2e8f0" />
-                <text x={10} y={py(v) + 4} fill="#64748b" fontSize="10" className="font-mono-num">
-                  {v}
-                </text>
-              </g>
-            ))}
-
-            {showVolatilityBand && (
-              <>
-                <polygon
-                  points={uncorrBandPolygonPts}
-                  fill="#f59e0b"
-                  fillOpacity="0.14"
-                />
-                <polygon
-                  points={corrBandPolygonPts}
-                  fill="#059669"
-                  fillOpacity="0.14"
-                />
-              </>
-            )}
-
-            <polyline
-              points={uncorrPts}
-              fill="none"
-              stroke="#94a3b8"
-              strokeWidth="2"
-              strokeDasharray="5 4"
-            />
-            <polyline
-              points={corrPts}
-              fill="none"
-              stroke="#059669"
-              strokeWidth="2.8"
-              strokeLinejoin="round"
-            />
-
-            {snapshot.forecast7Days.map((pt) => {
-              const isSelected = pt.dayOffset === selectedDayIdx;
-              const xPos = px(pt.dayOffset);
-              const yCorr = py(pt.correctedScore);
-              const yUncorr = py(pt.uncorrectedScore);
-              return (
-                <g
-                  key={pt.dayOffset}
-                  onClick={() => setSelectedDayIdx(pt.dayOffset)}
-                  className="cursor-pointer"
-                >
-                  {isSelected && (
-                    <line
-                      x1={xPos}
-                      y1={T}
-                      x2={xPos}
-                      y2={H - B}
-                      stroke="#2563eb"
-                      strokeDasharray="3 3"
-                      strokeOpacity="0.6"
-                    />
-                  )}
-                  <circle
-                    cx={xPos}
-                    cy={yUncorr}
-                    r={isSelected ? 4.5 : 3}
-                    fill="#ffffff"
-                    stroke="#64748b"
-                    strokeWidth="1.8"
-                  />
-                  <circle
-                    cx={xPos}
-                    cy={yCorr}
-                    r={isSelected ? 5.5 : 4}
-                    fill="#ffffff"
-                    stroke="#059669"
-                    strokeWidth="2.4"
-                  />
-                  <text
-                    x={xPos}
-                    y={yCorr - 9}
-                    textAnchor="middle"
-                    fill="#065f46"
-                    fontSize="9.5"
-                    fontWeight="700"
-                    className="font-mono-num"
-                  >
-                    {pt.correctedBandLow}–{pt.correctedBandHigh}
-                  </text>
-                  <text
-                    x={xPos}
-                    y={H - 10}
-                    textAnchor="middle"
-                    fill={isSelected ? '#1d4ed8' : pt.isRecoveryDay ? '#059669' : '#64748b'}
-                    fontSize="10"
-                    fontWeight={isSelected ? '700' : '500'}
-                    className="font-mono-num"
-                  >
-                    {pt.dateLabel}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-
-          <div className="mt-2 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
-                <span className="h-0.5 w-4 bg-emerald-600 inline-block" /> 纠偏后预测区间：
-                <span className="font-mono-num">
-                  {activeDay.correctedBandLow}–{activeDay.correctedBandHigh} 分
-                </span>
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                <span className="h-0.5 w-4 border-t-2 border-dashed border-slate-400 inline-block" /> 放任假会区间：
-                <span className="font-mono-num">
-                  {activeDay.uncorrectedBandLow}–{activeDay.uncorrectedBandHigh} 分
-                </span>
-              </span>
-            </div>
-            <div className="text-xs font-medium text-blue-800">
-              {activeDay.dateLabel}（{activeDay.dateIso}）：{activeDay.driverNote}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Red Pseudo-Mastery Alert List */}
-      <div className="rounded-xl border border-rose-300 bg-rose-50/40 p-5 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-rose-950 flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-rose-600" />
-              红色「假会警报」清单（{filteredVulnerabilities.length} 项高危警报）
-            </h3>
-            <p className="text-xs text-rose-800/80 mt-0.5">
-              按 5 项硬判据揪出伪掌握：原题对变式错 · 30秒口述不清 · 间隔提取失败 · 换情境就崩 · 用时极短+变式失守蒙对
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 font-mono-num text-xs">
-            <span className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800">
-              漏洞关闭率 {snapshot.closureRatePct}%（已消警 {snapshot.resolvedAlertsCount} 项）
-            </span>
-            <span className="font-bold text-rose-700">
-              总潜在失分风险 {filteredVulnerabilities.reduce((a, b) => a + b.scoreAtRisk, 0).toFixed(1)} 分
-            </span>
-          </div>
-        </div>
-
-        {snapshot.isColdStartObservedOnly && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-950 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold">
-                冷启动期「待观察」策略生效中（当前累计已评估 {snapshot.totalAssessedCount}/{snapshot.coldStartThreshold} 题 · 前 {snapshot.coldStartThreshold} 题只静默观察，不拉红色假会警报）
-              </span>
-              {snapshot.observedVulnerabilities.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowObservedCandidates((v) => !v)}
-                  className="rounded border border-blue-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-800 hover:bg-blue-50 cursor-pointer whitespace-nowrap"
-                >
-                  {showObservedCandidates
-                    ? '隐藏待观察候选'
-                    : `静默观察候选 (${snapshot.observedVulnerabilities.length})`}
-                </button>
-              )}
-            </div>
-            {showObservedCandidates && snapshot.observedVulnerabilities.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
-                {snapshot.observedVulnerabilities.slice(0, 6).map((ov) => (
-                  <div
-                    key={ov.id}
-                    className="rounded border border-blue-200 bg-white px-3 py-2 text-[11px] text-slate-700"
-                  >
-                    <span className="font-bold text-slate-900">{ov.subjName}·{ov.chapName}</span> · {ov.kindLabel}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Criterion filter tabs */}
-        <div className="flex flex-wrap gap-1.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setCriterionFilter('all')}
-            className={`rounded-lg border px-2.5 py-1 font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-              criterionFilter === 'all'
-                ? 'border-rose-700 bg-rose-700 text-white'
-                : 'border-rose-200 bg-white text-rose-800 hover:bg-rose-50'
-            }`}
-          >
-            全部警报 ({snapshot.vulnerabilities.filter((v) => subjFilter === 'all' || v.subj === subjFilter).length})
-          </button>
-          {(Object.keys(PSEUDO_CRITERION_META) as PseudoCriterionId[]).map((cid) => {
-            const meta = PSEUDO_CRITERION_META[cid];
-            const cnt = criterionCounts[cid];
-            return (
-              <button
-                key={cid}
-                type="button"
-                onClick={() => setCriterionFilter(cid)}
-                className={`rounded-lg border px-2.5 py-1 font-semibold cursor-pointer whitespace-nowrap shrink-0 font-mono-num ${
-                  criterionFilter === cid
-                    ? 'border-rose-700 bg-rose-700 text-white'
-                    : 'border-rose-200 bg-white text-rose-800 hover:bg-rose-50'
-                }`}
-              >
-                {meta.short} ({cnt})
-              </button>
-            );
-          })}
-        </div>
-
-        {filteredVulnerabilities.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-rose-200 bg-white/80 p-5 text-xs text-slate-600 space-y-1.5">
-            <div className="font-bold text-rose-900">
-              {snapshot.isColdStartObservedOnly
-                ? `冷启动安全观察中（已记录 ${snapshot.totalAssessedCount}/${snapshot.coldStartThreshold} 题），暂不发出红色误报`
-                : '当前筛选下暂无「假会 / 蒙对 / 迁移失败」警报'}
-            </div>
-            <p className="leading-relaxed">
-              系统交叉监测随堂自测、30 秒合书口述、跨天 FSRS/错题回炉与新情境题表现：达到校准阈值后，一旦触发「用时极短蒙对」「原题对变式错」「30s口述卡壳」「间隔后忘回」或「换情境崩溃」，这里会立即拉响红色警报。
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {filteredVulnerabilities.slice(0, 15).map((v) => {
-              const lesson = v.lessonId ? LESSON_MAP[v.lessonId] : undefined;
-              const ink = SUBJECT_INK[v.subj];
-              const dims = v.dimensions;
-              return (
-                <div
-                  key={v.id}
-                  className={`rounded-xl border p-4 space-y-2.5 ${
-                    v.severity === 'critical'
-                      ? 'border-rose-400 bg-white shadow-xs'
-                      : 'border-rose-200 bg-white/95'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-rose-400 bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white whitespace-nowrap shrink-0">
-                        {v.severity === 'critical' ? '红色急警' : '假会警报'}
-                      </span>
-                      <span className="font-bold" style={{ color: ink }}>
-                        {v.subjName}
-                      </span>
-                      {v.kcId && (
-                        <span className="font-mono-num text-[11px] font-semibold text-blue-700">
-                          {v.kcId}
-                        </span>
-                      )}
-                      <span className="font-semibold text-slate-900">{v.chapName}</span>
-                      <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold text-rose-900">
-                        {v.kindLabel}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 font-mono-num text-[11px]">
-                      <span className="font-bold text-rose-700">风险 -{v.scoreAtRisk} 分</span>
-                      <span aria-hidden="true" className="text-slate-300">·</span>
-                      <span className="text-slate-500">修补约 {v.patchCostMins} min</span>
-                    </div>
-                  </div>
-
-                  {v.criteriaLabels.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 text-[11px]">
-                      {v.criteriaLabels.map((lbl, idx) => (
-                        <span
-                          key={idx}
-                          className="rounded border border-rose-200 bg-rose-50/70 px-2 py-0.5 font-semibold text-rose-800"
-                        >
-                          判据：{lbl}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <p className="text-xs font-medium text-slate-800 leading-relaxed">
-                    <SciText text={v.pointText} />
-                  </p>
-
-                  {dims && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
-                      <div>
-                        <div className="flex justify-between text-slate-600">
-                          <span>存储强度</span>
-                          <span className="font-mono-num font-bold text-slate-900">{dims.storageStrength}</span>
-                        </div>
-                        <div className="mt-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                          <div className="h-full bg-blue-600" style={{ width: `${dims.storageStrength}%` }} />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-slate-600">
-                          <span>提取强度</span>
-                          <span className="font-mono-num font-bold text-slate-900">{dims.retrievalStrength}</span>
-                        </div>
-                        <div className="mt-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                          <div className="h-full bg-cyan-600" style={{ width: `${dims.retrievalStrength}%` }} />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-slate-600">
-                          <span>迁移强度</span>
-                          <span className={`font-mono-num font-bold ${dims.transferStrength < 55 ? 'text-rose-700' : 'text-slate-900'}`}>
-                            {dims.transferStrength}
-                          </span>
-                        </div>
-                        <div className="mt-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                          <div
-                            className={`h-full ${dims.transferStrength < 55 ? 'bg-rose-600' : 'bg-indigo-600'}`}
-                            style={{ width: `${dims.transferStrength}%` }}
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-slate-600">
-                          <span>稳定性</span>
-                          <span className={`font-mono-num font-bold ${dims.stability < 60 ? 'text-rose-700' : 'text-slate-900'}`}>
-                            {dims.stability}
-                          </span>
-                        </div>
-                        <div className="mt-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                          <div
-                            className={`h-full ${dims.stability < 60 ? 'bg-amber-600' : 'bg-emerald-600'}`}
-                            style={{ width: `${dims.stability}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
-                      <span className="font-semibold text-slate-500">假象信号：</span>
-                      <span className="text-slate-800 font-medium">{v.illusionSignal}</span>
-                    </div>
-                    <div className="rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2">
-                      <span className="font-semibold text-rose-800">失守实证：</span>
-                      <span className="text-rose-950 font-medium">{v.collapseSignal}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-                    <div className="flex flex-wrap items-center gap-3">
-                      {onSetPointMastery && v.pointMastery === 2 && (
-                        <button
-                          type="button"
-                          onClick={() => onSetPointMastery(v.chapId, v.ptIdx, 1)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 font-semibold text-rose-900 hover:bg-rose-100 cursor-pointer"
-                        >
-                          <ArrowDownRight className="h-3.5 w-3.5" />
-                          <span>降级为「模糊」重算今日 ROI</span>
-                        </button>
-                      )}
-                      {v.pointMastery < 2 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          已纳入薄弱队列（当前：{v.pointMastery === 1 ? '模糊' : '未掌握'}）
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      {lesson && onOpenLesson && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenLesson(lesson.id)}
-                          className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline cursor-pointer"
-                        >
-                          <BookOpen className="h-3.5 w-3.5" />
-                          <span>回第 {lesson.no} 讲重推 + 30s口述</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      )}
-                      {onOpenPractice && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenPractice(v.lessonId || '')}
-                          className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
-                        >
-                          <Crosshair className="h-3.5 w-3.5" />
-                          <span>重刷变式/迁移题</span>
-                        </button>
-                      )}
-                      {onResolveAlert && (
-                        <button
-                          type="button"
-                          onClick={() => onResolveAlert(v.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer whitespace-nowrap"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>变式已通过 · 消警</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <DigitalTwinVulnList
+        snapshot={snapshot}
+        subjFilter={subjFilter}
+        filteredVulnerabilities={filteredVulnerabilities}
+        onSetPointMastery={onSetPointMastery}
+        onOpenLesson={onOpenLesson}
+        onOpenPractice={onOpenPractice}
+        onResolveAlert={onResolveAlert}
+      />
 
       {/* Per-KC 4D Memory & Transfer Matrix */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
@@ -833,7 +317,7 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
                             row.triggeredCriteria.map((cid) => (
                               <span
                                 key={cid}
-                                className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800"
+                                className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-800"
                               >
                                 {PSEUDO_CRITERION_META[cid].short}
                               </span>
@@ -861,7 +345,7 @@ export const DigitalTwinPanel: React.FC<DigitalTwinPanelProps> = ({
         </div>
       </div>
 
-      {/* Bottom 2-Col: 4-Class Quadrant Breakdown + Behavioral Trap Distribution */}
+      {/* Bottom 2-Col */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

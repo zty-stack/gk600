@@ -12,23 +12,50 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'prompt',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg'],
+        includeAssets: [
+          'favicon.ico',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+          'icon.svg',
+        ],
         manifest: {
           id: '/',
-          name: '600 作战台 · 四川新高考物化生提分工作台',
-          short_name: '600作战台',
-          description: '面向四川新高考二卷（语数英全国二卷 + 物理教科版 + 化生人教版）的 34 天 600 分全科知识链、教材映射、真题与地市模拟特训工作台。',
-          theme_color: '#2563eb',
+          name: '750 作战台 · 四川新高考物化生提分工作台',
+          short_name: '750作战台',
+          description:
+            '面向四川新高考二卷（语数英全国二卷 + 物理教科版 + 化生人教版）的 750 分全科知识链、教材映射、真题与地市模拟特训工作台。',
+          theme_color: '#1d4ed8',
           background_color: '#f8fafc',
           display: 'standalone',
+          orientation: 'any',
           start_url: '/',
           scope: '/',
           icons: [
             {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+            {
               src: '/icon.svg',
               sizes: 'any',
               type: 'image/svg+xml',
-              purpose: 'any maskable',
+              purpose: 'any',
             },
           ],
         },
@@ -104,7 +131,7 @@ export default defineConfig(() => {
           manualChunks(id) {
             if (id.includes('node_modules')) {
               if (id.includes('react') || id.includes('scheduler')) return 'vendor-react';
-              if (id.includes('d3') || id.includes('lucide-react') || id.includes('motion')) {
+              if (id.includes('d3') || id.includes('lucide-react')) {
                 return 'vendor-viz';
               }
               return 'vendor-misc';

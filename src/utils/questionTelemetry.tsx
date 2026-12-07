@@ -546,13 +546,23 @@ export function useQuestionTelemetryController() {
       qKey: string,
       oi: number,
       onSubmit: (picked: number, telemetry: QuestionTelemetryInput) => void,
-      extra?: Partial<QuestionTelemetryInput>
+      extra?: Partial<QuestionTelemetryInput>,
+      instantSubmit?: boolean
     ) => {
       ensureInteractionStarted(qKey);
       recordPauseIfNeeded(qKey, 'option_compare');
       const cur = drafts[qKey] || DEFAULT_DRAFT;
-      if (cur.pickedSingle === oi) {
-        onSubmit(oi, buildPayload(qKey, cur, extra));
+      if (instantSubmit || cur.pickedSingle === oi) {
+        const nextDraft: QuestionDraftState = {
+          ...cur,
+          pickedSingle: oi,
+          switches:
+            cur.pickedSingle !== undefined && cur.pickedSingle !== oi
+              ? cur.switches + 1
+              : cur.switches,
+          confidence: cur.confidence || 'sure',
+        };
+        onSubmit(oi, buildPayload(qKey, nextDraft, extra));
         return;
       }
       const next: QuestionDraftState = {

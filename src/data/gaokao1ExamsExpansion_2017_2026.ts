@@ -9,7 +9,7 @@ export const GAOKAO1_EXPANSION_2017_2026: Record<string, RealExamItem[]> = {
     {
       id: 'gk1x-17-cn-1',
       subj: 'chinese',
-      no: '全国I语 17',
+      no: '全国I语 17（变式1）',
       type: 'single',
       track: 'gaokao1',
       province: '全国I卷区',
@@ -493,7 +493,7 @@ export const GAOKAO1_EXPANSION_2017_2026: Record<string, RealExamItem[]> = {
     {
       id: 'gk1x-19-cn-1',
       subj: 'chinese',
-      no: '全国I语 17',
+      no: '全国I语 18',
       type: 'single',
       track: 'gaokao1',
       province: '全国I卷区',

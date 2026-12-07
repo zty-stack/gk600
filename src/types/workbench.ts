@@ -88,6 +88,7 @@ export interface Lesson {
   hook: { q: string; tip: string };
   blocks: LessonBlock[];
   nail: string;
+  warn?: string;
   quiz: LessonQuizItem[];
   links: LessonLink[];
 }
@@ -121,6 +122,7 @@ export interface RealExamItem {
   knowledgeTags?: string[];
   difficulty?: '易' | '中' | '难';
   isTemplate?: boolean;
+  provenance?: 'official' | 'supplement' | 'mock' | 'template' | 'recall';
   mat?: string;
   q: string;
   opts?: string[];
@@ -186,6 +188,9 @@ export interface MistakeRecord {
   nextReviewAt: string;
   reviewCount: number;
   mastered: boolean;
+  fsrs?: CardFsrsState;
+  selfConfirmedAt?: string;
+  lastRating?: FsrsRating;
 }
 
 export interface MockExamRecord {
@@ -321,12 +326,6 @@ export interface WorkbenchState {
     protectedMinutes: number;
     anxietyInterventions: number;
   };
-  injectedExams?: Record<string, RealExamPaper>;
-  templateMeta?: {
-    generatedAt: string;
-    totalInjected: number;
-    coveredYears: number[];
-  };
   immunityChecks?: Record<
     string,
     { count: number; lastVerifiedAt: string; consecutiveClean: number }
@@ -342,10 +341,31 @@ export interface WorkbenchState {
   pinnedRoiIds?: string[];
   trendFeedback?: Record<string, TrendFeedbackRecord>;
   savedMaterialSnippets?: SavedMaterialSnippet[];
-  coachCheckIns?: Record<string, CoachCheckInRecord>;
-  assignedTasks?: AssignedTaskRecord[];
-  privacyConfig?: PrivacySharingConfig;
+  calibration?: CalibrationRecord;
+  sprint?: {
+    startDate: string;
+    examDate: string;
+  };
+  roiCooldown?: Record<string, string>;
+  archivedTelemetrySummary?: {
+    totalCount: number;
+    archivedAt: string;
+  };
+  /** @deprecated Stripped on persistence migration; no longer populated in runtime state */
+  injectedExams?: Record<string, RealExamPaper>;
+  /** @deprecated Stripped on persistence migration */
+  templateMeta?: {
+    generatedAt: string;
+    totalInjected: number;
+    coveredYears: number[];
+  };
   settings: { pomoMin: number };
+}
+
+export interface CalibrationRecord {
+  calibrated: boolean;
+  calibratedAt?: string;
+  method?: 'manual' | 'placement';
 }
 
 export type VariantAxis = 'mother' | 'condition' | 'question' | 'context';
@@ -615,7 +635,8 @@ export interface LocalSearchDoc {
   subtitle: string;
   body: string;
   navTarget: {
-    tab: 'teach' | 'diag' | 'cards' | 'genes' | 'real';
+    route: 'today' | 'learn' | 'practice' | 'review' | 'exam' | 'settings';
+    sub?: string;
     lessonId?: string;
     geneId?: string;
     year?: string;
@@ -644,7 +665,7 @@ export type CausalBranchId =
   | 'time'
   | 'mindset';
 
-export type CausalRootId =
+export type LegacyCausalRootId =
   | 'know-concept'
   | 'know-formula'
   | 'know-model'
@@ -663,6 +684,8 @@ export type CausalRootId =
   | 'mind-switch'
   | 'mind-panic'
   | 'mind-overconf';
+
+export type CausalRootId = CausalBranchId;
 
 export interface CausalRootDefinition {
   id: CausalRootId;
@@ -954,7 +977,7 @@ export interface ExamTrendTagStat {
   midCount: number; // 2017-2023
   recentCount: number; // 2024-2026
   latestYears: string[];
-  momentumLabel: '持续升温必考' | '新高考稳态高频' | '轮动回补窗口' | '考频相对平稳';
+  momentumLabel: '持续升温' | '新高考稳态高频' | '轮动回补窗口' | '考频相对平稳';
   heatScore: number;
   evolutionFrom: string;
   evolutionTo: string;
@@ -969,7 +992,6 @@ export interface ExamPredictionCard {
   subj: SubjectKey;
   title: string;
   predictedType: string;
-  probabilityPct: number;
   personalWeaknessPct: number;
   compositePriority: number;
   trendRationale: string;
@@ -1013,6 +1035,7 @@ export interface FullSimPaper {
   presetId: FullSimPresetId;
   title: string;
   subtitle: string;
+  disclaimer?: string;
   subjScope: SubjectKey | 'lizong';
   totalMinutes: number;
   totalScore: number;
@@ -1045,6 +1068,8 @@ export interface FullSimulationRecord {
   elapsedMinutes: number;
   rawEarnedPoints: number;
   rawTotalPoints: number;
+  weightedEarnedPoints?: number;
+  weightedTotalPoints?: number;
   scaledSubjectScore: number;
   scaledSubjectFull: number;
   projectedTotal750: number;
@@ -1135,6 +1160,8 @@ export interface EnergyScheduleAdaptation {
   behaviorFatigueScore?: number;
   behaviorSignals?: string[];
   isPreExamTwoWeekMode?: boolean;
+  energyTierLabel?: '低' | '中' | '高';
+  anxietyTierLabel?: '低' | '中' | '高';
 }
 
 export interface KcNode {

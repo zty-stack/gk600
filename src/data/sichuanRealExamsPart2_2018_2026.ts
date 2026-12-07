@@ -9,7 +9,7 @@ export const SICHUAN_SUPPLEMENTS_2018_2026: Record<string, RealExamItem[]> = {
     {
       id: 'sc18x-cn-2',
       subj: 'chinese',
-      no: '全国III语 17',
+      no: '全国III语 17（变式1）',
       type: 'single',
       track: 'sichuan',
       province: '四川',
@@ -512,7 +512,7 @@ export const SICHUAN_SUPPLEMENTS_2018_2026: Record<string, RealExamItem[]> = {
     {
       id: 'sc20x-cn-1',
       subj: 'chinese',
-      no: '全国III语 17',
+      no: '全国III语 19',
       type: 'single',
       track: 'sichuan',
       province: '四川',

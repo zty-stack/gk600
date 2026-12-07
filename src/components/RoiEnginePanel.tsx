@@ -1,23 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Clock,
-  Crosshair,
   Play,
-  RotateCcw,
   SlidersHorizontal,
-  TrendingUp,
-  X,
-  XCircle,
 } from 'lucide-react';
-import { SUBJECTS, SUBJECT_INK, SUBJECT_ORDER, todayIso } from '../data/curriculum';
-import { SubjectKey, WorkbenchState } from '../types/workbench';
+import { SUBJECTS, SUBJECT_INK, SUBJECT_ORDER, todayIso } from '../../data/meta';
+import { SubjectKey, WorkbenchState } from '../../types/workbench';
 import {
-  ClosedLoopCalibrationResult,
   RoiMicroQuizQuestion,
   RoiTargetItem,
   buildMicroQuizForRoiTarget,
@@ -25,8 +16,10 @@ import {
   computeAllPointRoi,
   computeClosedLoopCalibration,
   getTop5RoiTargets,
-} from '../utils/roiEngine';
-import { SciText } from '../utils/sciText';
+} from '../../utils/roiEngine';
+import { SciText } from '../../utils/sciText';
+import { ActiveAttackSession, RoiAttackSessionCard } from './roi/RoiAttackSessionCard';
+import { RoiSimulatorPanel } from './roi/RoiSimulatorPanel';
 
 interface RoiEnginePanelProps {
   state: WorkbenchState;
@@ -43,17 +36,11 @@ interface RoiEnginePanelProps {
   onOpenDiag?: () => void;
 }
 
-const BUDGET_OPTIONS = [60, 90, 120, 180] as const;
-
-interface ActiveAttackSession {
-  target: RoiTargetItem;
-  phase: 'study' | 'quiz' | 'result';
-  questions: RoiMicroQuizQuestion[];
-  answers: Record<string, number>;
-  elapsedMins: number;
-  timerSec: number;
-  calibrationResult?: ClosedLoopCalibrationResult;
-}
+const TIER_CLS: Record<'高' | '中' | '低', string> = {
+  高: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+  中: 'text-blue-700 bg-blue-50 border-blue-200',
+  低: 'text-slate-600 bg-slate-50 border-slate-200',
+};
 
 export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
   state,
@@ -68,7 +55,6 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
   const [showSimulator, setShowSimulator] = useState<boolean>(false);
   const [budgetMins, setBudgetMins] = useState<number>(90);
-  const [showCompareDetails, setShowCompareDetails] = useState<boolean>(false);
   const [showMoreRanks, setShowMoreRanks] = useState<boolean>(false);
   const [attackSession, setAttackSession] = useState<ActiveAttackSession | null>(null);
 
@@ -94,20 +80,11 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
     return allRanked.filter((x) => !topIds.has(x.id)).slice(0, 10);
   }, [allRanked, top5]);
 
-  const top5TotalGain = useMemo(
-    () => Math.round(top5.reduce((acc, item) => acc + item.expectedGain, 0) * 10) / 10,
-    [top5]
-  );
   const top5TotalMins = useMemo(
     () => top5.reduce((acc, item) => acc + item.costMins, 0),
     [top5]
   );
 
-  const maxCompareGain = Math.max(comparison.roiTotalGain, comparison.seqTotalGain, 1);
-  const roiBarPct = Math.round((comparison.roiTotalGain / maxCompareGain) * 100);
-  const seqBarPct = Math.round((comparison.seqTotalGain / maxCompareGain) * 100);
-
-  // Live second counter during active study or quiz phase
   useEffect(() => {
     if (!attackSession || attackSession.phase === 'result') return;
     const id = window.setInterval(() => {
@@ -209,8 +186,7 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
               </h2>
               <span aria-hidden="true" className="text-slate-300">·</span>
               <span className="text-xs font-mono-num text-slate-600">
-                前 5 项预计总耗时 <b className="text-slate-900">{top5TotalMins} 分钟</b> · 预计{' '}
-                <b className="text-emerald-700">+{top5TotalGain.toFixed(1)} 分</b>
+                前 5 项预计总耗时 <b className="text-slate-900">{top5TotalMins} 分钟</b> · 优先攻克高回报档位
               </span>
             </div>
             <p className="text-xs text-slate-500 font-mono-num">
@@ -287,502 +263,40 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
         </div>
       </div>
 
-      {/* Collapsible Formula Architecture & Equal-Time Sequential Benchmark (Hidden by default to preserve focus) */}
       {showSimulator && (
-        <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4 space-y-3 text-xs">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-600 pb-3 border-b border-slate-200/80">
-            <div>
-              <div className="font-semibold text-slate-900 mb-0.5">冷启动与先验机制</div>
-              <p className="leading-relaxed">
-                无个人作答记录的 KC 自动以「同龄错误率先验 + 四川 3+1+2 题型基线耗时」启动计算，避免冷启动空白。
-              </p>
-            </div>
-            <div>
-              <div className="font-semibold text-slate-900 mb-0.5">按 KC 边际递减与上限</div>
-              <p className="leading-relaxed">
-                把握度 m 超过 70% / 84% 触发边际折损，并叠加 KC 单位分钟增分上限与同 KC 饱和衰减，防止刷已会题。
-              </p>
-            </div>
-            <div>
-              <div className="font-semibold text-slate-900 mb-0.5">攻完小测闭环校准</div>
-              <p className="leading-relaxed">
-                点「开练」完成 2~3 题即时小测后，以贝叶斯后验更新 e、历史稳态中位数更新 t、同步更新把握度 m 并即时重排。
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span className="font-bold text-slate-900">同时间投入对照：</span>
-              <span className="text-slate-600">
-                同等 <b className="font-mono-num text-slate-900">{budgetMins} 分钟</b>：
-                ROI 引擎比按教材章节顺序多抢{' '}
-                <b className="font-mono-num text-emerald-700">
-                  +{Math.max(0, comparison.extraGain).toFixed(1)} 分
-                </b>
-                {comparison.efficiencyLiftPct > 0 && (
-                  <span className="font-mono-num text-emerald-700 font-semibold">
-                    （效率 +{comparison.efficiencyLiftPct}%）
-                  </span>
-                )}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              {BUDGET_OPTIONS.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setBudgetMins(m)}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-mono-num font-semibold cursor-pointer ${
-                    budgetMins === m
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {m}m
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setShowCompareDetails((v) => !v)}
-                className="ml-1 inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
-              >
-                <span>{showCompareDetails ? '收起明细' : '查看路线'}</span>
-                {showCompareDetails ? (
-                  <ChevronUp className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-blue-800">
-                  ROI 优先（{comparison.roiTargets.length} 项 · {comparison.roiTotalMins} 分钟）
-                </span>
-                <span className="font-mono-num font-bold text-blue-700">
-                  +{comparison.roiTotalGain.toFixed(1)} 分
-                </span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                <div className="h-full bg-blue-600" style={{ width: `${roiBarPct}%` }} />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-slate-600">
-                  顺序章节推进（{comparison.sequentialTargets.length} 项 · {comparison.seqTotalMins} 分钟）
-                </span>
-                <span className="font-mono-num font-bold text-slate-600">
-                  +{comparison.seqTotalGain.toFixed(1)} 分
-                </span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-                <div className="h-full bg-slate-400" style={{ width: `${seqBarPct}%` }} />
-              </div>
-            </div>
-          </div>
-
-          {showCompareDetails && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200/70">
-              <div>
-                <div className="font-semibold text-blue-800 mb-1">ROI 靶向序列</div>
-                <ul className="space-y-1 text-slate-700">
-                  {comparison.roiTargets.map((t, i) => (
-                    <li key={t.id} className="flex items-center justify-between gap-2">
-                      <span className="truncate">
-                        <span className="font-mono-num font-bold text-blue-700 mr-1.5">
-                          0{i + 1}
-                        </span>
-                        <span className="font-semibold" style={{ color: SUBJECT_INK[t.subj] }}>
-                          {t.subjShort}
-                        </span>{' '}
-                        <SciText text={`${t.chapName} · ${t.questionTypeLabel}`} />
-                      </span>
-                      <span className="shrink-0 font-mono-num text-slate-600">
-                        {t.costMins}m / +{t.expectedGain.toFixed(2)}分
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <div className="font-semibold text-slate-600 mb-1">顺序推进序列</div>
-                <ul className="space-y-1 text-slate-500">
-                  {comparison.sequentialTargets.map((t, i) => (
-                    <li key={t.id} className="flex items-center justify-between gap-2">
-                      <span className="truncate">
-                        <span className="font-mono-num font-semibold mr-1.5">0{i + 1}</span>
-                        <span>{t.subjShort}</span>{' '}
-                        <SciText text={`${t.chapName} · ${t.questionTypeLabel}`} />
-                      </span>
-                      <span className="shrink-0 font-mono-num">
-                        {t.costMins}m / +{t.expectedGain.toFixed(2)}分
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
-        </div>
+        <RoiSimulatorPanel
+          budgetMins={budgetMins}
+          onChangeBudgetMins={setBudgetMins}
+          comparison={comparison}
+        />
       )}
 
-      {/* Closed-Loop Inline Attack & Instant Micro-Quiz Trainer */}
       {attackSession && (
-        <div className="border-b border-slate-200 bg-[#F8F6F1] px-5 py-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
-                <span className="font-bold text-slate-900">闭环特训</span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span
-                  className="font-bold"
-                  style={{ color: SUBJECT_INK[attackSession.target.subj] }}
-                >
-                  {attackSession.target.subjName}
-                </span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="font-mono-num font-semibold text-blue-700">
-                  {attackSession.target.kcId}
-                </span>
-                {attackSession.target.textbookPages && (
-                  <>
-                    <span aria-hidden="true" className="text-slate-300">·</span>
-                    <span className="font-mono-num text-slate-500">
-                      {attackSession.target.textbookPages}
-                    </span>
-                  </>
-                )}
-              </div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                <SciText
-                  text={`${attackSession.target.chapName} · ${attackSession.target.questionTypeLabel}`}
-                />
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="inline-flex items-center gap-1.5 font-mono-num text-xs text-slate-600">
-                <Clock className="h-3.5 w-3.5 text-slate-500" />
-                <span>
-                  {String(Math.floor(attackSession.timerSec / 60)).padStart(2, '0')}:
-                  {String(attackSession.timerSec % 60).padStart(2, '0')}
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setAttackSession(null)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-                <span>关闭</span>
-              </button>
-            </div>
-          </div>
-
-          {attackSession.phase === 'study' && (
-            <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-4">
-              <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-slate-500">核心攻克靶点</div>
-                <p className="text-sm text-slate-800 leading-relaxed">
-                  <SciText text={attackSession.target.pointText} />
-                </p>
-                <div className="pt-1 text-xs text-slate-500 font-mono-num">
-                  当前估计：f={attackSession.target.examFreq.toFixed(2)} 次/卷 · e=
-                  {Math.round(attackSession.target.errorRate * 100)}%（
-                  {attackSession.target.errorBasis}） · 预计耗时 {attackSession.target.costMins} 分钟
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-700">本次攻克投入时长：</span>
-                  {[10, 15, 25, 35].map((mins) => (
-                    <button
-                      key={mins}
-                      type="button"
-                      onClick={() =>
-                        setAttackSession((prev) =>
-                          prev ? { ...prev, elapsedMins: mins } : null
-                        )
-                      }
-                      className={`rounded-md px-2 py-1 font-mono-num font-semibold cursor-pointer ${
-                        attackSession.elapsedMins === mins
-                          ? 'bg-slate-900 text-white'
-                          : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      {mins} 分钟
-                    </button>
-                  ))}
-                  <div className="inline-flex items-center border border-slate-200 rounded-md bg-white overflow-hidden font-mono-num">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAttackSession((prev) =>
-                          prev
-                            ? { ...prev, elapsedMins: Math.max(3, prev.elapsedMins - 2) }
-                            : null
-                        )
-                      }
-                      className="px-2 py-1 text-slate-600 hover:bg-slate-100 cursor-pointer"
-                    >
-                      −
-                    </button>
-                    <span className="px-2 py-1 font-bold text-slate-900">
-                      {attackSession.elapsedMins}m
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setAttackSession((prev) =>
-                          prev
-                            ? { ...prev, elapsedMins: Math.min(90, prev.elapsedMins + 2) }
-                            : null
-                        )
-                      }
-                      className="px-2 py-1 text-slate-600 hover:bg-slate-100 cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {attackSession.target.lessonId && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenLesson(attackSession.target.lessonId!)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <BookOpen className="h-3.5 w-3.5 text-blue-700" />
-                      <span>第 {attackSession.target.lessonNo} 讲精讲</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setAttackSession((prev) =>
-                        prev ? { ...prev, phase: 'quiz' } : null
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <Crosshair className="h-3.5 w-3.5" />
-                    <span>
-                      攻克完成，立即小测（{attackSession.questions.length} 题）
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {attackSession.phase === 'quiz' && (
-            <div className="space-y-3">
-              {attackSession.questions.map((q, qi) => {
-                const picked = attackSession.answers[q.id];
-                return (
-                  <div
-                    key={q.id}
-                    className="rounded-lg border border-slate-200 bg-white p-4 space-y-2.5"
-                  >
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>
-                        小测第 {qi + 1}/{attackSession.questions.length} 题 · {q.sourceLabel}
-                      </span>
-                      <span className="font-mono-num">
-                        {typeof picked === 'number'
-                          ? `已选 ${String.fromCharCode(65 + picked)}`
-                          : '待作答'}
-                      </span>
-                    </div>
-                    <div className="text-sm font-medium text-slate-900 leading-relaxed">
-                      <SciText text={q.stem} />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                      {q.opts.map((opt, oi) => {
-                        const selected = picked === oi;
-                        return (
-                          <button
-                            key={oi}
-                            type="button"
-                            onClick={() => handlePickQuizOption(q.id, oi)}
-                            className={`text-left rounded-lg border px-3 py-2 text-xs transition-colors cursor-pointer ${
-                              selected
-                                ? 'border-blue-600 bg-blue-50 text-blue-950 font-semibold'
-                                : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300'
-                            }`}
-                          >
-                            <span className="font-mono-num font-bold mr-1.5">
-                              {String.fromCharCode(65 + oi)}.
-                            </span>
-                            <SciText text={opt} />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="text-xs text-slate-600 font-mono-num">
-                  本轮投入 {attackSession.elapsedMins} 分钟 · 提交后自动以贝叶斯/中位数回写 e、t、m 并重排榜单
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setAttackSession((prev) =>
-                        prev ? { ...prev, phase: 'study' } : null
-                      )
-                    }
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    返回靶点说明
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!allQuizAnswered}
-                    onClick={handleSubmitMicroQuiz}
-                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                      allQuizAnswered
-                        ? 'bg-slate-900 text-white hover:bg-slate-800 cursor-pointer'
-                        : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                    }`}
-                  >
-                    提交小测并闭环校准 ROI
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {attackSession.phase === 'result' && attackSession.calibrationResult && (
-            <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm font-bold text-slate-900">
-                  闭环实测完成：小测正确率{' '}
-                  <span className="font-mono-num text-blue-700">
-                    {attackSession.calibrationResult.summary.quizAccuracyPct}%
-                  </span>
-                </div>
-                <span className="text-xs font-mono-num text-slate-500">
-                  已持久化至 {attackSession.target.kcId} · 下方排行榜已即时重排
-                </span>
-              </div>
-
-              {/* 4-column Bayesian/Median Feedback Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg bg-[#F8F6F1] p-3 text-xs border border-slate-200/80">
-                <div>
-                  <div className="text-[11px] text-slate-500">错误率 e（贝叶斯后验）</div>
-                  <div className="font-mono-num font-bold text-slate-900 mt-0.5">
-                    {attackSession.calibrationResult.summary.prevErrPct}% →{' '}
-                    <span className="text-blue-700">
-                      {attackSession.calibrationResult.summary.nextErrPct}%
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">掌握耗时 t（稳态中位）</div>
-                  <div className="font-mono-num font-bold text-slate-900 mt-0.5">
-                    {attackSession.calibrationResult.summary.prevTimeMins}m →{' '}
-                    <span className="text-blue-700">
-                      {attackSession.calibrationResult.summary.nextTimeMins}m
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">把握度 m</div>
-                  <div className="font-mono-num font-bold text-slate-900 mt-0.5">
-                    {attackSession.calibrationResult.summary.prevConfidencePct}% →{' '}
-                    <span className="text-emerald-700">
-                      {attackSession.calibrationResult.summary.nextConfidencePct}%
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-500">每分钟期望增分</div>
-                  <div className="font-mono-num font-bold text-slate-900 mt-0.5">
-                    +{attackSession.calibrationResult.summary.prevGainPerMin.toFixed(3)} →{' '}
-                    <span className="text-slate-700">
-                      +{attackSession.calibrationResult.summary.nextGainPerMin.toFixed(3)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Per-question explanation review */}
-              <div className="divide-y divide-slate-100 border-t border-slate-100">
-                {attackSession.questions.map((q, qi) => {
-                  const picked = attackSession.answers[q.id];
-                  const isOk = picked === q.correctIdx;
-                  return (
-                    <div key={q.id} className="py-2.5 space-y-1 text-xs">
-                      <div className="flex items-start gap-2">
-                        {isOk ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                        )}
-                        <div className="space-y-1 min-w-0">
-                          <div className="font-medium text-slate-900">
-                            Q{qi + 1}. <SciText text={q.stem} />
-                          </div>
-                          <div className="font-mono-num text-slate-600">
-                            你的选择：{typeof picked === 'number' ? String.fromCharCode(65 + picked) : '未选'} ·
-                            正确答案：<b className="text-emerald-700">{String.fromCharCode(65 + q.correctIdx)}</b>
-                          </div>
-                          <div className="text-slate-600">
-                            解析：<SciText text={q.why} />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                {top5[0] && top5[0].id !== attackSession.target.id && (
-                  <button
-                    type="button"
-                    onClick={() => handleStartAttack(top5[0])}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
-                  >
-                    <Play className="h-3.5 w-3.5" />
-                    <span>开练新榜首：{top5[0].questionTypeLabel}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setAttackSession(null)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>返回 Top 5 榜单</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <RoiAttackSessionCard
+          session={attackSession}
+          nextTopTarget={top5[0]}
+          allQuizAnswered={allQuizAnswered}
+          onClose={() => setAttackSession(null)}
+          onChangeElapsedMins={(mins) =>
+            setAttackSession((prev) => (prev ? { ...prev, elapsedMins: mins } : null))
+          }
+          onSetPhase={(phase) =>
+            setAttackSession((prev) => (prev ? { ...prev, phase } : null))
+          }
+          onPickOption={handlePickQuizOption}
+          onSubmitQuiz={handleSubmitMicroQuiz}
+          onStartNext={handleStartAttack}
+          onOpenLesson={onOpenLesson}
+        />
       )}
 
-      {/* Primary 5-Column Leaderboard Table ("知识点 | 预计+分 | 预计分钟 | 把握度 | 开练", Top 5 only by default) */}
+      {/* Primary 5-Column Leaderboard Table (Top 5 only by default) */}
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[680px]">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/60 text-[11px] font-semibold text-slate-500">
               <th className="py-2.5 pl-5 pr-3">知识点</th>
-              <th className="py-2.5 px-3 text-right whitespace-nowrap">预计+分</th>
+              <th className="py-2.5 px-3 text-right whitespace-nowrap">预计提分档</th>
               <th className="py-2.5 px-3 text-right whitespace-nowrap">预计分钟</th>
               <th className="py-2.5 px-3 whitespace-nowrap">把握度</th>
               <th className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap">开练</th>
@@ -792,6 +306,8 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
             {top5.map((item, idx) => {
               const isExpanded = expandedRowId === item.id;
               const isAttackingThis = attackSession?.target.id === item.id;
+              const tier = item.expectedGainTier || '中';
+              const pctLabel = item.roiPercentileLabel || '前 50%';
               return (
                 <React.Fragment key={item.id}>
                   <tr
@@ -835,7 +351,7 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
                               <SciText text={item.questionTypeLabel} />
                             </span>
                             {item.isPinnedFromTrend && (
-                              <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 whitespace-nowrap">
+                              <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 whitespace-nowrap">
                                 趋势汇入
                               </span>
                             )}
@@ -844,7 +360,7 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
                               onClick={() =>
                                 setExpandedRowId((cur) => (cur === item.id ? null : item.id))
                               }
-                              className="text-[11px] font-medium text-slate-400 hover:text-blue-700 cursor-pointer whitespace-nowrap"
+                              className="text-[11px] font-medium text-slate-500 hover:text-blue-700 cursor-pointer whitespace-nowrap"
                             >
                               {isExpanded ? '收起参数' : '公式参数'}
                             </button>
@@ -858,11 +374,13 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
                     </td>
 
                     <td className="py-3.5 px-3 text-right align-top whitespace-nowrap">
-                      <div className="font-mono-num text-sm font-bold text-emerald-700">
-                        +{item.expectedGain.toFixed(2)} 分
-                      </div>
-                      <div className="font-mono-num text-[11px] text-slate-500 mt-0.5">
-                        +{item.gainPerMin.toFixed(3)} 分/分
+                      <span
+                        className={`inline-block rounded border px-2 py-0.5 text-xs font-bold ${TIER_CLS[tier]}`}
+                      >
+                        {tier}回报
+                      </span>
+                      <div className="font-mono-num text-[11px] text-slate-500 mt-1">
+                        优先级 {pctLabel}
                       </div>
                     </td>
 
@@ -916,15 +434,15 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="font-mono-num text-slate-700 space-y-1">
                             <div>
-                              公式拆解：f={item.examFreq.toFixed(2)}次/卷 × e={Math.round(item.errorRate * 100)}%
-                              （同龄先验 {Math.round(item.peerPriorErr * 100)}%） × s={item.itemScore}分 × (1−m)=
-                              {(1 - item.masteryRatio).toFixed(2)} ÷ t={item.costMins}m × 边际系数{' '}
-                              {item.marginalFactor.toFixed(2)} ={' '}
-                              <b className="text-blue-700">+{item.gainPerMin.toFixed(3)} 分/分</b>
+                              输入因子：考频 f={item.examFreq.toFixed(2)}次/卷 · 错误率 e={Math.round(item.errorRate * 100)}%
+                              （同龄先验 {Math.round(item.peerPriorErr * 100)}%） · 单题权重 s={item.itemScore} · (1−m)=
+                              {(1 - item.masteryRatio).toFixed(2)} · 耗时 t={item.costMins}m →{' '}
+                              <b className="text-blue-700">
+                                {tier}回报 · 排序 {pctLabel}
+                              </b>
                             </div>
                             <div className="text-[11px] text-slate-500">
-                              边际状态：{item.marginalStatus}（上限 {item.kcMarginalCapPerMin.toFixed(2)} 分/分） ·{' '}
-                              {item.errorBasis}
+                              边际状态：{item.marginalStatus} · {item.errorBasis}
                             </div>
                           </div>
 
@@ -968,7 +486,7 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
         </table>
       </div>
 
-      {/* Expandable Rank 6–15 Queue (Collapsed by default; only Top 5 exposed initially) */}
+      {/* Expandable Rank 6–15 Queue */}
       {extraRankItems.length > 0 && (
         <div className="border-t border-slate-200 bg-[#FDFBF7] px-5 py-2.5">
           <button
@@ -1008,8 +526,8 @@ export const RoiEnginePanel: React.FC<RoiEnginePanelProps> = ({
                           </div>
                         </div>
                       </td>
-                      <td className="py-2 px-3 text-right font-mono-num font-semibold text-emerald-700 whitespace-nowrap">
-                        +{item.expectedGain.toFixed(2)} 分
+                      <td className="py-2 px-3 text-right font-mono-num font-semibold text-slate-700 whitespace-nowrap">
+                        {item.expectedGainTier || '中'}回报 · {item.roiPercentileLabel || '前 50%'}
                       </td>
                       <td className="py-2 px-3 text-right font-mono-num text-slate-600 whitespace-nowrap">
                         {item.costMins} 分钟

@@ -152,7 +152,7 @@ export const SICHUAN_QUESTION_BLUEPRINTS: Record<SubjectKey, QuestionSlotSpec[]>
     },
     {
       type: 'multi',
-      subType: '四川物理必考多选',
+      subType: '四川物理多选',
       noPrefix: '物·多选',
       score: 5,
       difficulty: '中',
@@ -264,90 +264,277 @@ const TEXTBOOK_DATA: Record<string, TextbookEntry> = {
 };
 const SICHUAN_DRILLS = [...BASE_SICHUAN_DRILLS, ...MASTERY_750_DRILLS];
 
-function appendDedupedItems(
-  targetPaper: RealExamPaper,
-  extraItems: RealExamItem[],
-  defaultTrack?: 'sichuan' | 'gaokao1'
-) {
-  const seen = new Set(targetPaper.items.map((x) => x.id));
-  extraItems.forEach((item) => {
-    if (!seen.has(item.id)) {
-      seen.add(item.id);
-      targetPaper.items.push(
-        defaultTrack && !item.track ? { ...item, track: defaultTrack } : item
-      );
+export type ExamProvenance = NonNullable<RealExamItem['provenance']>;
+
+export const PROVENANCE_LABELS: Record<ExamProvenance, string> = {
+  official: '真题原文',
+  supplement: '同类补充',
+  mock: '模考仿真',
+  template: '生成练习·非真题',
+  recall: '考生回忆版',
+};
+
+const PROVENANCE_PRIORITY: Record<ExamProvenance, number> = {
+  official: 5,
+  supplement: 4,
+  recall: 3,
+  mock: 2,
+  template: 1,
+};
+
+export function normalizeProvenance(
+  item: Pick<RealExamItem, 'id' | 'isTemplate' | 'provenance'>,
+  options?: { year?: string; sourceKind?: 'official' | 'supplement' | 'mock' }
+): ExamProvenance {
+  if (item.provenance) return item.provenance;
+  if (item.id.startsWith('tpl-') || item.isTemplate) return 'template';
+  if (options?.sourceKind === 'mock') return 'mock';
+  if (options?.year === '2026') return 'recall';
+  if (options?.sourceKind === 'supplement') return 'supplement';
+  return 'official';
+}
+
+export function isOfficialOrSupplementItem(item: RealExamItem, year?: string): boolean {
+  const p = normalizeProvenance(item, { year });
+  return p === 'official' || p === 'supplement';
+}
+
+export function normalizeExamNo(no: string): string {
+  const half = no
+    .replace(/[\s\u3000]+/g, '')
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+  const dotIdx = half.lastIndexOf('·');
+  if (dotIdx > 0) {
+    const before = half.slice(0, dotIdx);
+    const after = half.slice(dotIdx + 1);
+    // Strip trailing explanatory notes after `·` while preserving region prefixes like `川·全国III语14`
+    if (!/\d/.test(after) || /\d/.test(before)) {
+      return before;
+    }
+  }
+  return half;
+}
+
+function renameCollidingExamNo(rawNo: string, variantIndex: number): string {
+  const trimmed = rawNo.trim();
+  const dotIdx = trimmed.lastIndexOf('·');
+  if (dotIdx > 0) {
+    const before = trimmed.slice(0, dotIdx);
+    const after = trimmed.slice(dotIdx + 1);
+    if (!/\d/.test(after) || /\d/.test(before)) {
+      return `${before}（变式${variantIndex}）·${after}`;
+    }
+  }
+  return `${trimmed}（变式${variantIndex}）`;
+}
+
+export function cleanExamStemForSimilarity(stem: string): string {
+  return stem.replace(/[\s\p{P}\p{S}]+/gu, '').toLowerCase();
+}
+
+export function computeExamStemSimilarity(stemA: string, stemB: string): number {
+  const a = cleanExamStemForSimilarity(stemA);
+  const b = cleanExamStemForSimilarity(stemB);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const toBigrams = (s: string) => {
+    const m = new Map<string, number>();
+    for (let i = 0; i < s.length - 1; i++) {
+      const bg = s.slice(i, i + 2);
+      m.set(bg, (m.get(bg) || 0) + 1);
+    }
+    return m;
+  };
+  const mapA = toBigrams(a);
+  const mapB = toBigrams(b);
+  let overlap = 0;
+  for (const [k, cnt] of mapA) {
+    overlap += Math.min(cnt, mapB.get(k) || 0);
+  }
+  const denom = Math.max(1, a.length - 1) + Math.max(1, b.length - 1);
+  return (2 * overlap) / denom;
+}
+
+function areOptionsDistinct(a: RealExamItem, b: RealExamItem): boolean {
+  if (!a.opts?.length || !b.opts?.length) return false;
+  const setA = new Set(a.opts.map((o) => cleanExamStemForSimilarity(o)));
+  let shared = 0;
+  b.opts.forEach((o) => {
+    if (setA.has(cleanExamStemForSimilarity(o))) shared += 1;
+  });
+  return shared === 0;
+}
+
+function finalizeYearItems(year: string, rawItems: RealExamItem[]): RealExamItem[] {
+  // Sort by provenance priority first so higher-precedence records keep the canonical no
+  const ordered = [...rawItems].sort((a, b) => {
+    const pa = PROVENANCE_PRIORITY[normalizeProvenance(a, { year })];
+    const pb = PROVENANCE_PRIORITY[normalizeProvenance(b, { year })];
+    return pb - pa;
+  });
+
+  // Step 1: exact id dedupe
+  const byId = new Set<string>();
+  const uniqueById: RealExamItem[] = [];
+  ordered.forEach((it) => {
+    if (!byId.has(it.id)) {
+      byId.add(it.id);
+      uniqueById.push(it);
     }
   });
+
+  // Step 2: intra-(year, subj) near-duplicate stem check (>= 0.9 similarity)
+  const keptAfterStem: RealExamItem[] = [];
+  uniqueById.forEach((cand) => {
+    const isDup = keptAfterStem.some((existing) => {
+      if (existing.subj !== cand.subj) return false;
+      const sim = computeExamStemSimilarity(existing.q, cand.q);
+      if (sim < 0.9) return false;
+      // Preserve distinct questions that share only a generic prompt shell or cloze sentence with disjoint options
+      if (areOptionsDistinct(existing, cand)) return false;
+      return true;
+    });
+    if (!isDup) keptAfterStem.push(cand);
+  });
+
+  // Step 3: dedupe year|subj|normalizedNo by renaming displaced items `{origNo}（变式N）`
+  const usedKeys = new Set<string>();
+  const variantCounters = new Map<string, number>();
+  return keptAfterStem.map((it) => {
+    const baseNorm = normalizeExamNo(it.no);
+    const key = `${year}|${it.subj}|${baseNorm}`;
+    if (!usedKeys.has(key)) {
+      usedKeys.add(key);
+      return it;
+    }
+    let idx = (variantCounters.get(key) || 0) + 1;
+    let renamed = renameCollidingExamNo(it.no, idx);
+    let renamedKey = `${year}|${it.subj}|${normalizeExamNo(renamed)}`;
+    while (usedKeys.has(renamedKey)) {
+      idx += 1;
+      renamed = renameCollidingExamNo(it.no, idx);
+      renamedKey = `${year}|${it.subj}|${normalizeExamNo(renamed)}`;
+    }
+    variantCounters.set(key, idx);
+    usedKeys.add(renamedKey);
+    return { ...it, no: renamed };
+  });
+}
+
+function normalizeYearTitle(year: string, rawTitle: string, items: RealExamItem[]): string {
+  const cleaned = rawTitle
+    .replace(/全科精粹|全覆盖|（盲做核验版）|\(盲做核验版\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const distinctSubj = new Set(items.map((x) => x.subj));
+  if (distinctSubj.size === 1) {
+    const onlySubj = Array.from(distinctSubj)[0];
+    const subjLabel = SUBJECTS_DATA[onlySubj]?.name || onlySubj;
+    return `${year} 年 · ${subjLabel} 精选 ${items.length} 题`;
+  }
+  if (!cleaned || cleaned.length < 4) {
+    return `${year} 年 · 综合真题精选 ${items.length} 题`;
+  }
+  return `${year} 年 · 综合精选 ${items.length} 题`;
 }
 
 export function getBaseMergedRealExams(): Record<string, RealExamPaper> {
   const base = rawRealExams as Record<string, RealExamPaper>;
-  const merged: Record<string, RealExamPaper> = {};
+  const collector: Record<
+    string,
+    { yearNum: number; title: string; note: string; materials: Record<string, { title: string; text: string }>; items: RealExamItem[] }
+  > = {};
+
+  const ensureYear = (yr: string, fallbackTitle?: string, fallbackNote?: string) => {
+    if (!collector[yr]) {
+      collector[yr] = {
+        yearNum: Number(yr),
+        title: fallbackTitle || `${yr} 年 · 综合真题精选`,
+        note: fallbackNote || '',
+        materials: {},
+        items: [],
+      };
+    }
+    return collector[yr];
+  };
+
   Object.entries(base).forEach(([yr, paper]) => {
-    const seen = new Set<string>();
-    const dedupedItems: RealExamItem[] = [];
+    const entry = ensureYear(yr, paper.title, paper.note);
+    entry.materials = { ...entry.materials, ...(paper.materials || {}) };
     paper.items.forEach((it) => {
-      if (!seen.has(it.id)) {
-        seen.add(it.id);
-        dedupedItems.push(it.track ? it : { ...it, track: 'sichuan' });
-      }
+      entry.items.push({
+        ...it,
+        track: it.track || 'sichuan',
+        provenance: normalizeProvenance(it, { year: yr, sourceKind: 'official' }),
+      });
     });
-    merged[yr] = {
-      ...paper,
-      materials: { ...(paper.materials || {}) },
-      items: dedupedItems,
-    };
   });
-  const mergePapersMap = (
+
+  const mergePaperRecord = (
     papersMap: Record<string, RealExamPaper>,
-    defaultTrack: 'sichuan' | 'gaokao1'
+    defaultTrack: 'sichuan' | 'gaokao1',
+    sourceKind: 'official' | 'supplement'
   ) => {
     Object.entries(papersMap).forEach(([yr, paper]) => {
-      const taggedItems = paper.items.map((it) =>
-        it.track ? it : { ...it, track: defaultTrack }
-      );
-      if (merged[yr]) {
-        appendDedupedItems(merged[yr], taggedItems, defaultTrack);
-        merged[yr].materials = { ...merged[yr].materials, ...(paper.materials || {}) };
-      } else {
-        merged[yr] = {
-          ...paper,
-          materials: { ...(paper.materials || {}) },
-          items: taggedItems,
-        };
-      }
+      const entry = ensureYear(yr, paper.title, paper.note);
+      if (!entry.note && paper.note) entry.note = paper.note;
+      entry.materials = { ...entry.materials, ...(paper.materials || {}) };
+      paper.items.forEach((it) => {
+        entry.items.push({
+          ...it,
+          track: it.track || defaultTrack,
+          provenance: normalizeProvenance(it, { year: yr, sourceKind }),
+        });
+      });
     });
   };
-  mergePapersMap(SICHUAN_REAL_EXAMS_2011_2019, 'sichuan');
-  mergePapersMap(REAL_EXAMS_2020_2023, 'sichuan');
-  Object.entries(SICHUAN_2017_2026_SUPPLEMENTS).forEach(([yr, extra]) => {
-    if (merged[yr]) appendDedupedItems(merged[yr], extra, 'sichuan');
-  });
-  Object.entries(SICHUAN_SUPPLEMENTS_2011_2016).forEach(([yr, extra]) => {
-    if (merged[yr]) appendDedupedItems(merged[yr], extra, 'sichuan');
-  });
-  Object.entries(SICHUAN_SUPPLEMENTS_2018_2026).forEach(([yr, extra]) => {
-    if (merged[yr]) appendDedupedItems(merged[yr], extra, 'sichuan');
-  });
-  Object.entries(REAL_EXAM_SUPPLEMENTS).forEach(([yr, extra]) => {
-    if (merged[yr]) appendDedupedItems(merged[yr], extra, 'sichuan');
-  });
-  Object.entries(GAOKAO1_EXAMS_2017_2026).forEach(([yr, extra]) => {
-    if (merged[yr]) {
-      appendDedupedItems(merged[yr], extra, 'gaokao1');
-      if (!merged[yr].note.includes('新高考 I 卷')) {
-        merged[yr].note = `${merged[yr].note}（已同步汇聚同年全国 I 卷 / 新高考 I 卷地区真题）`;
-      }
+
+  const mergeItemRecord = (
+    itemsMap: Record<string, RealExamItem[]>,
+    defaultTrack: 'sichuan' | 'gaokao1',
+    sourceKind: 'official' | 'supplement'
+  ) => {
+    Object.entries(itemsMap).forEach(([yr, list]) => {
+      const entry = ensureYear(yr);
+      list.forEach((it) => {
+        entry.items.push({
+          ...it,
+          track: it.track || defaultTrack,
+          provenance: normalizeProvenance(it, { year: yr, sourceKind }),
+        });
+      });
+    });
+  };
+
+  mergePaperRecord(SICHUAN_REAL_EXAMS_2011_2019, 'sichuan', 'official');
+  mergePaperRecord(REAL_EXAMS_2020_2023, 'sichuan', 'official');
+  mergeItemRecord(SICHUAN_2017_2026_SUPPLEMENTS, 'sichuan', 'supplement');
+  mergeItemRecord(SICHUAN_SUPPLEMENTS_2011_2016, 'sichuan', 'supplement');
+  mergeItemRecord(SICHUAN_SUPPLEMENTS_2018_2026, 'sichuan', 'supplement');
+  mergeItemRecord(REAL_EXAM_SUPPLEMENTS, 'sichuan', 'supplement');
+  mergeItemRecord(GAOKAO1_EXAMS_2017_2026, 'gaokao1', 'official');
+  mergeItemRecord(GAOKAO1_EXPANSION_2017_2026, 'gaokao1', 'supplement');
+
+  const merged: Record<string, RealExamPaper> = {};
+  Object.entries(collector).forEach(([yr, entry]) => {
+    const finalItems = finalizeYearItems(yr, entry.items);
+    const hasGaokao1 = finalItems.some((it) => it.track === 'gaokao1');
+    let note = entry.note || `${yr} 年真题汇编`;
+    if (hasGaokao1 && !note.includes('新高考 I 卷')) {
+      note = `${note}（已同步汇聚同年全国 I 卷 / 新高考 I 卷地区真题）`;
     }
-  });
-  Object.entries(GAOKAO1_EXPANSION_2017_2026).forEach(([yr, extra]) => {
-    if (merged[yr]) {
-      appendDedupedItems(merged[yr], extra, 'gaokao1');
-      if (!merged[yr].note.includes('新高考 I 卷')) {
-        merged[yr].note = `${merged[yr].note}（已同步汇聚同年全国 I 卷 / 新高考 I 卷地区真题）`;
-      }
+    if (yr === '2026') {
+      note = `考生回忆版 · 待核验｜${note.replace(/原文校验版/g, '回忆整理版')}`;
     }
+    merged[yr] = {
+      year: entry.yearNum,
+      title: normalizeYearTitle(yr, entry.title, finalItems),
+      note,
+      materials: entry.materials,
+      items: finalItems,
+    };
   });
+
   return merged;
 }
 
@@ -669,6 +856,11 @@ const AUDIT_MATRIX_CACHE = new WeakMap<
     coveredChapterCount: number;
     totalChapters: number;
     missingSlots: { year: string; subj: SubjectKey; type: 'single' | 'multi' | 'open' }[];
+    yearsCovered: number;
+    subjectsCovered: number;
+    officialCount: number;
+    officialAndSupplementCount: number;
+    avgPerYearSubject: number;
   }
 >();
 
@@ -681,21 +873,33 @@ export function auditExamCoverageMatrix(
   coveredChapterCount: number;
   totalChapters: number;
   missingSlots: { year: string; subj: SubjectKey; type: 'single' | 'multi' | 'open' }[];
+  yearsCovered: number;
+  subjectsCovered: number;
+  officialCount: number;
+  officialAndSupplementCount: number;
+  avgPerYearSubject: number;
 } {
   const cached = AUDIT_MATRIX_CACHE.get(papers);
   if (cached) return cached;
   const chapMap = getAllChaptersMap();
   const lessonHits = new Set<string>();
   const chapHits = new Set<string>();
+  const yearsWithOfficial = new Set<string>();
+  const subjsWithOfficial = new Set<SubjectKey>();
+  let officialCount = 0;
+  let officialAndSupplementCount = 0;
   const missingSlots: { year: string; subj: SubjectKey; type: 'single' | 'multi' | 'open' }[] = [];
 
   const matrix: CoverageRow[] = TARGET_TEMPLATE_YEARS.map((year) => {
     const paper = papers[year];
-    const items = paper?.items || [];
+    const items = (paper?.items || []).filter((it) => isOfficialOrSupplementItem(it, year));
     const bySubj = {} as CoverageRow['bySubj'];
+
+    if (items.length > 0) yearsWithOfficial.add(year);
 
     ALL_SUBJECT_KEYS.forEach((sk) => {
       const subItems = items.filter((it) => it.subj === sk);
+      if (subItems.length > 0) subjsWithOfficial.add(sk);
       const single = subItems.filter((it) => it.type === 'single').length;
       const multi = subItems.filter((it) => it.type === 'multi').length;
       const open = subItems.filter((it) => it.type === 'open').length;
@@ -708,6 +912,9 @@ export function auditExamCoverageMatrix(
     });
 
     items.forEach((it) => {
+      const prov = normalizeProvenance(it, { year });
+      if (prov === 'official') officialCount += 1;
+      if (prov === 'official' || prov === 'supplement') officialAndSupplementCount += 1;
       if (it.lesson) {
         lessonHits.add(it.lesson);
         getChaptersForLesson(it.lesson, chapMap).forEach((ch) => chapHits.add(ch.id));
@@ -722,6 +929,7 @@ export function auditExamCoverageMatrix(
     };
   });
 
+  const denom = Math.max(1, yearsWithOfficial.size * subjsWithOfficial.size);
   const res = {
     matrix,
     coveredLessonCount: lessonHits.size,
@@ -729,6 +937,11 @@ export function auditExamCoverageMatrix(
     coveredChapterCount: chapHits.size,
     totalChapters: Object.keys(chapMap).length,
     missingSlots,
+    yearsCovered: yearsWithOfficial.size,
+    subjectsCovered: subjsWithOfficial.size,
+    officialCount,
+    officialAndSupplementCount,
+    avgPerYearSubject: Number((officialAndSupplementCount / denom).toFixed(1)),
   };
   AUDIT_MATRIX_CACHE.set(papers, res);
   return res;
@@ -855,12 +1068,10 @@ export function generateSichuanExamTemplates(
     if (generatedItems.length > 0) {
       outPapers[year] = {
         year: Number(year),
-        title:
-          basePaper?.title ||
-          `${year} 年四川高考真题与题型全覆盖模板库（语数英+物化生）`,
-        note: `已自动补齐 ${year} 年语数英、物化生全题型（单选/多选/主观解答）与高频考点标签模板，可直接盲做并对照参考答案自查。`,
+        title: `${year} 年 · 练习生成模板 ${generatedItems.length} 题`,
+        note: `基于考纲与题型结构生成的强化练习，非官方真题原文。`,
         materials: {},
-        items: generatedItems,
+        items: generatedItems.map((it) => ({ ...it, isTemplate: true, provenance: 'template' as const })),
       };
     }
   });
@@ -888,7 +1099,16 @@ function subjLessonsForGapCheck(
 }
 
 /**
- * 将基础真题库与注入到应用状态 state.injectedExams 中的数据模板无缝合并
+ * 单独提供生成练习题（非真题），与真题库严格隔离
+ */
+export function getTemplatePracticeItems(
+  options: TemplateGenerationOptions = {}
+): Record<string, RealExamPaper> {
+  return generateSichuanExamTemplates(options).papers;
+}
+
+/**
+ * 合并外部注入记录时仅接纳非 template 来源（provenance !== 'template'）
  */
 const MERGE_REAL_CACHE = new WeakMap<
   Record<string, RealExamPaper>,
@@ -914,7 +1134,7 @@ export function mergeRealExamsWithInjected(
     out[yr] = {
       ...paper,
       materials: { ...(paper.materials || {}) },
-      items: [...paper.items],
+      items: paper.items.filter((it) => normalizeProvenance(it, { year: yr }) !== 'template'),
     };
   });
 
@@ -925,16 +1145,18 @@ export function mergeRealExamsWithInjected(
 
   Object.entries(injected).forEach(([yr, tplPaper]) => {
     if (!tplPaper || !Array.isArray(tplPaper.items)) return;
+    const validExtra = tplPaper.items.filter(
+      (it) => normalizeProvenance(it, { year: yr }) !== 'template'
+    );
+    if (validExtra.length === 0) return;
     if (!out[yr]) {
       out[yr] = {
         ...tplPaper,
         materials: { ...(tplPaper.materials || {}) },
-        items: [...tplPaper.items],
+        items: finalizeYearItems(yr, validExtra),
       };
     } else {
-      const seen = new Set(out[yr].items.map((it) => it.id));
-      const newItems = tplPaper.items.filter((it) => !seen.has(it.id));
-      out[yr].items = [...out[yr].items, ...newItems];
+      out[yr].items = finalizeYearItems(yr, [...out[yr].items, ...validExtra]);
       out[yr].materials = { ...out[yr].materials, ...(tplPaper.materials || {}) };
     }
   });

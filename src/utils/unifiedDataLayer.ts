@@ -12,6 +12,11 @@ import {
 } from '../data/curriculum';
 import { KcGraphIndex, buildKcGraphIndex } from '../data/kcGraph';
 import {
+  CAUSAL_ROOT_MAP,
+  mapTrapToCausalRoot,
+  normalizeCausalRootId,
+} from '../domain/causalRoot';
+import {
   CausalRootId,
   CognitiveMasteryClass,
   KcErrorBankEntry,
@@ -80,81 +85,52 @@ export interface UnifiedKnowledgeTelemetrySnapshot {
 }
 
 export const CAUSAL_ROOT_LABELS: Record<CausalRootId, string> = {
-  'know-concept': '概念边界 / 反例盲区',
-  'know-formula': '公式 / 反应机理记混',
-  'know-model': '物理模型 / 生活直觉误用',
-  'read-qualifier': '限定词 / 否定词漏看',
-  'read-condition': '图像坐标 / 隐含过程误读',
-  'read-ask': '设问对象答非所问',
-  'calc-algebra': '正负号 / 移项 / 代数运算失误',
-  'calc-unit': '单位换算 / 数量级 / 矢量方向',
-  'calc-balance': '化学配平 / 守恒系数遗漏',
-  'expr-skip': '大题关键方程 / 因果链跳步',
-  'expr-term': '专有名词 / 化学状态符号错漏',
-  'expr-struct': '实验设计缺对照 / 单一变量模板',
-  'time-stall': '单题恋战超时挤占后卷',
-  'time-rush': '末段急躁扫题与匆忙涂卡',
-  'time-sequence': '开卷题序节奏失衡',
-  'mind-switch': '反复犹豫改选把对改错',
-  'mind-panic': '新情境 / 长题干畏难跳帧',
-  'mind-overconf': '熟题大意轻敌漏看变形',
+  knowledge: CAUSAL_ROOT_MAP.knowledge.title,
+  reading: CAUSAL_ROOT_MAP.reading.title,
+  calculation: CAUSAL_ROOT_MAP.calculation.title,
+  expression: CAUSAL_ROOT_MAP.expression.title,
+  time: CAUSAL_ROOT_MAP.time.title,
+  mindset: CAUSAL_ROOT_MAP.mindset.title,
 };
 
 export function inferCausalRootIdFromMistakeRecord(m: MistakeRecord): CausalRootId {
-  if (m.causalRootId && CAUSAL_ROOT_LABELS[m.causalRootId]) {
-    return m.causalRootId;
+  if (m.causalRootId) {
+    return normalizeCausalRootId(m.causalRootId, m.trap);
   }
   const text = `${m.source} ${m.q} ${m.why} ${m.trap}`.toLowerCase();
 
-  if (/单位|量纲|正方向|符号|焦耳|ev|cm|ml|摄氏度/.test(text) || m.trap === '单位与符号') {
-    return 'calc-unit';
+  if (
+    /单位|量纲|正方向|符号|焦耳|ev|cm|ml|摄氏度|配平|守恒|计量数|电荷|电子转移|算错|移项|开方|正负|通分|约分|计算/.test(
+      text
+    ) ||
+    m.trap === '单位与符号' ||
+    m.trap === '计算失误'
+  ) {
+    return 'calculation';
   }
-  if (/配平|守恒|计量数|电荷|电子转移|mno4|cr2o7/.test(text)) {
-    return 'calc-balance';
+  if (/超时|时间不够|来不及|没时间|涂卡|节律|顺序/.test(text)) {
+    return 'time';
   }
-  if (/超时|时间不够|来不及|没时间|涂卡/.test(text)) {
-    return /涂卡|最后/.test(text) ? 'time-rush' : 'time-stall';
-  }
-  if (/改选|改错|犹豫|后悔/.test(text)) {
-    return 'mind-switch';
-  }
-  if (/对照组|单一变量|等量|适宜|实验设计/.test(text)) {
-    return 'expr-struct';
-  }
-  if (/错别字|沉淀|可逆|气体符号|↑|↓|状态|名称|专有/.test(text)) {
-    return 'expr-term';
-  }
-  if (/跳步|过程|采分点|公式书写/.test(text) || m.trap === '推导跳步') {
-    return 'expr-skip';
-  }
-  if (/图像|纵轴|横轴|坐标|斜率|截距|隐含|恰好|刚好/.test(text)) {
-    return 'read-condition';
-  }
-  if (/答非所问|求的是|看成|名称还是|质量分数/.test(text)) {
-    return 'read-ask';
+  if (/改选|改错|犹豫|后悔|新情境|新信息|发慌|大意|眼熟|习惯性/.test(text)) {
+    return 'mindset';
   }
   if (
-    /不正确|错误的是|至少|最多|标况|恒容|过量|少量|忽略|审题|限定词/.test(text) ||
+    /对照组|单一变量|等量|适宜|实验设计|错别字|沉淀|可逆|气体符号|↑|↓|状态|名称|专有|跳步|过程|采分点|公式书写/.test(
+      text
+    ) ||
+    m.trap === '推导跳步'
+  ) {
+    return 'expression';
+  }
+  if (
+    /图像|纵轴|横轴|坐标|斜率|截距|隐含|恰好|刚好|答非所问|求的是|看成|质量分数|不正确|错误的是|至少|最多|标况|恒容|过量|少量|忽略|审题|限定词/.test(
+      text
+    ) ||
     m.trap === '审题失误'
   ) {
-    return 'read-qualifier';
+    return 'reading';
   }
-  if (/算错|移项|开方|正负|通分|约分|计算/.test(text) || m.trap === '计算失误') {
-    return 'calc-algebra';
-  }
-  if (/公式|方程|机理|定律/.test(text) || m.trap === '公式记错') {
-    return 'know-formula';
-  }
-  if (/直觉|生活经验|误以为/.test(text) || m.trap === '经验误用') {
-    return 'know-model';
-  }
-  if (/新情境|新信息|阅读|看不懂/.test(text)) {
-    return 'mind-panic';
-  }
-  if (/大意|眼熟|习惯性/.test(text)) {
-    return 'mind-overconf';
-  }
-  return 'know-concept';
+  return mapTrapToCausalRoot(m.trap);
 }
 
 export function inferCausalRootIdFromTelemetryEvent(
@@ -176,13 +152,13 @@ export function inferCausalRootIdFromTelemetryEvent(
   > & { key?: string }
 ): CausalRootId | null {
   if (ev.answerSwitches > 0 && !ev.ok) {
-    return 'mind-switch';
+    return 'mindset';
   }
   if ((ev.timeSec >= 75 || ev.pauseCount >= 3) && !ev.ok) {
-    return 'time-stall';
+    return 'time';
   }
   if (ev.masteryClass === 'pseudo_mastery' && ev.confidence === 'sure' && !ev.ok) {
-    return 'mind-overconf';
+    return 'mindset';
   }
   if (!ev.ok && ev.trap) {
     return inferCausalRootIdFromMistakeRecord({
@@ -200,7 +176,7 @@ export function inferCausalRootIdFromTelemetryEvent(
     });
   }
   if (ev.ok && ev.helpRequested) {
-    return 'know-formula';
+    return 'knowledge';
   }
   return null;
 }
@@ -293,9 +269,9 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
       scratchpadStrokeCount:
         ev.scratchpadStrokeCount ?? (ev.scratchpadStrokes?.length || 0),
       causalRootId:
-        ev.causalRootId ||
-        inferCausalRootIdFromTelemetryEvent({ ...ev, key: ev.qKey }) ||
-        undefined,
+        ev.causalRootId
+          ? normalizeCausalRootId(ev.causalRootId, ev.trap)
+          : inferCausalRootIdFromTelemetryEvent({ ...ev, key: ev.qKey }) || undefined,
     });
   });
 
@@ -508,7 +484,7 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
     events.push(ev);
   });
 
-  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
+  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS);
   const realItemLookup = new Map<string, { year: string; item: RealExamItem }>();
   Object.entries(mergedExams).forEach(([yr, paper]) => {
     paper.items.forEach((it) => realItemLookup.set(it.id, { year: yr, item: it }));
@@ -1031,9 +1007,13 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
       }))
       .sort((a, b) => b.count - a.count);
 
+    const errorEventsSorted = m.events
+      .filter((e) => !e.ok || e.masteryClass === 'pseudo_mastery' || e.helpRequested);
+    void errorEventsSorted;
+
     const dominant = rootBreakdown[0] || {
-      rootId: 'know-concept' as CausalRootId,
-      label: CAUSAL_ROOT_LABELS['know-concept'],
+      rootId: 'knowledge' as CausalRootId,
+      label: CAUSAL_ROOT_LABELS.knowledge,
       count: 1,
     };
 

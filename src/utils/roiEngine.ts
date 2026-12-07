@@ -12,6 +12,7 @@ import {
   TEXTBOOK_MAP,
   clamp,
   getTasksForDate,
+  isOfficialOrSupplementItem,
   mergeRealExamsWithInjected,
 } from '../data/curriculum';
 import {
@@ -57,8 +58,10 @@ export interface RoiTargetItem {
   kcMarginalCapPerMin: number; // 按 KC 设定的每分钟期望增分上限
   marginalStatus: string; // 边际收益状态说明
   expectedGain: number; // 预计+分 = f * e * s * (1 - m) * marginalFactor
+  expectedGainTier?: '高' | '中' | '低';
   gainPerMin: number; // 每分钟期望增分（分/分钟）
   roi: number; // 提分效率（分/时 = gainPerMin * 60）
+  roiPercentileLabel?: '前 20%' | '前 50%' | '一般';
   calibrationCount: number; // 已闭环小测校准次数
   isHard750: boolean;
   isLessonDone: boolean;
@@ -297,7 +300,7 @@ export function computeAllPointRoi(
   const mCap = clamp(state.engineConfig?.roiMCap ?? 0.84, 0.55, 0.96);
   const pinnedSet = new Set(state.pinnedRoiIds || []);
   const unified = buildUnifiedKnowledgeTelemetrySnapshot(state);
-  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
+  const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS);
   const allPapers = Object.values(mergedExams);
   const totalPapers = Math.max(1, allPapers.length);
 
@@ -305,7 +308,9 @@ export function computeAllPointRoi(
   const realByChap = new Map<string, RealExamItem[]>();
   const realByLesson = new Map<string, RealExamItem[]>();
   allPapers.forEach((p) => {
+    const yrStr = String(p.year);
     p.items.forEach((it) => {
+      if (!isOfficialOrSupplementItem(it, yrStr)) return;
       if (it.chapId) {
         const arr = realByChap.get(it.chapId) || [];
         arr.push(it);
@@ -763,6 +768,8 @@ export function computeAllPointRoi(
       const gainPerMin = Math.round(cappedPerMin * 1000) / 1000;
       const expectedGain =
         Math.round(cappedPerMin * item.costMins * 100) / 100;
+      const expectedGainTier: '高' | '中' | '低' =
+        expectedGain >= 0.45 ? '高' : expectedGain >= 0.22 ? '中' : '低';
       const roi = Math.round(gainPerMin * 60 * 10) / 10;
 
       const midCap = Math.max(0.5, mCap - 0.14);
@@ -784,6 +791,7 @@ export function computeAllPointRoi(
         marginalFactor: effectiveMarginalFactor,
         marginalStatus,
         expectedGain,
+        expectedGainTier,
         gainPerMin,
         roi,
       });
@@ -799,8 +807,18 @@ export function computeAllPointRoi(
     if (b.roi !== a.roi) return b.roi - a.roi;
     return b.expectedGain - a.expectedGain;
   });
-  byFilter.set(filterKey, sortedResults);
-  return sortedResults;
+  const totalSorted = Math.max(1, sortedResults.length);
+  const taggedResults = sortedResults.map((item, idx) => ({
+    ...item,
+    roiPercentileLabel:
+      idx < totalSorted * 0.2
+        ? ('前 20%' as const)
+        : idx < totalSorted * 0.5
+        ? ('前 50%' as const)
+        : ('一般' as const),
+  }));
+  byFilter.set(filterKey, taggedResults);
+  return taggedResults;
 }
 
 /**
@@ -907,10 +925,12 @@ export function buildMicroQuizForRoiTarget(
 
   // 3) Single-choice real exam items matching chapter / lesson / subject
   if (questions.length < 3) {
-    const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS, state.injectedExams);
+    const mergedExams = mergeRealExamsWithInjected(REAL_EXAMS);
     const matchingReal: { year: number; it: RealExamItem }[] = [];
     Object.values(mergedExams).forEach((paper) => {
+      const yrStr = String(paper.year);
       paper.items.forEach((it) => {
+        if (!isOfficialOrSupplementItem(it, yrStr)) return;
         if (it.type !== 'single' || !it.opts || typeof it.a !== 'number') return;
         if (
           it.chapId === target.chapId ||
@@ -1205,7 +1225,7 @@ export function getRoiDailyTasks(
       lessonNo: pick.lessonNo,
       name: `${pick.chapName} · ${pick.questionTypeLabel}`,
       full: `${pick.chapName} · ${pick.pointText}`,
-      act: `ROI 精准靶向（+${pick.gainPerMin.toFixed(3)} 分/分 · 预计增分 +${pick.expectedGain.toFixed(2)} 分）`,
+      act: `高回报靶向（收益档：${pick.expectedGainTier || '中'} · 优先级 ${pick.roiPercentileLabel || '前 50%'} · 约 ${pick.costMins} 分钟）`,
       desc: `考点靶点：${pick.pointText}`,
       tbHint: sec || hw ? `教材：${sec || '本章'}${hw ? ` · 课后题：${hw}` : ''}` : task.tbHint,
       roiMeta: {

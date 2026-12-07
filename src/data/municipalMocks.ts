@@ -17,6 +17,7 @@ export interface MunicipalMockPaper {
   year: number;
   title: string;
   note: string;
+  sourceNote?: string;
   items: MunicipalMockItem[];
 }
 
@@ -26,8 +27,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '成都',
     round: '一诊',
     year: 2025,
-    title: '2025 届成都市高三第一次诊断性考试全科精选卷',
-    note: '成都市一诊作为省内风向标统考，试卷难度与思维容量紧扣全国新课标 II 卷及四川命题风格。',
+    title: '成都一诊 · 风格仿真卷（参照 2025 届）',
+    note: '成都市一诊难度与思维容量贴近全国新课标 II 卷及四川命题风格。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'cd-2025-y1-m1',
@@ -146,8 +148,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '成都',
     round: '二诊',
     year: 2025,
-    title: '2025 届成都市高三第二次诊断性考试压轴冲刺卷',
+    title: '成都二诊 · 风格仿真卷（参照 2025 届）',
     note: '成都二诊通常在 3 月进行，重点考查二轮专题综合建模与大题踩分规范。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'cd-2025-y2-m-open',
@@ -215,7 +218,7 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
         q: '科研人员测定某种四川主栽杂交水稻在不同光照强度和 CO2 浓度下的净光合速率：\n(1) 当光照强度达到光饱和点后，限制净光合速率进一步提高的主要内部因素是？\n(2) 在光反应阶段，类囊体膜上水光解产生的 H+ 与 e- 的具体去向分别是？\n(3) 突然中断 CO2 供给，短时间内叶绿体基质中 C3 化合物和 C5 化合物含量的变化分别是？',
         a: '(1) 叶绿体中光合色素含量、Rubisco 羧化酶的活性与数量；(2) H+ 参与在类囊体腔内外形成跨膜质子浓度梯度以驱动 ATP 合成，并与 NADP+ 和 e- 结合生成 NADPH；(3) C3 含量迅速下降，C5 含量迅速上升。',
         why: 'CO2 中断阻断 C5 固定为 C3 的反应，而 C3 的还原仍在消耗 C3 产生 C5，导致 C3 下降、C5 积累。',
-        gaokaoFit: '成都二诊生物必考大题：光合作用微观机理与长句规范答题。',
+        gaokaoFit: '成都二诊生物高频大题：光合作用微观机理与长句规范答题。',
       },
     ],
   },
@@ -224,8 +227,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '绵阳',
     round: '一诊',
     year: 2025,
-    title: '2025 届绵阳市高三第一次诊断性考试全科特训卷',
-    note: '绵阳一诊作为川内一轮复习质量的试金石，题目注重过程推导与公式内涵挖掘。',
+    title: '绵阳一诊 · 风格仿真卷（参照 2025 届）',
+    note: '绵阳一诊题目注重过程推导与公式内涵挖掘。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'my-2025-y1-m-open',
@@ -276,7 +280,7 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
         q: '以废旧锂离子电池正极材料（含 LiCoO2 及少量 Fe、Al 等杂质）制备高纯 CoCO3 的工艺流程如下：\n(1) 酸浸时加入 H2SO4 和 H2O2，写出 LiCoO2 被还原溶解的离子方程式；\n(2) 加入 NaOH 调 pH 至 5.2 沉淀除去杂质离子，滤渣的主要成分是？\n(3) 沉钴时加入 NaHCO3 溶液，写出生成 CoCO3 沉淀的反应方程式。',
         a: '(1) 2LiCoO2 + H2O2 + 6H+ = 2Li+ + 2Co2+ + O2↑ + 4H2O；(2) Fe(OH)3、Al(OH)3；(3) Co2+ + 2HCO3- = CoCO3↓ + CO2↑ + H2O。',
         why: 'Co(+3) 被 H2O2 还原为 Co(2+)，Fe3+ 和 Al3+ 在 pH 5.2 时均完全水解沉淀；碳酸氢钠与 Co2+ 发生双水解生成碳酸钴与二氧化碳气体。',
-        gaokaoFit: '绵阳一诊化工大题必考经典题，考察调pH除杂沉淀成分与气体释放。',
+        gaokaoFit: '绵阳一诊化工大题高频经典题，考察调pH除杂沉淀成分与气体释放。',
       },
       {
         id: 'my-2025-y1-b-open',
@@ -302,8 +306,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '绵阳',
     round: '二诊',
     year: 2025,
-    title: '2025 届绵阳市高三第二次诊断性考试深度实战卷',
+    title: '绵阳二诊 · 风格仿真卷（参照 2025 届）',
     note: '绵阳二诊注重综合能力进阶，突出题干情境阅读理解与深层逻辑推断。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'my-2025-y2-m-open',
@@ -337,7 +342,7 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
         q: '质量 M = 2kg 的长木板置于水平地面上，其与地面间的动摩擦因数 μ1 = 0.1。质量 m = 1kg 的物块以初速度 v0 = 6m/s 从长木板左端滑上木板，物块与木板间的动摩擦因数 μ2 = 0.4。重力加速度 g = 10m/s^2。\n(1) 物块刚滑上木板时，物块和长木板的加速度分别为多大？\n(2) 若物块恰好不从长木板右端滑落，求长木板的长度 L。',
         a: '(1) a_物 = 4 m/s^2 (水平向左), a_板 = 0.5 m/s^2 (水平向右)；(2) L = 4.0 m。',
         why: '对物块：μ2 mg = m a_物 => a_物 = 4 m/s^2；对木板：μ2 mg - μ1(M+m)g = M a_板 => 0.4×10 - 0.1×30 = 2 a_板 => a_板 = 0.5 m/s^2；共速时 v = v0 - a_物 t = a_板 t，解得 t = 4/3 s，v = 2/3 m/s，相对位移 Δx = v0^2 / [2(a_物 + a_板)] = 36 / (2×4.5) = 4.0m。',
-        gaokaoFit: '绵阳二诊必考经典力学板块模型，相对滑动时间与板长临界计算。',
+        gaokaoFit: '绵阳二诊常考经典力学板块模型，相对滑动时间与板长临界计算。',
       },
       {
         id: 'my-2025-y2-c-open',
@@ -363,8 +368,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '德阳',
     round: '一诊',
     year: 2025,
-    title: '2025 届德阳市高三第一次诊断性考试精选卷',
+    title: '德阳一诊 · 风格仿真卷（参照 2025 届）',
     note: '德阳一诊紧扣四川新课标命题方向，试题设计贴合川西重点高中命题风向。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'dy-2025-y1-m-open',
@@ -407,8 +413,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '南充',
     round: '适应性联考',
     year: 2025,
-    title: '2025 届南充市高三适应性联考创新诊断题',
+    title: '南充适应性联考 · 风格仿真卷（参照 2025 届）',
     note: '南充市适应性联考聚焦真实情境建模，强调多模块知识交汇融通能力。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'nc-2025-lk-m-open',
@@ -425,7 +432,7 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
         q: '某芯片制造企业对新生产线上的产品进行质量抽样检测，已知每次检测合格的概率为 0.9，且各次检测相互独立。\n(1) 若随机抽取 3 件产品，求恰有 2 件合格的概率；\n(2) 现制定一种抽样方案：连续抽检，一旦出现不合格品即停止检测，或检测满 4 件也停止。设抽检总件数为 X，求 X 的分布列与数学期望 E(X)。',
         a: '(1) P = C(3,2) * 0.9^2 * 0.1 = 0.243；(2) X 分布列：P(X=1)=0.1, P(X=2)=0.09, P(X=3)=0.081, P(X=4)=0.729，E(X) = 3.439。',
         why: '由独立重复试验与概率乘法公式列出分布列，按期望公式加权求和。',
-        gaokaoFit: '南充联考概率大题必考经典题型，合格率抽样分布列与数学期望。',
+        gaokaoFit: '南充联考概率大题高频经典题型，合格率抽样分布列与数学期望。',
       },
       {
         id: 'nc-2025-lk-c-open',
@@ -451,8 +458,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '泸州',
     round: '一诊',
     year: 2025,
-    title: '2025 届泸州市高三第一次诊断性考试精选卷',
+    title: '泸州一诊 · 风格仿真卷（参照 2025 届）',
     note: '川南名城泸州统考，注重生物稳态长句表达与化学实验细节考查。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'lz-2025-y1-b-open',
@@ -478,8 +486,9 @@ export const MUNICIPAL_MOCKS: Record<string, MunicipalMockPaper> = {
     city: '宜宾',
     round: '一诊',
     year: 2025,
-    title: '2025 届宜宾市高三第一次诊断性考试全科卷',
+    title: '宜宾一诊 · 风格仿真卷（参照 2025 届）',
     note: '宜宾一诊试题严谨，注重理科综合学科思维与基本方法落地。',
+    sourceNote: '本卷为依据该市命题风格整理的仿真训练，非原卷',
     items: [
       {
         id: 'yb-2025-y1-m-open',

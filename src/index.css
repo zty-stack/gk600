@@ -17,6 +17,11 @@
     font-family: "IBM Plex Mono", "Noto Sans SC", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
+
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
