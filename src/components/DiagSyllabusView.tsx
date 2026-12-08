@@ -43,6 +43,7 @@ interface DiagSyllabusViewProps {
     elapsedMins: number;
     missedItems?: { question: RoiMicroQuizQuestion; pickedIdx: number }[];
   }) => void;
+  onOpenCalibration?: () => void;
 }
 
 export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
@@ -58,6 +59,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
   onOpenPractice,
   onUpdateEngineConfig,
   onResolveTwinAlert,
+  onOpenCalibration,
 }) => {
   const [subTabOverride, setSubTabOverride] = useState<{
     from: 'diag' | 'syllabus' | 'twin';
@@ -134,6 +136,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
   const baseSum = baseTotalScore(state);
   const stageSum = stageTargetTotalScore(state);
   const tgtSum = targetTotalScore(state);
+  const isCalibrated = Boolean(state.calibration?.calibrated);
 
   return (
     <div className="space-y-6">
@@ -231,13 +234,28 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
               <h2 className="text-base font-bold text-slate-900">
                 六科基线 · 阶段目标 {stageSum} 分 · 总冲刺计划 {tgtSum} 分拆解
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                当前基线 <b className="font-mono-num text-slate-900">{baseSum}</b> → 阶段目标{' '}
-                <b className="font-mono-num text-amber-700">{stageSum}</b> → 总计划{' '}
-                <b className="font-mono-num text-blue-700">{tgtSum}</b>（总冲刺空间{' '}
-                <b className="font-mono-num text-red-600">+{Math.max(0, tgtSum - baseSum)}</b> 分）。
-                先稳住基础题型底座，再通过第 81–98 讲压轴专题冲刺 750 高分目标。
-              </p>
+              {isCalibrated ? (
+                <p className="text-xs text-slate-600 mt-0.5">
+                  当前基线 <b className="font-mono-num text-slate-900">{baseSum}</b> → 阶段目标{' '}
+                  <b className="font-mono-num text-amber-700">{stageSum}</b> → 总计划{' '}
+                  <b className="font-mono-num text-blue-700">{tgtSum}</b>（总冲刺空间{' '}
+                  <b className="font-mono-num text-red-600">+{Math.max(0, tgtSum - baseSum)}</b> 分）。
+                  先稳住基础题型底座，再通过第 81–98 讲压轴专题冲刺 750 高分目标。
+                </p>
+              ) : (
+                <p className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-2">
+                  <span>完成开场校准后显示（约 1 分钟）</span>
+                  {onOpenCalibration && (
+                    <button
+                      type="button"
+                      onClick={onOpenCalibration}
+                      className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                    >
+                      去校准
+                    </button>
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -304,8 +322,14 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
                       </label>
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      阶段缺口 <b className="font-mono-num text-amber-700">+{stageGap}</b> · 总计划缺口{' '}
-                      <b className="font-mono-num text-slate-900">+{fullGap}</b> 分
+                      {isCalibrated ? (
+                        <>
+                          阶段缺口 <b className="font-mono-num text-amber-700">+{stageGap}</b> · 总计划缺口{' '}
+                          <b className="font-mono-num text-slate-900">+{fullGap}</b> 分
+                        </>
+                      ) : (
+                        <span>完成开场校准后显示差距</span>
+                      )}
                     </div>
                   </div>
                 );
@@ -316,7 +340,7 @@ export const DiagSyllabusView: React.FC<DiagSyllabusViewProps> = ({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">八大错因诊断画像</h3>
+                <h3 className="text-base font-bold text-slate-900">六类错因诊断画像</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   自测或专项特训做错后自动统计，精准定位你是概念糊、跳步还是审题漏限定词
                 </p>

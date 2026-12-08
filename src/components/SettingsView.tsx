@@ -8,10 +8,18 @@ import {
   History,
   Info,
   RotateCcw,
+  ShieldCheck,
   SlidersHorizontal,
   Upload,
 } from 'lucide-react';
 import { SettingsSubTab } from '../app/routes';
+import {
+  ALL_CARDS,
+  LESSONS,
+  REAL_EXAMS,
+  isOfficialOrSupplementItem,
+  mergeRealExamsWithInjected,
+} from '../data/curriculum';
 import {
   STAGE_TARGET_600,
   SUBJECTS,
@@ -22,7 +30,7 @@ import {
   targetTotalScore,
   todayIso,
 } from '../data/meta';
-import { SubjectKey, WorkbenchState } from '../types/workbench';
+import { PrivacySharingConfig, SubjectKey, WorkbenchState } from '../types/workbench';
 import { SnapshotSummary, listSnapshots } from '../utils/backupStore';
 import { sanitizeAndMigrateState } from '../utils/storage';
 import { Modal } from './Modal';
@@ -34,6 +42,7 @@ interface SettingsViewProps {
   onChangeSubTab: (sub: SettingsSubTab) => void;
   onUpdateScores: (kind: 'base' | 'stageTarget' | 'target', subj: SubjectKey, val: number) => void;
   onUpdateSprint: (sprint: { startDate: string; examDate: string }) => void;
+  onUpdatePrivacyConfig?: (patch: Partial<PrivacySharingConfig>) => void;
   onOpenCalibration: () => void;
   onExport: () => void;
   onApplyImport: (raw: Partial<WorkbenchState>) => void;
@@ -81,6 +90,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onChangeSubTab,
   onUpdateScores,
   onUpdateSprint,
+  onUpdatePrivacyConfig,
   onOpenCalibration,
   onExport,
   onApplyImport,
@@ -104,6 +114,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   }, [snapRefreshTick]);
 
   const currentStats = useMemo(() => summarizeStateMetrics(state), [state]);
+  const officialExamCount = useMemo(
+    () =>
+      Object.values(mergeRealExamsWithInjected(REAL_EXAMS)).reduce(
+        (sum, paper) =>
+          sum +
+          paper.items.filter((it) => isOfficialOrSupplementItem(it, String(paper.year))).length,
+        0
+      ),
+    []
+  );
+  const privacyConfig: PrivacySharingConfig = state.privacyConfig ?? {
+    teacherCanViewErrors: true,
+    teacherCanViewScoreBand: true,
+    teacherCanAssign: false,
+    parentMode: 'trend_only',
+    peerShowRank: false,
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -295,6 +322,84 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               })}
             </div>
           </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">数据与隐私</h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    默认仅保存在本机浏览器与本地 IndexedDB，无云端账号强制上传；以下开关仅作用于导出协作视图与协同可见范围。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              {(
+                [
+                  {
+                    key: 'teacherCanViewErrors',
+                    label: '允许老师查看薄弱考点与错因汇总',
+                    hint: '仅导出高频错因标签，不含个人笔记原文',
+                  },
+                  {
+                    key: 'teacherCanViewScoreBand',
+                    label: '允许老师查看各科目标与模考分数段',
+                    hint: '用于诊断性备考评估',
+                  },
+                  {
+                    key: 'teacherCanAssign',
+                    label: '允许接收老师布置的定向加练单',
+                    hint: '可随时在今日作战台取消固定',
+                  },
+                  {
+                    key: 'peerShowRank',
+                    label: '同伴对照中显示匿名进度分位',
+                    hint: '关闭则仅显示绝对掌握度与达标线',
+                  },
+                ] as const
+              ).map((item) => (
+                <label
+                  key={item.key}
+                  className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 p-3 cursor-pointer hover:bg-slate-50"
+                >
+                  <div>
+                    <div className="font-semibold text-slate-800">{item.label}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{item.hint}</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(privacyConfig[item.key])}
+                    onChange={(e) => onUpdatePrivacyConfig?.({ [item.key]: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs">
+              <div>
+                <div className="font-semibold text-slate-800">家长端只读汇报粒度</div>
+                <div className="text-[11px] text-slate-500">控制生成家长摘要时展示的细节程度</div>
+              </div>
+              <select
+                value={privacyConfig.parentMode}
+                onChange={(e) =>
+                  onUpdatePrivacyConfig?.({
+                    parentMode: e.target.value as PrivacySharingConfig['parentMode'],
+                  })
+                }
+                aria-label="家长端汇报粒度"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+              >
+                <option value="trend_only">仅展示总分趋势</option>
+                <option value="trend_plus_focus">总分趋势 + 本周重点学科</option>
+                <option value="full_readonly">完整只读备考报告</option>
+              </select>
+            </div>
+          </div>
         </div>
       )}
 
@@ -464,16 +569,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {activeSubTab === 'about' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Info className="h-4 w-4 text-blue-600" />
-              <span>关于 750 作战台</span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Info className="h-4 w-4 text-blue-600" />
+                <span>关于 750 作战台</span>
+              </div>
+              <span className="font-mono-num text-[11px] font-semibold text-slate-500">
+                版本 v{state.v}.0
+              </span>
             </div>
             <p className="text-xs leading-relaxed text-slate-600">
               面向四川新高考 3+1+2 的全科复习作战系统：所有学习记录均按领域拆分保存在本地浏览器存储中，支持离线 PWA 使用与跨设备 JSON 迁移备份。
             </p>
             <div className="rounded-lg border border-slate-100 bg-slate-50 p-3.5 text-xs text-slate-700 space-y-1.5">
-              <div>核心引擎：性价比排序（F × E × S × (1-M) / T）、FSRS 提取调度、六大错因阻断、采分点阅卷。</div>
-              <div>可信度规则：真题覆盖与正确率仅统计真题原文与同类补充，练习模板与模拟套卷单独标识。</div>
+              <div>
+                内容规模：当前收录{' '}
+                <span className="font-mono-num font-semibold text-slate-900">{LESSONS.length}</span> 讲 ·{' '}
+                <span className="font-mono-num font-semibold text-slate-900">{officialExamCount}</span> 道真题/补充题 ·{' '}
+                <span className="font-mono-num font-semibold text-slate-900">{ALL_CARDS.length}</span> 张记忆卡。
+              </div>
+              <div>核心引擎：性价比排序（F × E × S × (1-M) / T）、FSRS 提取调度、六类错因诊断、采分点阅卷。</div>
+              <div>
+                来源口径：<strong>真题原文 / 同类补充</strong>计入真题覆盖与正确率；<strong>地市风格仿真卷 / 考生回忆版 / 生成练习·非真题</strong>单独标识，不混入真题统计。
+              </div>
             </div>
           </div>
 

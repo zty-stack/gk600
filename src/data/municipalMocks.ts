@@ -1,4 +1,4 @@
-import { RealExamItem, SubjectKey } from '../types/workbench';
+import { RealExamItem } from '../types/workbench';
 
 export type SichuanCity = '成都' | '绵阳' | '德阳' | '南充' | '泸州' | '宜宾';
 export type MockRound = '一诊' | '二诊' | '三诊' | '适应性联考';

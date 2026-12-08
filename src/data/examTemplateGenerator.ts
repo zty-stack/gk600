@@ -429,8 +429,10 @@ function normalizeYearTitle(year: string, rawTitle: string, items: RealExamItem[
   const distinctSubj = new Set(items.map((x) => x.subj));
   if (distinctSubj.size === 1) {
     const onlySubj = Array.from(distinctSubj)[0];
-    const subjLabel = SUBJECTS_DATA[onlySubj]?.name || onlySubj;
-    return `${year} 年 · ${subjLabel} 精选 ${items.length} 题`;
+    if (onlySubj) {
+      const subjLabel = SUBJECTS_DATA[onlySubj]?.name || onlySubj;
+      return `${year} 年 · ${subjLabel} 精选 ${items.length} 题`;
+    }
   }
   if (!cleaned || cleaned.length < 4) {
     return `${year} 年 · 综合真题精选 ${items.length} 题`;
@@ -555,9 +557,10 @@ function getChaptersForLesson(
   const ids = new Set<string>();
   if (chapMap[lessonId]) ids.add(lessonId);
   (LESSON_CHAP_MAP[lessonId] || []).forEach((cid) => ids.add(cid));
-  return Array.from(ids)
-    .map((cid) => chapMap[cid])
-    .filter(Boolean);
+  return Array.from(ids).flatMap((cid) => {
+    const ch = chapMap[cid];
+    return ch ? [ch] : [];
+  });
 }
 
 function cleanText(raw: string): string {
@@ -671,7 +674,7 @@ function buildSingleTemplateItem(
     if (i === targetIdx) {
       opts.push(correctStatement);
     } else {
-      opts.push(distractors[dPtr++]);
+      opts.push(distractors[dPtr++] ?? trap1);
     }
   }
 
@@ -1002,7 +1005,7 @@ export function generateSichuanExamTemplates(
         );
 
         // Determine how many template items to generate for this (year, subj, qType) slot
-        let targetItemsForSlot = 0;
+        let targetItemsForSlot: number;
         if (mode === 'full_matrix') {
           // Ensure rich multi-topic coverage across every year/subject/type
           targetItemsForSlot = qType === 'single' ? 3 : qType === 'multi' ? 2 : 2;
@@ -1014,6 +1017,7 @@ export function generateSichuanExamTemplates(
 
         for (let v = 0; v < targetItemsForSlot; v++) {
           const lesson = subjLessons[(yIdx * 3 + v * 2 + (qType === 'multi' ? 1 : qType === 'open' ? 2 : 0)) % subjLessons.length];
+          if (!lesson) continue;
           const chaps = getChaptersForLesson(lesson.id, chapMap);
           const chap = chaps[v % Math.max(1, chaps.length)];
           const tb = chap ? TEXTBOOK_DATA[chap.id] : undefined;
@@ -1049,6 +1053,7 @@ export function generateSichuanExamTemplates(
             const chap = chaps[0];
             const tb = chap ? TEXTBOOK_DATA[chap.id] : undefined;
             const slot = allowedSlots[idx % allowedSlots.length];
+            if (!slot) return;
             const extraItem =
               slot.type === 'multi'
                 ? buildMultiTemplateItem(year, subj, slot, missingLes, chap, tb, 10 + idx)

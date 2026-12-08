@@ -28,7 +28,9 @@ interface StoredSnapshot {
 function summarizeLatestScore(state: WorkbenchState): number | null {
   if (state.exams && state.exams.length > 0) {
     const last = state.exams[state.exams.length - 1];
-    return SUBJECT_ORDER.reduce((acc, sk) => acc + (Number(last.scores[sk]) || 0), 0);
+    if (last) {
+      return SUBJECT_ORDER.reduce((acc, sk) => acc + (Number(last.scores[sk]) || 0), 0);
+    }
   }
   return null;
 }

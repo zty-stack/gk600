@@ -53,6 +53,7 @@ function capTelemetryStream(
   let dropped = 0;
   for (let i = stream.length - 1; i >= 0; i--) {
     const ev = stream[i];
+    if (!ev) continue;
     const kc = ev.kcId || 'unknown';
     const cur = perKcCount.get(kc) || 0;
     if (cur >= MAX_TELEMETRY_PER_KC || keptReversed.length >= MAX_TELEMETRY_TOTAL) {
@@ -256,6 +257,7 @@ export function saveStateToStorage(
         calibration: clean.calibration,
         sprint: clean.sprint,
         pinnedRoiIds: clean.pinnedRoiIds,
+        privacyConfig: clean.privacyConfig,
       },
     ],
     [

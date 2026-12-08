@@ -28,30 +28,51 @@ import { SciText, renderSciText } from '../../utils/sciText';
 import { LessonVisual } from '../InteractiveVisuals';
 import { TeachLessonLineagePanel } from './TeachLessonLineagePanel';
 
+const TEACH_STAGE_STORAGE_KEY = 'gk750_teach_stage_v1';
+type TeachStage = 'read' | 'check' | 'practice';
+
+function readStoredTeachStage(): TeachStage {
+  try {
+    const raw = window.localStorage.getItem(TEACH_STAGE_STORAGE_KEY);
+    if (raw === 'read' || raw === 'check' || raw === 'practice') return raw;
+  } catch {
+    // ignore storage errors
+  }
+  return 'read';
+}
+
+function writeStoredTeachStage(stage: TeachStage): void {
+  try {
+    window.localStorage.setItem(TEACH_STAGE_STORAGE_KEY, stage);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 const CONDITIONAL_FRAMING_NOTES: Record<string, { title: string; body: string }> = {
   p1: {
     title: '物理力学总起点定位',
-    body: '本讲确立运动学核心语言（v-t 图像斜率与面积、参考系与匀变速位移公式），后续牛顿动力学、功能关系与动量守恒全部由此推演。',
+    body: '40–60 分起点建议逐字手推 v-t 图像斜率与面积及匀变速位移公式；若模考已稳定 >70 分，可直接核对核心结论与避坑句后进入牛顿/功能联动练习。',
   },
   ch1: {
     title: '化学分类与物质转化总纲',
-    body: '先分清电解质强弱与氧化物归类，后面书写离子方程式和价类二维图才不会背串拆写条件。',
+    body: '40–60 分起点务必先过强弱电解质与氧化物分类规则再写离子方程式；若化学已 >70 分，可快速核对拆写例外并直接跳至流程题转化应用。',
   },
   c1: {
     title: '氧化还原电子转移总纲',
-    body: '抓死“升失氧化还原剂、降得还原氧化剂”一条主线，可直接统领金属转化、非金属推断与电化学两极反应。',
+    body: '基础偏弱（40–60 分）请盯死“升失氧、降得还”与双线桥配平；>70 分可直接略过常规配平推演，重点练陌生情境半反应与电荷守恒。',
   },
   phy8: {
     title: '场路结合过渡定位',
-    body: '静电场把力学功能关系翻译为电势与电势能，是连接牛顿力学与恒定电路/电磁感应的关键过渡专题。',
+    body: '物理 50–65 分重点打通电势、电势能与动能定理对应关系；>75 分可跳过基础定义推演，直接切入带电粒子偏转临界与示波器综合题。',
   },
   ch5: {
     title: '金属化合物价类二维框架',
-    body: '用“物质类别 × 核心元素价态”定位铁铝铜转化，可无缝迁移到工业流程大题的酸浸、调 pH 与氧化除杂。',
+    body: '45–65 分建议完整熟记铁铝铜价类二维图主干；>75 分可直接跳转工业流程调 pH 除杂与 Ksp 沉淀转化专题。',
   },
   ch11: {
     title: '电化学空间拆分视角',
-    body: '原电池与电解池本质上是氧化还原反应在两极的空间分离，先判极性与电子流向，再写电极半反应并配平电荷。',
+    body: '基础档（45–65 分）先按“判极性→写半反应→电子守恒配平”过基础池型；>75 分直接攻克双极膜与串联电解池定量计算。',
   },
 };
 
@@ -88,6 +109,8 @@ export const TeachLessonView: React.FC<TeachLessonViewProps> = ({
   const [activeTopologyBranchIdx, setActiveTopologyBranchIdx] = useState(0);
   const [showAllTopologyBranches, setShowAllTopologyBranches] = useState(false);
   const [eliteDigestChecks, setEliteDigestChecks] = useState<Record<string, boolean>>({});
+  const [showAdvancedPanels, setShowAdvancedPanels] = useState(false);
+  const [activeStage, setActiveStage] = useState<TeachStage>(() => readStoredTeachStage());
 
   const deepGuide = useMemo(
     () => getLessonDeepGuide(curLesson.id, curLesson.chain),
@@ -119,24 +142,35 @@ export const TeachLessonView: React.FC<TeachLessonViewProps> = ({
       {/* 3-Stage Sticky Navigation Rail: 读懂 / 自查 / 练透 */}
       <div className="sticky top-14 z-10 rounded-xl border border-slate-200 bg-white/95 backdrop-blur-xs px-3 py-2 shadow-xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          {[
-            { id: 'sec-read', label: '① 读懂' },
-            { id: 'sec-check', label: '② 自查' },
-            { id: 'sec-practice', label: '③ 练透' },
-          ].map((nav) => (
-            <button
-              key={nav.id}
-              type="button"
-              onClick={() => {
-                document
-                  .getElementById(nav.id)
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-700 cursor-pointer"
-            >
-              {nav.label}
-            </button>
-          ))}
+          {(
+            [
+              { key: 'read' as const, id: 'sec-read', label: '① 读懂' },
+              { key: 'check' as const, id: 'sec-check', label: '② 自查' },
+              { key: 'practice' as const, id: 'sec-practice', label: '③ 练透' },
+            ] as const
+          ).map((nav) => {
+            const active = activeStage === nav.key;
+            return (
+              <button
+                key={nav.id}
+                type="button"
+                onClick={() => {
+                  setActiveStage(nav.key);
+                  writeStoredTeachStage(nav.key);
+                  document
+                    .getElementById(nav.id)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className={`whitespace-nowrap rounded-lg border px-3 py-1 font-semibold cursor-pointer transition-colors ${
+                  active
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 hover:text-blue-700'
+                }`}
+              >
+                {nav.label}
+              </button>
+            );
+          })}
         </div>
         <span className="font-mono-num text-[11px] text-slate-500 whitespace-nowrap">
           第 {curLesson.no} 讲 · 预计 {curLesson.mins} 分钟
@@ -214,163 +248,6 @@ export const TeachLessonView: React.FC<TeachLessonViewProps> = ({
           </div>
         )}
 
-        {/* Linked Sichuan Textbook Details */}
-        {mappedChapterInfos.length > 0 && (
-          <div className="mt-4 rounded-xl border border-cyan-200 bg-cyan-50/35 p-4 text-xs space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="font-bold text-cyan-900 flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5 text-cyan-700" /> 四川教材精确映射与考点掌握度打卡（{mappedChapterInfos.length} 章）
-              </div>
-              {onOpenSyllabus && (
-                <button
-                  type="button"
-                  onClick={() => onOpenSyllabus(curLesson.chain)}
-                  className="font-semibold text-cyan-800 hover:underline cursor-pointer whitespace-nowrap"
-                >
-                  前往考纲清单 →
-                </button>
-              )}
-            </div>
-            {mappedChapterInfos.map(({ chapter: ch, textbook: tb }) => (
-              <div key={ch.id} className="rounded-lg border border-cyan-200/80 bg-white p-3 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-900 font-bold">
-                    <SciText text={ch.name} />
-                  </span>
-                  <span className="text-[11px] font-medium text-cyan-800">{ch.book}</span>
-                </div>
-                {tb?.sections?.length ? (
-                  <div className="text-[11px] text-slate-600">
-                    对应节次：<SciText text={tb.sections.join(' ／ ')} />
-                  </div>
-                ) : null}
-                {tb?.labs?.length ? (
-                  <div className="text-[11px] text-cyan-800 font-medium">
-                    必做实验：<SciText text={tb.labs.join('；')} />
-                  </div>
-                ) : null}
-                {tb?.hw && (
-                  <div className="text-[11px] text-amber-800 font-medium">
-                    必做课后题：<SciText text={tb.hw} />
-                  </div>
-                )}
-                {onTogglePoint && ch.pts.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {ch.pts.map((pt, pi) => {
-                      const val = state.pts[`${ch.id}:${pi}`] || 0;
-                      const label = val === 2 ? '熟' : val === 1 ? '糊' : '未';
-                      const cls =
-                        val === 2
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                          : val === 1
-                          ? 'border-amber-300 bg-amber-50 text-amber-800'
-                          : 'border-slate-200 bg-slate-50 text-slate-700';
-                      return (
-                        <button
-                          key={pi}
-                          type="button"
-                          onClick={() => onTogglePoint(ch.id, pi)}
-                          className={`rounded border px-2 py-0.5 text-[11px] font-medium cursor-pointer ${cls}`}
-                        >
-                          [{label}] <SciText text={pt} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Distilled Pedagogical Execution Card */}
-        <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/35 p-4 text-xs space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-bold text-indigo-950 flex items-center gap-1.5">
-              <Layers className="h-3.5 w-3.5 text-indigo-700" />
-              <span>备考方法论提纯 · 本讲三阶执行卡</span>
-            </div>
-            <span className="rounded bg-white border border-indigo-200 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
-              {methodGuide.diagTier} · {methodGuide.bookRef}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-1.5">
-              <div className="font-bold text-blue-800">思维消化三步法（学懂 → 会推 → 写对）</div>
-              <p className="text-[11px] text-slate-700 leading-relaxed">
-                <b>① 课前前置台阶：</b>
-                <SciText text={methodGuide.preStepCompensate} />
-              </p>
-              <p className="text-[11px] text-slate-700 leading-relaxed">
-                <b>② 拐点独立手推：</b>
-                <SciText text={methodGuide.pauseDeriveNode} />
-              </p>
-              <p className="text-[11px] text-slate-700 leading-relaxed">
-                <b>③ 课后合书消化：</b>
-                <SciText text={methodGuide.secondDigest} />
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-1.5">
-              <div className="font-bold text-cyan-900">母题拆壳建模 & 错因周清</div>
-              <p className="text-[11px] text-slate-700 leading-relaxed">
-                <SciText text={methodGuide.modelSummary} />
-              </p>
-              <p className="text-[11px] text-amber-800 leading-relaxed">
-                <b>周清铁律：</b>
-                <SciText text={methodGuide.weeklyClearRule} />
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {methodGuide.takeVsDiscard.map((item, idx) => (
-              <div key={idx} className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 space-y-1">
-                <div className="text-[11px] font-bold text-slate-900">
-                  <SciText text={item.label} />
-                </div>
-                <p className="text-[11px] text-emerald-800 leading-relaxed">
-                  <b>取精华：</b>
-                  <SciText text={item.keep} />
-                </p>
-                <p className="text-[11px] text-rose-700 leading-relaxed">
-                  <b>去糟粕：</b>
-                  <SciText text={item.drop} />
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-2 pt-0.5">
-            {methodGuide.digestChecklist.map((step, idx) => {
-              const key = `${curLesson.id}:${idx}`;
-              const checked = !!eliteDigestChecks[key];
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() =>
-                    setEliteDigestChecks((prev) => ({ ...prev, [key]: !prev[key] }))
-                  }
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
-                    checked
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <CheckCircle2
-                    className={`h-3.5 w-3.5 ${checked ? 'text-emerald-600' : 'text-slate-300'}`}
-                  />
-                  <span>
-                    <SciText text={step} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Hook Question */}
         <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
@@ -399,33 +276,217 @@ export const TeachLessonView: React.FC<TeachLessonViewProps> = ({
         </div>
       </div>
 
-      <TeachLessonLineagePanel
-        state={state}
-        curLesson={curLesson}
-        curLessonBranches={curLessonBranches}
-        deepGuide={deepGuide}
-        connections={connections}
-        internalSpine={internalSpine}
-        activeTopologyBranchIdx={activeTopologyBranchIdx}
-        showAllTopologyBranches={showAllTopologyBranches}
-        onChangeBranchIdx={setActiveTopologyBranchIdx}
-        onToggleShowAllBranches={() => setShowAllTopologyBranches((v) => !v)}
-        onSelectLesson={onSelectLesson}
-        onTogglePoint={onTogglePoint}
-      />
+      {/* Collapsed-by-default Advanced Reference Accordion */}
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 bg-[#FDFBF7]">
+          <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-indigo-700" />
+            <span>进阶资料（四川教材映射 · 思维消化卡 · 谱系关联 · 交互图谱）</span>
+          </div>
+          <button
+            type="button"
+            aria-expanded={showAdvancedPanels}
+            onClick={() => setShowAdvancedPanels((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+          >
+            {showAdvancedPanels ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" />
+            )}
+            <span>{showAdvancedPanels ? '收起进阶资料' : '展开进阶资料'}</span>
+          </button>
+        </div>
 
-      {/* Interactive Visual / Micro-Simulation if mapped */}
-      {(() => {
-        const lessonVisual = LESSON_VISUAL_MAP[curLesson.id];
-        if (!lessonVisual) return null;
-        return (
-          <LessonVisual
-            kind={lessonVisual.kind}
-            title={lessonVisual.title}
-            caption={lessonVisual.cap}
-          />
-        );
-      })()}
+        {showAdvancedPanels && (
+          <div className="border-t border-slate-200 p-4 sm:p-5 space-y-4">
+            {/* Linked Sichuan Textbook Details */}
+            {mappedChapterInfos.length > 0 && (
+              <div className="rounded-xl border border-cyan-200 bg-cyan-50/35 p-4 text-xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-cyan-900 flex items-center gap-1.5">
+                    <BookOpen className="h-3.5 w-3.5 text-cyan-700" /> 四川教材精确映射与考点掌握度打卡（{mappedChapterInfos.length} 章）
+                  </div>
+                  {onOpenSyllabus && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenSyllabus(curLesson.chain)}
+                      className="font-semibold text-cyan-800 hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      前往考纲清单 →
+                    </button>
+                  )}
+                </div>
+                {mappedChapterInfos.map(({ chapter: ch, textbook: tb }) => (
+                  <div key={ch.id} className="rounded-lg border border-cyan-200/80 bg-white p-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-900 font-bold">
+                        <SciText text={ch.name} />
+                      </span>
+                      <span className="text-[11px] font-medium text-cyan-800">{ch.book}</span>
+                    </div>
+                    {tb?.sections?.length ? (
+                      <div className="text-[11px] text-slate-600">
+                        对应节次：<SciText text={tb.sections.join(' ／ ')} />
+                      </div>
+                    ) : null}
+                    {tb?.labs?.length ? (
+                      <div className="text-[11px] text-cyan-800 font-medium">
+                        必做实验：<SciText text={tb.labs.join('；')} />
+                      </div>
+                    ) : null}
+                    {tb?.hw && (
+                      <div className="text-[11px] text-amber-800 font-medium">
+                        必做课后题：<SciText text={tb.hw} />
+                      </div>
+                    )}
+                    {onTogglePoint && ch.pts.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {ch.pts.map((pt, pi) => {
+                          const val = state.pts[`${ch.id}:${pi}`] || 0;
+                          const label = val === 2 ? '熟' : val === 1 ? '糊' : '未';
+                          const cls =
+                            val === 2
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                              : val === 1
+                              ? 'border-amber-300 bg-amber-50 text-amber-800'
+                              : 'border-slate-200 bg-slate-50 text-slate-700';
+                          return (
+                            <button
+                              key={pi}
+                              type="button"
+                              onClick={() => onTogglePoint(ch.id, pi)}
+                              className={`rounded border px-2 py-0.5 text-[11px] font-medium cursor-pointer ${cls}`}
+                            >
+                              [{label}] <SciText text={pt} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Distilled Pedagogical Execution Card */}
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/35 p-4 text-xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-indigo-950 flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-indigo-700" />
+                  <span>备考方法论提纯 · 本讲三阶执行卡</span>
+                </div>
+                <span className="rounded bg-white border border-indigo-200 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+                  {methodGuide.diagTier} · {methodGuide.bookRef}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-1.5">
+                  <div className="font-bold text-blue-800">思维消化三步法（学懂 → 会推 → 写对）</div>
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
+                    <b>① 课前前置台阶：</b>
+                    <SciText text={methodGuide.preStepCompensate} />
+                  </p>
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
+                    <b>② 拐点独立手推：</b>
+                    <SciText text={methodGuide.pauseDeriveNode} />
+                  </p>
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
+                    <b>③ 课后合书消化：</b>
+                    <SciText text={methodGuide.secondDigest} />
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-1.5">
+                  <div className="font-bold text-cyan-900">母题拆壳建模 & 错因周清</div>
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
+                    <SciText text={methodGuide.modelSummary} />
+                  </p>
+                  <p className="text-[11px] text-amber-800 leading-relaxed">
+                    <b>周清铁律：</b>
+                    <SciText text={methodGuide.weeklyClearRule} />
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {methodGuide.takeVsDiscard.map((item, idx) => (
+                  <div key={idx} className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 space-y-1">
+                    <div className="text-[11px] font-bold text-slate-900">
+                      <SciText text={item.label} />
+                    </div>
+                    <p className="text-[11px] text-emerald-800 leading-relaxed">
+                      <b>取精华：</b>
+                      <SciText text={item.keep} />
+                    </p>
+                    <p className="text-[11px] text-rose-700 leading-relaxed">
+                      <b>去糟粕：</b>
+                      <SciText text={item.drop} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                {methodGuide.digestChecklist.map((step, idx) => {
+                  const key = `${curLesson.id}:${idx}`;
+                  const checked = !!eliteDigestChecks[key];
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() =>
+                        setEliteDigestChecks((prev) => ({ ...prev, [key]: !prev[key] }))
+                      }
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+                        checked
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`h-3.5 w-3.5 ${checked ? 'text-emerald-600' : 'text-slate-300'}`}
+                      />
+                      <span>
+                        <SciText text={step} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <TeachLessonLineagePanel
+              state={state}
+              curLesson={curLesson}
+              curLessonBranches={curLessonBranches}
+              deepGuide={deepGuide}
+              connections={connections}
+              internalSpine={internalSpine}
+              activeTopologyBranchIdx={activeTopologyBranchIdx}
+              showAllTopologyBranches={showAllTopologyBranches}
+              onChangeBranchIdx={setActiveTopologyBranchIdx}
+              onToggleShowAllBranches={() => setShowAllTopologyBranches((v) => !v)}
+              onSelectLesson={onSelectLesson}
+              onTogglePoint={onTogglePoint}
+            />
+
+            {/* Interactive Visual / Micro-Simulation if mapped */}
+            {(() => {
+              const lessonVisual = LESSON_VISUAL_MAP[curLesson.id];
+              if (!lessonVisual) return null;
+              return (
+                <LessonVisual
+                  kind={lessonVisual.kind}
+                  title={lessonVisual.title}
+                  caption={lessonVisual.cap}
+                />
+              );
+            })()}
+          </div>
+        )}
+      </div>
 
       {/* Lesson Body Blocks with Interactive Step-by-Step Reveal */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-4">

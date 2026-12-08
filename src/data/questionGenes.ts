@@ -15,7 +15,6 @@ import {
   ALL_CHAPTERS,
   REAL_EXAMS,
   SICHUAN_DRILLS,
-  mergeRealExamsWithInjected,
 } from './curriculum';
 import { MUNICIPAL_MOCKS } from './municipalMocks';
 import {
@@ -465,7 +464,8 @@ function cosineVectorMatch(
 
   const hintGeneId = chapId ? CHAPTER_TO_GENE_HINTS[chapId] : undefined;
 
-  let bestId = subjEntries[0].gene.id;
+  let bestId = subjEntries[0]?.gene.id ?? '';
+  if (!bestId) return null;
   let bestScore = -1;
 
   for (const entry of subjEntries) {
@@ -570,16 +570,19 @@ export function matchItemToGeneWithMeta(
   // Stage 3: 向量聚类补齐（TF-IDF Cosine Similarity）
   const vecMatch = cosineVectorMatch(subj, haystack, chapId);
   if (vecMatch) {
-    const gene = QUESTION_GENE_MAP[vecMatch.geneId] || candidates[0];
-    return {
-      geneId: gene.id,
-      method: 'vector_cluster',
-      similarityPct: vecMatch.similarityPct,
-      coreModel: getGeneMotherStructure(gene).coreModel,
-    };
+    const gene = QUESTION_GENE_MAP[vecMatch.geneId] ?? candidates[0];
+    if (gene) {
+      return {
+        geneId: gene.id,
+        method: 'vector_cluster',
+        similarityPct: vecMatch.similarityPct,
+        coreModel: getGeneMotherStructure(gene).coreModel,
+      };
+    }
   }
 
   const fallback = candidates[0];
+  if (!fallback) return null;
   return {
     geneId: fallback.id,
     method: 'vector_cluster',

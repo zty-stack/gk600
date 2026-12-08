@@ -17,7 +17,7 @@ export const ExpressionChineseTab: React.FC<ExpressionChineseTabProps> = ({ onSa
     draft: string;
     result: ExpressionEvalResult | null;
   }>({
-    themeId: CHINESE_ESSAY_THEMES[0].id,
+    themeId: CHINESE_ESSAY_THEMES[0]?.id ?? '',
     tier: 'high',
     showDiff: true,
     draft: '',
@@ -28,6 +28,8 @@ export const ExpressionChineseTab: React.FC<ExpressionChineseTabProps> = ({ onSa
     () => CHINESE_ESSAY_THEMES.find((t) => t.id === cnState.themeId) || CHINESE_ESSAY_THEMES[0],
     [cnState.themeId]
   );
+
+  if (!activeCnTheme) return null;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -97,7 +99,7 @@ export const ExpressionChineseTab: React.FC<ExpressionChineseTabProps> = ({ onSa
                             'chinese',
                             m.figure,
                             m.reframeLine,
-                            activeCnTheme.title.split('（')[0]
+                            activeCnTheme.title.split('（')[0] ?? activeCnTheme.title
                           )
                         }
                         className="inline-flex items-center gap-1 rounded border border-slate-200 bg-[#FDFBF7] px-2 py-0.5 text-[11px] font-semibold text-blue-800 hover:border-blue-400 cursor-pointer whitespace-nowrap"

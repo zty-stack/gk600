@@ -167,6 +167,7 @@ export function buildFullSimulationPaper(
 ): FullSimPaper {
   const meta =
     FULL_SIM_PRESETS.find((p) => p.id === presetId) || FULL_SIM_PRESETS[0];
+  if (!meta) throw new Error(`Unknown preset: ${presetId}`);
   const mergedReal = bank?.realExams ? mergeRealExamsWithInjected(bank.realExams) : {};
   const municipalMocks = bank?.municipalMocks || {};
 
@@ -526,13 +527,16 @@ export function gradeFullSimulationPaper(
 
   const meta =
     FULL_SIM_PRESETS.find((p) => p.id === paper.presetId) || FULL_SIM_PRESETS[0];
+  if (!meta) throw new Error(`Unknown preset: ${paper.presetId}`);
   const rawPct = paper.totalScore > 0 ? rawEarned / paper.totalScore : 0;
   const scaledSubjectFull = meta.targetFullScore;
   const scaledSubjectScore = Math.round(rawPct * scaledSubjectFull);
 
   // Project 750 total by substituting simulated subject(s) over latest scores
   const latest =
-    state.exams.length > 0 ? state.exams[state.exams.length - 1].scores : state.base;
+    state.exams.length > 0
+      ? (state.exams[state.exams.length - 1]?.scores ?? state.base)
+      : state.base;
   const prevTotal = (Object.values(latest) as number[]).reduce(
     (a, b) => a + (Number(b) || 0),
     0

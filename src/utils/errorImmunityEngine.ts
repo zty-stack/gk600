@@ -144,7 +144,7 @@ export function computeErrorImmunitySnapshot(
       recurrenceRatePct = clamp(Math.round(baseRec - damp), 8, 96);
     }
 
-    let status: ImmunityStatus = 'untouched';
+    let status: ImmunityStatus;
     if (incidentCount === 0) {
       status = 'untouched';
     } else if (verifiedCleanCount >= cleanStreakTarget && recurrenceRatePct < 36) {

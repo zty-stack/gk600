@@ -13,6 +13,7 @@ import {
   MOOD_PRESCRIPTIONS,
   SUBJECTS,
   actualTotalScore,
+  addDays,
   baseTotalScore,
   clamp,
   diffDays,
@@ -23,6 +24,7 @@ import {
   targetTotalScore,
 } from '../data/meta';
 import { EnergyCheckIn, MoodLevel, SubjectKey, WorkbenchState } from '../types/workbench';
+import { getMainlineNextLesson, getMainlineSubjectProgress } from '../utils/mainline';
 import type { RoiMicroQuizQuestion, RoiTargetItem } from '../utils/roiEngine';
 import { SciText } from '../utils/sciText';
 import { CalibrationPromptStrip } from './CalibrationFlow';
@@ -91,7 +93,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
     [selectedDate, state, scheduleMode]
   );
 
-  const doneIds = state.done[selectedDate] || [];
+  const doneIds = useMemo(() => state.done[selectedDate] || [], [state.done, selectedDate]);
   const doneCount = tasks.filter((t) => doneIds.includes(t.id)).length;
   const nextPendingTask = useMemo(
     () => tasks.find((t) => !doneIds.includes(t.id)) || tasks[0],
@@ -103,6 +105,28 @@ export const TodayView: React.FC<TodayViewProps> = ({
     if (id && LESSON_SUMMARY_MAP[id]) return LESSON_SUMMARY_MAP[id];
     return LESSON_SUMMARIES.find((l) => !state.lessons[l.id]) || LESSON_SUMMARIES[0];
   }, [nextPendingTask, state.lessons]);
+
+  const mainlineNext = useMemo(
+    () => getMainlineNextLesson(state, LESSON_SUMMARIES),
+    [state]
+  );
+  const mainlineProgress = useMemo(
+    () => getMainlineSubjectProgress(state, LESSON_SUMMARIES),
+    [state]
+  );
+  const completedLessonsCount = useMemo(
+    () => Object.values(state.lessons || {}).filter(Boolean).length,
+    [state.lessons]
+  );
+  const mainlineIndex = Math.min(
+    LESSON_SUMMARIES.length,
+    completedLessonsCount + (mainlineNext && !state.lessons[mainlineNext.id] ? 1 : 0)
+  );
+  const estFinishDate = useMemo(() => {
+    const remaining = Math.max(0, LESSON_SUMMARIES.length - completedLessonsCount);
+    return addDays(today, Math.ceil(remaining / 3));
+  }, [completedLessonsCount, today]);
+  const mainlineSubjProg = mainlineNext ? mainlineProgress[mainlineNext.chain] : undefined;
 
   const dueWrongsCount = useMemo(
     () => state.wrongs.filter((w) => !w.mastered && w.nextReviewAt <= today).length,
@@ -149,10 +173,41 @@ export const TodayView: React.FC<TodayViewProps> = ({
     100
   );
 
+  const isCalibrated = Boolean(state.calibration?.calibrated);
+
   return (
     <div className="space-y-5">
-      {!state.calibration?.calibrated && (
+      {!isCalibrated && (
         <CalibrationPromptStrip onOpen={onOpenCalibration} />
+      )}
+
+      {mainlineNext && (
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <div className="text-sm font-bold text-slate-900 truncate">
+              今日主线：第 {mainlineNext.no} 讲 · <SciText text={mainlineNext.title} />
+              <span className="ml-1.5 font-mono-num text-xs font-semibold text-blue-700">
+                （{mainlineIndex}/{LESSON_SUMMARIES.length}）
+              </span>
+            </div>
+            <div className="text-xs text-slate-500 font-mono-num">
+              预计 {estFinishDate} 完成全部讲义
+              {mainlineSubjProg && (
+                <>
+                  {' '}· {SUBJECTS[mainlineNext.chain].name}进度 {mainlineSubjProg.completed}/{mainlineSubjProg.total}
+                </>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLesson(mainlineNext.id)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Play className="h-3.5 w-3.5" />
+            <span>开始这一讲</span>
+          </button>
+        </div>
       )}
 
       {/* Primary Hero Anchor */}
@@ -161,17 +216,32 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold text-slate-900">今日唯一推进焦点</span>
             <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="font-mono-num">
-              实测 <strong className="text-slate-900">{nowScore}</strong> 分
-            </span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="font-mono-num text-blue-700 font-semibold">
-              阶段 {stageTgtScore} / 总目标 {tgtScore} 分
-            </span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="font-mono-num text-slate-500">
-              清单推算 {estScore} 分（{Math.round(progressPct)}%）
-            </span>
+            {isCalibrated ? (
+              <>
+                <span className="font-mono-num">
+                  实测 <strong className="text-slate-900">{nowScore}</strong> 分
+                </span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="font-mono-num text-blue-700 font-semibold">
+                  阶段 {stageTgtScore} / 总目标 {tgtScore} 分
+                </span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span className="font-mono-num text-slate-500">
+                  清单推算 {estScore} 分（{Math.round(progressPct)}%）
+                </span>
+              </>
+            ) : (
+              <span className="inline-flex items-center gap-2 text-slate-600">
+                <span>完成开场校准后显示（约 1 分钟）</span>
+                <button
+                  type="button"
+                  onClick={onOpenCalibration}
+                  className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                >
+                  去校准
+                </button>
+              </span>
+            )}
           </div>
           <span className="font-mono-num text-slate-500">
             距目标日 D-{leftDays} · 第 {dayMeta.dayNumber}/{dayMeta.totalDays} 天 · 今日完成 {doneCount}/{tasks.length}

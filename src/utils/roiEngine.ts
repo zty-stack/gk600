@@ -142,7 +142,7 @@ const STOP_WORDS = new Set([
 
 function extractKeywords(text: string): string[] {
   const cleaned = text
-    .replace(/[（）()【】\[\]《》“”"'：:，,。；;、·\d]+/g, ' ')
+    .replace(/[（）()【】[\]《》“”"'：:，,。；;、·\d]+/g, ' ')
     .trim();
   const tokens = cleaned
     .split(/\s+/)
@@ -176,8 +176,9 @@ function computeMedian(values: number[]): number {
   if (values.length === 0) return 0;
   const sorted = values.slice().sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) return sorted[mid];
-  return (sorted[mid - 1] + sorted[mid]) / 2;
+  const midVal = sorted[mid] ?? 0;
+  if (sorted.length % 2 === 1) return midVal;
+  return ((sorted[mid - 1] ?? midVal) + midVal) / 2;
 }
 
 function inferPointItemProfile(
@@ -275,7 +276,7 @@ function inferPointItemProfile(
 
   return {
     itemScore: SUBJECT_POINT_SCORE[subj][targetType],
-    itemTypeDesc: bp.subType,
+    itemTypeDesc: bp?.subType ?? '综合题',
     difficultyFactor: targetType === 'open' ? 1.22 : targetType === 'multi' ? 1.05 : 0.9,
     peerBaseErr: targetType === 'open' ? 0.52 : targetType === 'multi' ? 0.42 : 0.31,
     kcCapPerMin: targetType === 'open' ? 0.22 : targetType === 'multi' ? 0.18 : 0.15,
@@ -463,7 +464,9 @@ export function computeAllPointRoi(
     const rawBaseHours = avgChapHrsPerPt * 0.65 + lessonHrsPerPt * 0.35;
 
     ch.pts.forEach((pt, ptIdx) => {
-      const { matchedReal, matchedDrills, matchedWrongs, matchScore } = ptMatches[ptIdx];
+      const matchInfo = ptMatches[ptIdx];
+      if (!matchInfo) return;
+      const { matchedReal, matchedDrills, matchedWrongs, matchScore } = matchInfo;
       const ptKey = `${ch.id}:${ptIdx}`;
       const masteryLevel = (state.pts[ptKey] || 0) as 0 | 1 | 2;
       const masteryLabel =
@@ -902,8 +905,9 @@ export function buildMicroQuizForRoiTarget(
   }
 
   // 2) Lesson 3-tier self-quiz questions
-  if (questions.length < 3 && target.lessonId && LESSON_MAP[target.lessonId]) {
-    const lesson = LESSON_MAP[target.lessonId];
+  const targetLesson = target.lessonId ? LESSON_MAP[target.lessonId] : undefined;
+  if (questions.length < 3 && targetLesson) {
+    const lesson = targetLesson;
     lesson.quiz.forEach((q, qi) => {
       if (questions.length >= 3) return;
       const trapMap: Record<number, string> = {};

@@ -98,6 +98,7 @@ export function App() {
     handleSaveMaterialSnippet,
     handlePinToRoi,
     handleUpdateTrendFeedback,
+    handleUpdatePrivacyConfig,
     logMistake,
   } = useWorkbenchState();
 
@@ -385,6 +386,7 @@ export function App() {
                   onResolveTwinAlert={handleResolveTwinAlert}
                   onUpdateEngineConfig={handleUpdateEngineConfig}
                   onSubmitRoiCalibration={handleSubmitRoiCalibration}
+                  onOpenCalibration={() => nav.setCalibrationOpen(true)}
                 />
               )}
               {nav.learnSub === 'principles' && (
@@ -515,6 +517,8 @@ export function App() {
                   onAddExam={handleAddExam}
                   onOpenLesson={nav.handleOpenLesson}
                   onOpenTwin={() => nav.handleOpenTwin()}
+                  onOpenStrategy={() => nav.setExamSub('strategy')}
+                  onOpenCalibration={() => nav.setCalibrationOpen(true)}
                 />
               )}
             </Suspense>
@@ -528,6 +532,7 @@ export function App() {
                 onChangeSubTab={nav.setSettingsSub}
                 onUpdateScores={handleUpdateScores}
                 onUpdateSprint={handleUpdateSprint}
+                onUpdatePrivacyConfig={handleUpdatePrivacyConfig}
                 onOpenCalibration={() => nav.setCalibrationOpen(true)}
                 onExport={handleExport}
                 onApplyImport={applyImportedState}

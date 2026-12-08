@@ -167,19 +167,21 @@ const LESSON_REAL_EXAM_INDEX: Record<
   Object.entries(REAL_EXAMS).forEach(([yr, paper]) => {
     paper.items.forEach((item) => {
       if (!item.lesson) return;
-      if (!idx[item.lesson]) {
-        idx[item.lesson] = { years: new Set(), tags: new Set(), qTypes: new Set() };
+      let bucket = idx[item.lesson];
+      if (!bucket) {
+        bucket = { years: new Set(), tags: new Set(), qTypes: new Set() };
+        idx[item.lesson] = bucket;
       }
-      idx[item.lesson].years.add(`${yr}真题`);
-      if (item.no) idx[item.lesson].tags.add(`${yr}·T${item.no}`);
-      item.knowledgeTags?.slice(0, 2).forEach((t) => idx[item.lesson!].tags.add(t));
+      bucket.years.add(`${yr}真题`);
+      if (item.no) bucket.tags.add(`${yr}·T${item.no}`);
+      item.knowledgeTags?.slice(0, 2).forEach((t) => bucket.tags.add(t));
       const qLabel =
         item.type === 'multi'
           ? '多选题'
           : item.type === 'open'
           ? item.subType || '综合压轴大题'
           : '单选题';
-      idx[item.lesson].qTypes.add(qLabel);
+      bucket.qTypes.add(qLabel);
     });
   });
   const out: Record<string, { years: string[]; tags: string[]; qTypes: string[] }> = {};
@@ -241,10 +243,10 @@ function buildHighFreqExamsForLesson(
 }
 
 function shortAtomLabel(text: string, maxLen = 12): string {
-  const cleaned = text
+  const cleaned = (text
     .replace(/^【[^】]+】/, '')
     .replace(/[（(][^）)]*[）)]/g, '')
-    .split(/[：:。；;，,]/)[0]
+    .split(/[：:。；;，,]/)[0] ?? '')
     .trim();
   if (!cleaned) return text.slice(0, maxLen);
   return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen)}…` : cleaned;
@@ -253,7 +255,7 @@ function shortAtomLabel(text: string, maxLen = 12): string {
 function splitFormulaAndRule(raw: string): { formula: string; rule: string } {
   const clean = raw.replace(/\*\*/g, '').trim();
   const eqMatch = clean.match(/([A-Za-zΔπαβγλρηωΦΨ∑∫][A-Za-z0-9_ΔπαβγλρηωΦΨ₀₁₂₃⁺⁻·/×\s()（）]*[=＝≈≥≤><→↔][^\n；;。]{1,38})/);
-  if (eqMatch) {
+  if (eqMatch && eqMatch[1]) {
     return {
       formula: eqMatch[1].trim(),
       rule: clean,
@@ -478,7 +480,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
         visualPlaceholder: {
           diagramKind: diagKind,
           slotTag: '教材节次考纲核查',
-          equationGlyph: truncateSciLabel(atoms[0].formula, 24),
+          equationGlyph: truncateSciLabel(atoms[0]?.formula ?? '', 24),
           placeholderCaption: `${chapter.book} · ${sectionStr}`,
         },
         chapId: chapter.id,
@@ -625,7 +627,7 @@ export function getLessonDeepBranches(lesson: Lesson): SecondaryAtomNode[] {
       visualPlaceholder: {
         diagramKind: diagKind,
         slotTag: '题干信号→步骤模板',
-        equationGlyph: truncateSciLabel(triggerLeaves[0].formula, 24),
+        equationGlyph: truncateSciLabel(triggerLeaves[0]?.formula ?? '', 24),
         placeholderCaption: `${fallbackBook} ${fallbackPages}`,
       },
       atoms: triggerLeaves,

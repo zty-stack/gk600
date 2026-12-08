@@ -131,7 +131,7 @@ export function buildStudentDiffSegments(
     new Set(
       allMatchedTokens
         .map((t) => t.trim())
-        .filter((t) => t.length >= 2 || /[^\x00-\x7F]/.test(t))
+        .filter((t) => t.length >= 2 || Array.from(t).some((ch) => ch.charCodeAt(0) > 127))
     )
   ).sort((a, b) => b.length - a.length);
 
@@ -154,19 +154,21 @@ export function buildStudentDiffSegments(
   }
 
   const segments: { text: string; matched: boolean; tone?: ScoringBubbleTone }[] = [];
-  let curMatched = marks[0];
-  let buf = studentText[0];
+  let curMatched = Boolean(marks[0]);
+  let buf = studentText[0] ?? '';
   for (let i = 1; i < studentText.length; i++) {
-    if (marks[i] === curMatched) {
-      buf += studentText[i];
+    const ch = studentText[i] ?? '';
+    const mFlag = Boolean(marks[i]);
+    if (mFlag === curMatched) {
+      buf += ch;
     } else {
       segments.push({
         text: buf,
         matched: curMatched,
         tone: curMatched ? 'green' : undefined,
       });
-      curMatched = marks[i];
-      buf = studentText[i];
+      curMatched = mFlag;
+      buf = ch;
     }
   }
   segments.push({
@@ -371,8 +373,8 @@ export function gradeStudentAnswer(
           ? 'zero'
           : 'partial';
 
-    if (manualOverrides && manualOverrides[step.id]) {
-      const ov = manualOverrides[step.id];
+    const ov = manualOverrides?.[step.id];
+    if (ov) {
       status = ov;
       diagnosis = ov === 'full' ? 'hit' : ov === 'partial' ? 'format_flaw' : 'skip_step';
     }
@@ -587,20 +589,20 @@ function inferUnitOrFormatCues(clause: string, subj: SubjectKey): string[] | und
 
 function inferConditionCues(clause: string, subj: SubjectKey, stageIdx: number): string[] | undefined {
   if (subj === 'phy' && stageIdx === 0) {
-    const hits = ['受力', '隔离', '光滑', '合外力', '正方向', '仅重力', '临界', '共速'].filter((k) =>
+    const first = ['受力', '隔离', '光滑', '合外力', '正方向', '仅重力', '临界', '共速'].find((k) =>
       clause.includes(k)
     );
-    return hits.length > 0 ? [hits[0]] : undefined;
+    return first ? [first] : undefined;
   }
   if (subj === 'chem' && /反应|方程|条件|加热|高温|催化剂|酸化/.test(clause)) {
-    const hits = ['高温', '加热', '△', '催化剂', '浓', '稀', '酸化'].filter((k) =>
+    const first = ['高温', '加热', '△', '催化剂', '浓', '稀', '酸化'].find((k) =>
       clause.includes(k)
     );
-    return hits.length > 0 ? [hits[0]] : undefined;
+    return first ? [first] : undefined;
   }
   if (subj === 'bio' && /配子|遗传|图解|对照|随机/.test(clause)) {
-    const hits = ['配子', '随机均分', '等量', '相同且适宜'].filter((k) => clause.includes(k));
-    return hits.length > 0 ? [hits[0]] : undefined;
+    const first = ['配子', '随机均分', '等量', '相同且适宜'].find((k) => clause.includes(k));
+    return first ? [first] : undefined;
   }
   if (subj === 'chinese' && /原文|文中|如“|“/.test(clause)) {
     return ['“'];

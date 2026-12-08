@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, HeartPulse, Plus } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, HeartPulse, Plus } from 'lucide-react';
 import {
   EMOTION_WAVE_25,
   PHASES,
-  PLAYS,
   SICHUAN_VERIFIED_SPECS,
   STAGE_TARGET_600,
   SUBJECTS,
@@ -29,16 +28,9 @@ interface ScorePlanViewProps {
   onAddExam: (exam: MockExamRecord) => void;
   onOpenLesson?: (lessonId: string | null) => void;
   onOpenTwin?: (subj?: SubjectKey) => void;
+  onOpenStrategy?: () => void;
+  onOpenCalibration?: () => void;
 }
-
-const PLAY_INK_MAP: Record<string, string> = {
-  '数学': '#1d4ed8',
-  '物理': '#0e7490',
-  '化学': '#c2410c',
-  '生物': '#15803d',
-  '语文': '#b45309',
-  '英语': '#6d28d9',
-};
 
 function formatMd(iso: string): string {
   const [, mm, dd] = iso.split('-');
@@ -50,16 +42,20 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
   onAddExam,
   onOpenLesson,
   onOpenTwin,
+  onOpenStrategy,
+  onOpenCalibration,
 }) => {
   const twin = useDigitalTwin(state);
   const sprintMeta = useMemo(() => getSprintDayMeta(todayIso(), state.sprint), [state.sprint]);
   const [name, setName] = useState('');
   const [date, setDate] = useState(todayIso());
   const [scores, setScores] = useState<Record<SubjectKey, number>>({ ...state.base });
+  const [showPlanExtras, setShowPlanExtras] = useState(false);
   const [activeMethodId, setActiveMethodId] = useState<string>(
     DISTILLED_METHODOLOGIES[0]?.id || ''
   );
 
+  const isCalibrated = Boolean(state.calibration?.calibrated);
   const nowTotal = actualTotalScore(state);
   const stageTotal = stageTargetTotalScore(state);
   const tgtTotal = targetTotalScore(state);
@@ -122,9 +118,24 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-slate-900">总计划 {tgtTotal} 分（阶段 {stageTotal} 分）轨迹推演</h2>
-              <p className="text-xs text-slate-500 tabular-nums">
-                当前实测 {nowTotal} 分 → 阶段计划 {stageTotal} 分（{formatMd(sprintMeta.examDate)} 验收） → 总计划 {tgtTotal} 分
-              </p>
+              {isCalibrated ? (
+                <p className="text-xs text-slate-500 tabular-nums">
+                  当前实测 {nowTotal} 分 → 阶段计划 {stageTotal} 分（{formatMd(sprintMeta.examDate)} 验收） → 总计划 {tgtTotal} 分
+                </p>
+              ) : (
+                <p className="text-xs text-slate-600 mt-0.5 flex flex-wrap items-center gap-2">
+                  <span>完成开场校准后显示（约 1 分钟）</span>
+                  {onOpenCalibration && (
+                    <button
+                      type="button"
+                      onClick={onOpenCalibration}
+                      className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                    >
+                      去校准
+                    </button>
+                  )}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-3 text-[11px] font-semibold">
               <span className="text-amber-700 tabular-nums">虚线 · {stageTotal} 阶段线</span>
@@ -273,7 +284,7 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="例：12月第1次全真周测"
+                placeholder="例：周测模考"
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-slate-900"
               />
             </label>
@@ -317,11 +328,23 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
         </form>
       </div>
 
-      {/* Verified Sichuan Specs */}
+      {/* Verified Sichuan Specs + Exam Strategy Link */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-        <h3 className="text-base font-bold text-slate-900">
-          四川新高考 3+1+2 物化生 · 教材版本与卷型对照表
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-bold text-slate-900">
+            四川新高考 3+1+2 物化生 · 教材版本与卷型对照表
+          </h3>
+          {onOpenStrategy && (
+            <button
+              type="button"
+              onClick={onOpenStrategy}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            >
+              <span>查看考场策略</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -348,249 +371,268 @@ export const ScorePlanView: React.FC<ScorePlanViewProps> = ({
         </div>
       </div>
 
-      {/* 25-Day Emotional Wave & Recovery Rhythm Chart */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Collapsible Secondary Planning Details (Timetable / Wave / Phases / Methodologies) */}
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#FDFBF7]">
           <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <HeartPulse className="h-4 w-4 text-rose-600" />
-              {sprintMeta.totalDays} 天认知负荷与情绪波动节律图（4 天推进 + 1 天缓冲）
+            <h3 className="text-sm font-bold text-slate-900">
+              作息表、冲刺节奏与备考方法论（按需展开）
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              依据 Yerkes-Dodson 唤醒规律与 90 分钟专注节律编排：第 5/10/15/20/25 天主动降载 35%，防止高原期疲劳透支与考前失眠
+              包含 {sprintMeta.totalDays} 天认知负荷节律图、阶段里程碑、每日健康作息表与高效方法论提纯库
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-blue-500" /> 推进日负荷
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> 4+1 缓冲恢复日
-            </span>
-          </div>
+          <button
+            type="button"
+            aria-expanded={showPlanExtras}
+            onClick={() => setShowPlanExtras((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+          >
+            {showPlanExtras ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            <span>{showPlanExtras ? '收起进阶规划详情' : '展开作息表与方法论'}</span>
+          </button>
         </div>
 
-        <div className="flex gap-1 items-end h-28 rounded-lg border border-slate-100 bg-slate-50/70 px-3 pt-4 pb-2 overflow-x-auto">
-          {EMOTION_WAVE_25.map((pt) => (
-            <div
-              key={pt.day}
-              title={`第${pt.day}天 (${formatMd(addDays(sprintMeta.startDate, pt.day - 1))}) · ${pt.moodForecast} · ${pt.strategy}`}
-              className="flex-1 flex flex-col items-center gap-1 min-w-[14px]"
-            >
-              <div
-                className={`w-full rounded-t transition-all ${
-                  pt.isRecovery
-                    ? 'bg-emerald-500'
-                    : pt.phaseIndex === 0
-                    ? 'bg-sky-500'
-                    : pt.phaseIndex === 1
-                    ? 'bg-blue-600'
-                    : 'bg-indigo-500'
-                }`}
-                style={{ height: `${Math.round(pt.loadPct * 0.78)}px` }}
-              />
-              <span className={`font-mono-num tabular-nums text-[11px] ${pt.isRecovery ? 'font-bold text-emerald-700' : 'text-slate-500'}`}>
-                {pt.day}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3">
-            <div className="font-bold text-sky-900">D1–D9 启动焦虑缓冲机制</div>
-            <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">
-              只做教材例题与基础选填，严禁开局硬磕压轴题；D5 设为首次复盘留白日，用稳定完成感压低启动挫败感。
-            </p>
-          </div>
-          <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-            <div className="font-bold text-amber-900">D10–D19 高原倦怠防崩机制</div>
-            <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">
-              遇到分数停滞是整合期正常现象；D10/D15 主动减负 + 每天 17:30 轻运动 45 分钟，绝不靠压缩睡眠追进度。
-            </p>
-          </div>
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-            <div className="font-bold text-emerald-900">D20–D25 考前稳态定心机制</div>
-            <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">
-              主动降低晚间用脑强度，22:00 停止刷题、22:30 熄灯确保 7.5–8h 睡眠；用白纸自检与到期卡片替代无效焦虑。
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* 5 Phases & Daily Timetable */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {PHASES.map((ph) => (
-          <div key={ph.k} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-amber-700">{ph.k}</span>
-              <span className="font-mono-num tabular-nums text-slate-500">{ph.d}</span>
-            </div>
-            <h4 className="text-sm font-bold text-slate-900"><SciText text={ph.t} /></h4>
-            <SciText as="p" className="text-xs leading-relaxed text-slate-600" text={ph.goal} />
-            {ph.emotionNote && (
-              <div className="rounded-lg border border-rose-200/80 bg-rose-50/60 px-2.5 py-2 text-[11px] leading-relaxed text-rose-900">
-                <SciText text={ph.emotionNote} />
-              </div>
-            )}
-            <ul className="space-y-1.5 pt-1 text-xs text-slate-700">
-              {ph.items.map((it, i) => (
-                <li key={i}>• <SciText text={it} /></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-
-      {/* Timetable & Playbooks */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-          <h3 className="text-base font-bold text-slate-900">冲刺期健康作息表（含午休、轻运动与睡眠保护）</h3>
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-2">时段</th>
-                <th className="py-2 pr-2">任务</th>
-                <th className="py-2 pr-2">时长</th>
-                <th className="py-2">设计原理</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              {TIMETABLE.map((r, i) => (
-                <tr key={i}>
-                  <td className="py-2 pr-2 font-mono-num tabular-nums whitespace-nowrap font-semibold text-slate-900">{r[0]}</td>
-                  <td className="py-2 pr-2 font-medium">{r[1]}</td>
-                  <td className="py-2 pr-2 font-mono-num tabular-nums whitespace-nowrap font-bold text-cyan-700">{r[2]}</td>
-                  <td className="py-2 text-slate-600">{r[3]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-          <h3 className="text-base font-bold text-slate-900">六科考场得分策略（含新课标 II 卷 73 分选填结构）</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {PLAYS.map((pl) => (
-              <div key={pl.s} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5">
-                <div className="text-xs font-bold" style={{ color: PLAY_INK_MAP[pl.s] || '#1d4ed8' }}>
-                  {pl.s}
-                </div>
-                <ul className="space-y-1 text-[11px] leading-relaxed text-slate-700">
-                  {pl.items.map((it, i) => (
-                    <li key={i}>• <SciText text={it} /></li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Distilled High-Efficiency Methodologies */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-indigo-700" />
-              高效备考方法论提纯库（取其精华 · 去其糟粕）
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              剔除机械刷题、倍速被动看课与熬夜透支等低效习惯，只保留可直接在冲刺阶段落地的思维习惯与提分动作
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {DISTILLED_METHODOLOGIES.map((method) => {
-            const active = method.id === activeMethodId;
-            return (
-              <button
-                key={method.id}
-                type="button"
-                onClick={() => setActiveMethodId(method.id)}
-                className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer touch-manipulation transition-colors ${
-                  active
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-white hover:text-slate-900'
-                }`}
-              >
-                {method.title}
-              </button>
-            );
-          })}
-        </div>
-
-        {(() => {
-          const activeMethod =
-            DISTILLED_METHODOLOGIES.find((m) => m.id === activeMethodId) ||
-            DISTILLED_METHODOLOGIES[0];
-          if (!activeMethod) return null;
-          return (
-            <div className="rounded-xl border border-indigo-100 bg-slate-50/70 p-4 space-y-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+        {showPlanExtras && (
+          <div className="border-t border-slate-200 p-5 space-y-6">
+            {/* Emotional Wave & Recovery Rhythm Chart */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-sm font-bold text-slate-900">{activeMethod.title}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
-                    底层原则：{activeMethod.principleTag}
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <HeartPulse className="h-4 w-4 text-rose-600" />
+                    {sprintMeta.totalDays} 天认知负荷与情绪波动节律图（4 天推进 + 1 天缓冲）
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    依据 Yerkes-Dodson 唤醒规律与 90 分钟专注节律编排：每 5 天主动降载 35%，防止高原期疲劳透支与考前失眠
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-blue-500" /> 推进日负荷
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> 4+1 缓冲恢复日
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex gap-1 items-end h-28 rounded-lg border border-slate-100 bg-slate-50/70 px-3 pt-4 pb-2 overflow-x-auto">
+                {EMOTION_WAVE_25.map((pt) => (
+                  <div
+                    key={pt.day}
+                    title={`第${pt.day}天 (${formatMd(addDays(sprintMeta.startDate, pt.day - 1))}) · ${pt.moodForecast} · ${pt.strategy}`}
+                    className="flex-1 flex flex-col items-center gap-1 min-w-[14px]"
+                  >
+                    <div
+                      className={`w-full rounded-t transition-all ${
+                        pt.isRecovery
+                          ? 'bg-emerald-500'
+                          : pt.phaseIndex === 0
+                          ? 'bg-sky-500'
+                          : pt.phaseIndex === 1
+                          ? 'bg-blue-600'
+                          : 'bg-indigo-500'
+                      }`}
+                      style={{ height: `${Math.round(pt.loadPct * 0.78)}px` }}
+                    />
+                    <span className={`font-mono-num tabular-nums text-[11px] ${pt.isRecovery ? 'font-bold text-emerald-700' : 'text-slate-500'}`}>
+                      {pt.day}
+                    </span>
                   </div>
-                </div>
-                <span
-                  className="rounded-md border px-2 py-0.5 text-[11px] font-bold bg-white"
-                  style={{ borderColor: `${activeMethod.accentColor}44`, color: activeMethod.accentColor }}
-                >
-                  {activeMethod.badge}
-                </span>
+                ))}
               </div>
 
-              <SciText as="p" className="text-slate-700 leading-relaxed" text={activeMethod.coreMechanism} />
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1.5">
-                  <div className="font-bold text-emerald-900">取其精华（保留并每日落地）</div>
-                  <ul className="space-y-1 text-[11px] text-emerald-950 leading-relaxed">
-                    {activeMethod.takeEssence.map((item, idx) => (
-                      <li key={idx}>✓ <SciText text={item} /></li>
-                    ))}
-                  </ul>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3">
+                  <div className="font-bold text-sky-900">前期启动焦虑缓冲机制</div>
+                  <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">
+                    只做教材例题与基础选填，严禁开局硬磕压轴题；每 5 天设为复盘留白日，用稳定完成感压低启动挫败感。
+                  </p>
                 </div>
-
-                <div className="rounded-lg border border-rose-200 bg-rose-50/60 p-3 space-y-1.5">
-                  <div className="font-bold text-rose-900">去其糟粕（冲刺期必须剔除）</div>
-                  <ul className="space-y-1 text-[11px] text-rose-950 leading-relaxed">
-                    {activeMethod.discardDross.map((item, idx) => (
-                      <li key={idx}>✕ <SciText text={item} /></li>
-                    ))}
-                  </ul>
+                <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+                  <div className="font-bold text-amber-900">中段高原倦怠防崩机制</div>
+                  <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">
+                    遇到分数停滞是整合期正常现象；恢复日主动减负 + 每天 17:30 轻运动 45 分钟，绝不靠压缩睡眠追进度。
+                  </p>
+                </div>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+                  <div className="font-bold text-emerald-900">考前稳态定心机制</div>
+                  <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">
+                    主动降低晚间用脑强度，22:00 停止刷题、22:30 熄灯确保 7.5–8h 睡眠；用白纸自检与到期卡片替代无效焦虑。
+                  </p>
                 </div>
               </div>
-
-              <div className="space-y-1">
-                <div className="font-bold text-slate-800">融入冲刺周期的具体执行步：</div>
-                <ul className="space-y-1 text-slate-700">
-                  {activeMethod.howToApplyIn25Days.map((step, idx) => (
-                    <li key={idx}>• <SciText text={step} /></li>
-                  ))}
-                </ul>
-              </div>
-
-              {Object.keys(activeMethod.subjectHighlights).length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
-                  {(Object.entries(activeMethod.subjectHighlights) as [SubjectKey, string][]).map(
-                    ([sk, desc]) => (
-                      <div key={sk} className="rounded-lg border border-slate-200 bg-white p-2.5">
-                        <div className="font-bold text-[11px]" style={{ color: SUBJECT_INK[sk] }}>
-                          {SUBJECTS[sk].name}
-                        </div>
-                        <SciText as="p" className="mt-1 text-[11px] text-slate-600 leading-relaxed" text={desc} />
-                      </div>
-                    )
-                  )}
-                </div>
-              )}
             </div>
-          );
-        })()}
+
+            {/* Phases */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {PHASES.map((ph) => (
+                <div key={ph.k} className="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-amber-700">{ph.k}</span>
+                    <span className="font-mono-num tabular-nums text-slate-500">{ph.d}</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900"><SciText text={ph.t} /></h4>
+                  <SciText as="p" className="text-xs leading-relaxed text-slate-600" text={ph.goal} />
+                  {ph.emotionNote && (
+                    <div className="rounded-lg border border-rose-200/80 bg-rose-50/60 px-2.5 py-2 text-[11px] leading-relaxed text-rose-900">
+                      <SciText text={ph.emotionNote} />
+                    </div>
+                  )}
+                  <ul className="space-y-1.5 pt-1 text-xs text-slate-700">
+                    {ph.items.map((it, i) => (
+                      <li key={i}>• <SciText text={it} /></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {/* Daily Timetable + Strategy Link Card */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-bold text-slate-900">冲刺期健康作息表（含午休、轻运动与睡眠保护）</h3>
+                {onOpenStrategy && (
+                  <button
+                    type="button"
+                    onClick={onOpenStrategy}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
+                  >
+                    <span>查看六科考场策略与止损时间轴</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-2 pr-2">时段</th>
+                    <th className="py-2 pr-2">任务</th>
+                    <th className="py-2 pr-2">时长</th>
+                    <th className="py-2">设计原理</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {TIMETABLE.map((r, i) => (
+                    <tr key={i}>
+                      <td className="py-2 pr-2 font-mono-num tabular-nums whitespace-nowrap font-semibold text-slate-900">{r[0]}</td>
+                      <td className="py-2 pr-2 font-medium">{r[1]}</td>
+                      <td className="py-2 pr-2 font-mono-num tabular-nums whitespace-nowrap font-bold text-cyan-700">{r[2]}</td>
+                      <td className="py-2 text-slate-600">{r[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Distilled High-Efficiency Methodologies */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-indigo-700" />
+                    高效备考方法论提纯库（取其精华 · 去其糟粕）
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    剔除机械刷题、倍速被动看课与熬夜透支等低效习惯，只保留可直接在冲刺阶段落地的思维习惯与提分动作
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {DISTILLED_METHODOLOGIES.map((method) => {
+                  const active = method.id === activeMethodId;
+                  return (
+                    <button
+                      key={method.id}
+                      type="button"
+                      onClick={() => setActiveMethodId(method.id)}
+                      className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer touch-manipulation transition-colors ${
+                        active
+                          ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-white hover:text-slate-900'
+                      }`}
+                    >
+                      {method.title}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(() => {
+                const activeMethod =
+                  DISTILLED_METHODOLOGIES.find((m) => m.id === activeMethodId) ||
+                  DISTILLED_METHODOLOGIES[0];
+                if (!activeMethod) return null;
+                return (
+                  <div className="rounded-xl border border-indigo-100 bg-slate-50/70 p-4 space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+                      <div>
+                        <div className="text-sm font-bold text-slate-900">{activeMethod.title}</div>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          底层原则：{activeMethod.principleTag}
+                        </div>
+                      </div>
+                      <span
+                        className="rounded-md border px-2 py-0.5 text-[11px] font-bold bg-white"
+                        style={{ borderColor: `${activeMethod.accentColor}44`, color: activeMethod.accentColor }}
+                      >
+                        {activeMethod.badge}
+                      </span>
+                    </div>
+
+                    <SciText as="p" className="text-slate-700 leading-relaxed" text={activeMethod.coreMechanism} />
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1.5">
+                        <div className="font-bold text-emerald-900">取其精华（保留并每日落地）</div>
+                        <ul className="space-y-1 text-[11px] text-emerald-950 leading-relaxed">
+                          {activeMethod.takeEssence.map((item, idx) => (
+                            <li key={idx}>✓ <SciText text={item} /></li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="rounded-lg border border-rose-200 bg-rose-50/60 p-3 space-y-1.5">
+                        <div className="font-bold text-rose-900">去其糟粕（冲刺期必须剔除）</div>
+                        <ul className="space-y-1 text-[11px] text-rose-950 leading-relaxed">
+                          {activeMethod.discardDross.map((item, idx) => (
+                            <li key={idx}>✕ <SciText text={item} /></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="font-bold text-slate-800">融入冲刺周期的具体执行步：</div>
+                      <ul className="space-y-1 text-slate-700">
+                        {activeMethod.howToApplyIn25Days.map((step, idx) => (
+                          <li key={idx}>• <SciText text={step} /></li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {Object.keys(activeMethod.subjectHighlights).length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
+                        {(Object.entries(activeMethod.subjectHighlights) as [SubjectKey, string][]).map(
+                          ([sk, desc]) => (
+                            <div key={sk} className="rounded-lg border border-slate-200 bg-white p-2.5">
+                              <div className="font-bold text-[11px]" style={{ color: SUBJECT_INK[sk] }}>
+                                {SUBJECTS[sk].name}
+                              </div>
+                              <SciText as="p" className="mt-1 text-[11px] text-slate-600 leading-relaxed" text={desc} />
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

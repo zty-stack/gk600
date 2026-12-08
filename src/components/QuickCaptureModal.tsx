@@ -131,6 +131,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     tab: 'photo' | 'voice';
     previewUrl: string | null;
     ocrLoading: boolean;
+    ocrOffline: boolean;
     ocrNotice: string | null;
     listening: boolean;
     interimVoice: string;
@@ -138,6 +139,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     tab: 'photo',
     previewUrl: null,
     ocrLoading: false,
+    ocrOffline: false,
     ocrNotice: null,
     listening: false,
     interimVoice: '',
@@ -160,7 +162,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     keyFormula: '',
   });
 
-  const { tab: captureTab, previewUrl, ocrLoading, ocrNotice, listening, interimVoice } = captureUi;
+  const { tab: captureTab, previewUrl, ocrLoading, ocrOffline, ocrNotice, listening, interimVoice } = captureUi;
   const { stemText, correctText, whyText, subj, trap, sourceHint, keyFormula } = form;
   const recRef = useRef<SpeechRecLike | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -211,20 +213,23 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
         }));
         setCaptureUi((p) => ({
           ...p,
+          ocrOffline: false,
           ocrNotice: '已完成题目图文识图并自动标注科目与错因标签，可直接微调保存。',
         }));
       } else {
         setCaptureUi((p) => ({
           ...p,
+          ocrOffline: true,
           ocrNotice:
             json.message ||
-            '当前为离线或未配置 OCR 密钥环境：已显示高清预览图，支持对照手输或点语音直接口述录入。',
+            '未配置 OCR，可用手动/语音录入（已显示预览图供对照）。',
         }));
       }
     } catch {
       setCaptureUi((p) => ({
         ...p,
-        ocrNotice: '当前网络离线，已保留题图对照预览，可直接点“语音口述”或粘贴题干文字。',
+        ocrOffline: true,
+        ocrNotice: '未配置 OCR，可用手动/语音录入（已保留题图对照预览）。',
       }));
     } finally {
       setCaptureUi((p) => ({ ...p, ocrLoading: false }));
@@ -457,7 +462,13 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
             </div>
           )}
 
-          {ocrNotice && (
+          {ocrOffline && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50/75 px-3 py-2 text-[11px] font-medium text-amber-900">
+              未配置 OCR，可用手动/语音录入
+            </div>
+          )}
+
+          {ocrNotice && !ocrOffline && (
             <div className="rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-[11px] text-blue-900">
               {ocrNotice}
             </div>

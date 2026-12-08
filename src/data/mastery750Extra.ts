@@ -837,10 +837,13 @@ export const MASTERY_750_EXTRA_DRILLS: SichuanDrillItem[] = [
 ];
 
 // Also keep ma13 quiz[1] cleanly aligned with the fixed symmetric center f(4-x)+f(x)=4!
-MASTERY_750_EXTRA_LESSONS[3].quiz[1].q =
-  '已知定义在 R 上的可导函数 f(x) 满足：f(x + 1) 为偶函数，且 f(4 − x) + f(x) = 4。若 f′(x) 为 f(x) 的导函数，则 f(x) 的一个正周期 T 及 f′(1) 的值分别为：';
-MASTERY_750_EXTRA_LESSONS[3].quiz[1].why =
-  'f(x+1) 为偶函数 ⇒ f(1+x)=f(1−x)，即 f(x) 关于直线 x=1 轴对称；两边求导得 f′(1+x)=−f′(1−x)，令 x=0 得 f′(1)=0。又 f(4−x)+f(x)=4 ⇒ f(x) 关于点 (2, 2) 中心对称。对称轴 x=1 与对称中心 x=2 间距为 1，故正周期 T = 4|2−1| = 4！';
+const extraMa13Quiz = MASTERY_750_EXTRA_LESSONS[3]?.quiz[1];
+if (extraMa13Quiz) {
+  extraMa13Quiz.q =
+    '已知定义在 R 上的可导函数 f(x) 满足：f(x + 1) 为偶函数，且 f(4 − x) + f(x) = 4。若 f′(x) 为 f(x) 的导函数，则 f(x) 的一个正周期 T 及 f′(1) 的值分别为：';
+  extraMa13Quiz.why =
+    'f(x+1) 为偶函数 ⇒ f(1+x)=f(1−x)，即 f(x) 关于直线 x=1 轴对称；两边求导得 f′(1+x)=−f′(1−x)，令 x=0 得 f′(1)=0。又 f(4−x)+f(x)=4 ⇒ f(x) 关于点 (2, 2) 中心对称。对称轴 x=1 与对称中心 x=2 间距为 1，故正周期 T = 4|2−1| = 4！';
+}
 
 export const MASTERY_750_EXTRA_CROSS_LINKS: CrossLink[] = [
   {

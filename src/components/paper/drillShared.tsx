@@ -3,7 +3,7 @@ import { RealExamItem, SubjectKey } from '../../types/workbench';
 
 export type DrillInquiryMode = 'direct' | 'guided';
 
-const INQUIRY_MODE_STORAGE_KEY = 'gk600_drill_inquiry_mode_v1';
+const INQUIRY_MODE_STORAGE_KEY = 'gk750_drill_inquiry_mode_v1';
 
 export function readStoredInquiryMode(): DrillInquiryMode {
   try {

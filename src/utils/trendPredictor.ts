@@ -52,8 +52,9 @@ const FRAMING_EVOLUTION_MAP: Record<
 };
 
 function inferKnowledgeTopic(item: RealExamItem): string {
-  if (item.knowledgeTags && item.knowledgeTags.length > 0) {
-    return item.knowledgeTags[0];
+  const firstTag = item.knowledgeTags?.[0];
+  if (firstTag) {
+    return firstTag;
   }
   const low = `${item.subType || ''} ${item.q} ${item.why}`.slice(0, 120);
   if (item.subj === 'phy') {

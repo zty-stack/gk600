@@ -215,12 +215,10 @@ export function getLessonChapters(lessonId: string): MappedChapterInfo[] {
   if (CHAPTER_MAP[lessonId]) chapIds.add(lessonId);
   (LESSON_CHAP[lessonId] || []).forEach((cid) => chapIds.add(cid));
   return Array.from(chapIds)
-    .map((cid) => CHAPTER_MAP[cid])
-    .filter(Boolean)
-    .map((chapter) => ({
-      chapter,
-      textbook: TEXTBOOK_MAP[chapter.id],
-    }));
+    .flatMap((cid) => {
+      const chapter = CHAPTER_MAP[cid];
+      return chapter ? [{ chapter, textbook: TEXTBOOK_MAP[chapter.id] }] : [];
+    });
 }
 
 export function getLessonConnections(

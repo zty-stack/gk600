@@ -17,6 +17,7 @@ import {
   Lesson,
   MoodLevel,
   OralExplain30Record,
+  PrivacySharingConfig,
   QuestionAttemptTelemetry,
   QuestionTelemetryInput,
   RealExamItem,
@@ -1000,6 +1001,21 @@ export function useWorkbenchState() {
     }));
   };
 
+  const handleUpdatePrivacyConfig = (patch: Partial<PrivacySharingConfig>) => {
+    const defaults: PrivacySharingConfig = {
+      teacherCanViewErrors: true,
+      teacherCanViewScoreBand: true,
+      teacherCanAssign: false,
+      parentMode: 'trend_only',
+      peerShowRank: false,
+    };
+    setState((prev) => ({
+      ...prev,
+      privacyConfig: { ...defaults, ...(prev.privacyConfig || {}), ...patch },
+    }));
+    setBanner('已更新本地数据与隐私设置', 'success');
+  };
+
   return {
     state,
     setState,
@@ -1043,6 +1059,7 @@ export function useWorkbenchState() {
     handleSaveMaterialSnippet,
     handlePinToRoi,
     handleUpdateTrendFeedback,
+    handleUpdatePrivacyConfig,
     logMistake: (payload: Parameters<typeof appendMistakeRecord>[2]) => {
       setState((prev) => appendMistakeRecord(prev, today, payload));
       setBanner(`已将题目（${SUBJECTS[payload.subj].name} · ${payload.trap}）录入错题本`, 'success');

@@ -14,7 +14,7 @@ export const ExpressionEnglishTab: React.FC<ExpressionEnglishTabProps> = ({ onSa
     draft: string;
     result: ExpressionEvalResult | null;
   }>({
-    sceneId: ENGLISH_CONTINUATION_TEMPLATES[0].id,
+    sceneId: ENGLISH_CONTINUATION_TEMPLATES[0]?.id ?? '',
     draft: '',
     result: null,
   });
@@ -25,6 +25,8 @@ export const ExpressionEnglishTab: React.FC<ExpressionEnglishTabProps> = ({ onSa
       ENGLISH_CONTINUATION_TEMPLATES[0],
     [enState.sceneId]
   );
+
+  if (!activeEnTemplate) return null;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

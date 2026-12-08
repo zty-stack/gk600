@@ -194,12 +194,14 @@ export function resolveKcIdFromGraph(
   }
 ): string {
   if (opts.kcId && graph.byKcId[opts.kcId]) return opts.kcId;
-  if (opts.chapId && graph.byChapId[opts.chapId]) return graph.byChapId[opts.chapId].kcId;
-  if (opts.lessonId && graph.byLessonId[opts.lessonId]) {
-    return graph.byLessonId[opts.lessonId].kcId;
-  }
-  if (opts.realId && graph.byRealId[opts.realId]) return graph.byRealId[opts.realId];
-  if (opts.drillId && graph.byDrillId[opts.drillId]) return graph.byDrillId[opts.drillId];
+  const byChap = opts.chapId ? graph.byChapId[opts.chapId] : undefined;
+  if (byChap) return byChap.kcId;
+  const byLesson = opts.lessonId ? graph.byLessonId[opts.lessonId] : undefined;
+  if (byLesson) return byLesson.kcId;
+  const byReal = opts.realId ? graph.byRealId[opts.realId] : undefined;
+  if (byReal) return byReal;
+  const byDrill = opts.drillId ? graph.byDrillId[opts.drillId] : undefined;
+  if (byDrill) return byDrill;
 
   if (opts.textHint) {
     const clean = opts.textHint.toLowerCase();
@@ -592,8 +594,9 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
   // 5. Build per-KC unified metrics
   const eventsByKc: Record<string, TelemetryEventRecord[]> = {};
   events.forEach((ev) => {
-    if (!eventsByKc[ev.kcId]) eventsByKc[ev.kcId] = [];
-    eventsByKc[ev.kcId].push(ev);
+    const kcEvents = eventsByKc[ev.kcId] ?? [];
+    kcEvents.push(ev);
+    eventsByKc[ev.kcId] = kcEvents;
   });
 
   // Precompute FSRS card memory stats grouped by chapId
@@ -603,10 +606,11 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
   > = {};
   ALL_CARDS.forEach((card, idx) => {
     const st = state.cardState[String(idx)];
-    if (!cardStatsByChap[card.c]) {
-      cardStatsByChap[card.c] = { total: 0, reviewed: 0, avgCardStability: 0, lapses: 0 };
+    let bucket = cardStatsByChap[card.c];
+    if (!bucket) {
+      bucket = { total: 0, reviewed: 0, avgCardStability: 0, lapses: 0 };
+      cardStatsByChap[card.c] = bucket;
     }
-    const bucket = cardStatsByChap[card.c];
     bucket.total += 1;
     if (st) {
       bucket.reviewed += 1;
@@ -668,7 +672,9 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
     // Replace normalized reference so snapshot events also carry retroactive lucky_guess
     eventsByKc[node.kcId] = kcEvents;
     for (let i = 0; i < events.length; i++) {
-      const updated = kcEvents.find((u) => u.id === events[i].id);
+      const curEv = events[i];
+      if (!curEv) continue;
+      const updated = kcEvents.find((u) => u.id === curEv.id);
       if (updated) events[i] = updated;
     }
 
@@ -745,9 +751,10 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
       .slice()
       .sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
     for (let i = 0; i < sortedChrono.length; i++) {
-      if (sortedChrono[i].ok) {
+      const curChrono = sortedChrono[i];
+      if (curChrono && curChrono.ok) {
         const laterFail = sortedChrono.some(
-          (e2, j) => j > i && !e2.ok && e2.recordedAt > sortedChrono[i].recordedAt
+          (e2, j) => j > i && !e2.ok && e2.recordedAt > curChrono.recordedAt
         );
         if (laterFail) {
           crossDayOkThenFail += 1;
@@ -769,7 +776,7 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
       .map((e) => e.timeSec)
       .sort((a, b) => a - b);
     const medianTimeSec =
-      liveTimes.length > 0 ? liveTimes[Math.floor(liveTimes.length / 2)] : 36;
+      liveTimes[Math.floor(liveTimes.length / 2)] ?? 36;
     const rushCutoffSec = Math.max(4, Math.round(medianTimeSec * luckyRatio));
     const rushCorrectCount = kcEvents.filter(
       (e) => e.ok && !e.isNormalizedLegacy && e.timeSec > 0 && e.timeSec <= rushCutoffSec
@@ -960,6 +967,7 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
   // Second pass: evaluate prerequisite health for every KC
   kcGraph.nodes.forEach((node) => {
     const cur = byKcId[node.kcId];
+    if (!cur) return;
     if (node.prereqKcIds.length === 0) {
       cur.prereqHealthPct = 100;
       cur.weakPrereqKcIds = [];
@@ -982,6 +990,7 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
   const kcErrorBank: KcErrorBankEntry[] = [];
   kcGraph.nodes.forEach((node) => {
     const m = byKcId[node.kcId];
+    if (!m) return;
     const errorEvents = m.events.filter(
       (e) => !e.ok || e.masteryClass === 'pseudo_mastery' || e.helpRequested
     );
@@ -1073,9 +1082,10 @@ export function buildUnifiedKnowledgeTelemetrySnapshot(
   const helpReqCount = events.filter((e) => e.helpRequested).length;
   const explainCount = events.filter((e) => e.viewedExplanation).length;
   const scratchCount = events.filter((e) => e.hasScratchpad).length;
-  const coveredKcCount = kcGraph.nodes.filter(
-    (n) => byKcId[n.kcId].attempts > 0 || byKcId[n.kcId].mistakes.length > 0
-  ).length;
+  const coveredKcCount = kcGraph.nodes.filter((n) => {
+    const m = byKcId[n.kcId];
+    return m ? m.attempts > 0 || m.mistakes.length > 0 : false;
+  }).length;
 
   const snapshot: UnifiedKnowledgeTelemetrySnapshot = {
     kcGraph,

@@ -203,26 +203,28 @@ export const DigitalTwinForecastChart: React.FC<DigitalTwinForecastChartProps> =
           })}
         </svg>
 
-        <div className="mt-2 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
-              <span className="h-0.5 w-4 bg-emerald-600 inline-block" /> 纠偏后预测区间：
-              <span className="font-mono-num">
-                {activeDay.correctedBandLow}–{activeDay.correctedBandHigh} 分
+        {activeDay && (
+          <div className="mt-2 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
+                <span className="h-0.5 w-4 bg-emerald-600 inline-block" /> 纠偏后预测区间：
+                <span className="font-mono-num">
+                  {activeDay.correctedBandLow}–{activeDay.correctedBandHigh} 分
+                </span>
               </span>
-            </span>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-              <span className="h-0.5 w-4 border-t-2 border-dashed border-slate-400 inline-block" /> 放任假会区间：
-              <span className="font-mono-num">
-                {activeDay.uncorrectedBandLow}–{activeDay.uncorrectedBandHigh} 分
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                <span className="h-0.5 w-4 border-t-2 border-dashed border-slate-400 inline-block" /> 放任假会区间：
+                <span className="font-mono-num">
+                  {activeDay.uncorrectedBandLow}–{activeDay.uncorrectedBandHigh} 分
+                </span>
               </span>
-            </span>
+            </div>
+            <div className="text-xs font-medium text-blue-800">
+              {activeDay.dateLabel}（{activeDay.dateIso}）：{activeDay.driverNote}
+            </div>
           </div>
-          <div className="text-xs font-medium text-blue-800">
-            {activeDay.dateLabel}（{activeDay.dateIso}）：{activeDay.driverNote}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

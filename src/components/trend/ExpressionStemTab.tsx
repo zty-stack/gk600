@@ -20,7 +20,7 @@ export const ExpressionStemTab: React.FC<ExpressionStemTabProps> = ({ onSaveSnip
     checklist: Record<string, boolean>;
   }>({
     subjFilter: 'all',
-    stemId: STEM_SENTENCE_PATTERNS[0].id,
+    stemId: STEM_SENTENCE_PATTERNS[0]?.id ?? '',
     draft: '',
     result: null,
     checklist: {
@@ -46,6 +46,8 @@ export const ExpressionStemTab: React.FC<ExpressionStemTabProps> = ({ onSaveSnip
       STEM_SENTENCE_PATTERNS[0],
     [filteredStemPatterns, stemState.stemId]
   );
+
+  if (!activeStemPattern) return null;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

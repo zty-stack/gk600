@@ -206,19 +206,22 @@ export function computeDigitalTwinSnapshot(
     if (!byQKey[it.key]) byQKey[it.key] = it;
   });
 
-  const kcDimensionsList: KcDimensionProfileItem[] = unified.kcGraph.nodes.map((node) => {
+  const kcDimensionsList: KcDimensionProfileItem[] = unified.kcGraph.nodes.flatMap((node) => {
     const m = unified.byKcId[node.kcId];
-    return {
-      ...m.dimensions,
-      subj: node.subj,
-      subjName: SUBJECTS[node.subj]?.name || node.subj,
-      title: node.title,
-      chapId: node.chapId,
-      lessonId: node.lessonId,
-      lessonNo: node.lessonNo,
-      textbookPages: node.textbookPages,
-      attempts: m.attempts,
-    };
+    if (!m) return [];
+    return [
+      {
+        ...m.dimensions,
+        subj: node.subj,
+        subjName: SUBJECTS[node.subj]?.name || node.subj,
+        title: node.title,
+        chapId: node.chapId,
+        lessonId: node.lessonId,
+        lessonNo: node.lessonNo,
+        textbookPages: node.textbookPages,
+        attempts: m.attempts,
+      },
+    ];
   });
 
   const classCounts: Record<CognitiveMasteryClass, number> = {
@@ -434,8 +437,9 @@ export function computeDigitalTwinSnapshot(
       kcTriggers.forEach((cid) => {
         collapseParts.push(PSEUDO_CRITERION_META[cid].short);
       });
-      if (variantWrongItems.length > 0) {
-        collapseParts.push(`${variantWrongItems[0].label}作错`);
+      const firstWrong = variantWrongItems[0];
+      if (firstWrong) {
+        collapseParts.push(`${firstWrong.label}作错`);
       }
       if (chapUnmasteredWrongs.length > 0) {
         collapseParts.push(`待清错题 ${chapUnmasteredWrongs.length} 道`);
@@ -641,7 +645,7 @@ export function computeDigitalTwinSnapshot(
       curUncorrected = clamp(curUncorrected + blindGain - dailyLeak, 320, tgtTotal);
 
       // Corrected trajectory: patch top hidden leaks Days 1-3, then compound ROI targets
-      const loadEfficiency = wave.isRecovery ? 0.68 : clamp(wave.loadPct / 76, 0.85, 1.15);
+      const loadEfficiency = wave.isRecovery ? 0.68 : clamp((wave.loadPct ?? 76) / 76, 0.85, 1.15);
       const patchReclaim =
         d <= 4 && volatileScoreRisk > 0
           ? (volatileScoreRisk * 0.22) * loadEfficiency
@@ -657,13 +661,15 @@ export function computeDigitalTwinSnapshot(
 
     let driverNote = '当前基准起点';
     if (d > 0) {
+      const targetV = observedVulnerabilities.length
+        ? observedVulnerabilities[(d - 1) % observedVulnerabilities.length]
+        : undefined;
+      const roiTarget = topRoi.length ? topRoi[(d - 1) % topRoi.length] : undefined;
       if (wave.isRecovery) {
         driverNote = '4+1 缓冲日：轻巩固降焦虑，稳住已锁分值';
-      } else if (d <= 3 && observedVulnerabilities.length > 0) {
-        const targetV = observedVulnerabilities[(d - 1) % observedVulnerabilities.length];
+      } else if (d <= 3 && targetV) {
         driverNote = `靶向排雷「${targetV.chapName}」漏洞 + ROI 日推`;
-      } else if (topRoi.length > 0) {
-        const roiTarget = topRoi[(d - 1) % topRoi.length];
+      } else if (roiTarget) {
         driverNote = `Top-ROI 攻克「${roiTarget.questionTypeLabel}」(${roiTarget.roi.toFixed(1)}分/时)`;
       } else {
         driverNote = '按单位时间 ROI 顺序稳步提分';
@@ -687,9 +693,9 @@ export function computeDigitalTwinSnapshot(
 
   const d0 = forecast7Days[0];
   const d7 = forecast7Days[forecast7Days.length - 1];
-  const netDelta7Day = Math.round((d7.correctedScore - d7.uncorrectedScore) * 10) / 10;
-  const correctedGain7Day = Math.round((d7.correctedScore - d0.correctedScore) * 10) / 10;
-  const uncorrectedDelta7Day = Math.round((d7.uncorrectedScore - d0.uncorrectedScore) * 10) / 10;
+  const netDelta7Day = d7 ? Math.round((d7.correctedScore - d7.uncorrectedScore) * 10) / 10 : 0;
+  const correctedGain7Day = d7 && d0 ? Math.round((d7.correctedScore - d0.correctedScore) * 10) / 10 : 0;
+  const uncorrectedDelta7Day = d7 && d0 ? Math.round((d7.uncorrectedScore - d0.uncorrectedScore) * 10) / 10 : 0;
 
   const effectiveBandNow: [number, number] = [
     Math.max(300, Math.round(effectiveScoreNow - baseSwing * 0.7)),
@@ -700,12 +706,12 @@ export function computeDigitalTwinSnapshot(
     Math.min(tgtTotal, Math.round(surfaceScoreNow + baseSwing * 0.5)),
   ];
   const forecastDay7CorrectedBand: [number, number] = [
-    Math.round(d7.correctedBandLow),
-    Math.min(tgtTotal, Math.round(d7.correctedBandHigh)),
+    Math.round(d7?.correctedBandLow ?? effectiveScoreNow),
+    Math.min(tgtTotal, Math.round(d7?.correctedBandHigh ?? effectiveScoreNow)),
   ];
   const forecastDay7UncorrectedBand: [number, number] = [
-    Math.round(d7.uncorrectedBandLow),
-    Math.min(tgtTotal, Math.round(d7.uncorrectedBandHigh)),
+    Math.round(d7?.uncorrectedBandLow ?? surfaceScoreNow),
+    Math.min(tgtTotal, Math.round(d7?.uncorrectedBandHigh ?? surfaceScoreNow)),
   ];
 
   const snapshot: DigitalTwinSnapshot = {

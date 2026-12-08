@@ -360,6 +360,7 @@ export interface WorkbenchState {
     coveredYears: number[];
   };
   settings: { pomoMin: number };
+  privacyConfig?: PrivacySharingConfig;
 }
 
 export interface CalibrationRecord {

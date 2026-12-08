@@ -3,11 +3,9 @@ import {
   CROSS_LINKS,
   REAL_EXAMS,
   clamp,
-  mergeRealExamsWithInjected,
 } from './curriculum';
 import { QUESTION_GENES } from './questionGenes';
 import {
-  FirstPrincipleId,
   FirstPrincipleModel,
   WorkbenchState,
 } from '../types/workbench';
@@ -405,6 +403,7 @@ export function computeFirstPrincipleNetworkStats(
     let realExamHits = 0;
     for (let i = 0; i < allRealItems.length; i++) {
       const it = allRealItems[i];
+      if (!it) continue;
       if ((it.chapId && chapIds.has(it.chapId)) || (it.lesson && lessonIds.has(it.lesson))) {
         realExamHits += 1;
       }

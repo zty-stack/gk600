@@ -139,7 +139,7 @@ export const ExamStrategyView: React.FC<ExamStrategyViewProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer whitespace-nowrap"
             >
               <Zap className="h-3.5 w-3.5 text-amber-400" />
-              <span>进入本卷全真仿真 + 中途卡题脱敏</span>
+              <span>进入本卷限时套题训练 + 中途卡题脱敏</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>

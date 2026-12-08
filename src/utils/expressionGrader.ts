@@ -149,7 +149,7 @@ export function evaluateStemSentence(
     if (found) {
       matchedSignals.push(found);
     } else {
-      missingSignals.push(alts[0]);
+      missingSignals.push(alts[0] ?? tokenGroup);
     }
   }
 

@@ -91,7 +91,7 @@ export function buildDefaultEnergyCheckIn(
   };
 
   const base = moodDefaults[mood];
-  const wavePenalty = dayMeta.wave.loadPct < 70 ? 0 : 0;
+  const wavePenalty = (dayMeta.wave.loadPct ?? 100) < 70 ? 0 : 0;
   return {
     date: dateStr,
     sleepHours: base.sleepHours,

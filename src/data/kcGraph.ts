@@ -8,10 +8,9 @@ import {
   SUBJECTS,
   SUBJECT_ORDER,
   TEXTBOOK_MAP,
-  mergeRealExamsWithInjected,
 } from './curriculum';
 import { QUESTION_GENES } from './questionGenes';
-import { KcNode, RealExamPaper, SubjectKey } from '../types/workbench';
+import { KcNode, SubjectKey } from '../types/workbench';
 
 const SUBJ_KC_PREFIX: Record<SubjectKey, string> = {
   chinese: 'CHN',
@@ -116,13 +115,13 @@ export function buildKcGraphIndex(): KcGraphIndex {
     subjNodes.forEach((node, idx) => {
       if (idx > 0) {
         const prev = subjNodes[idx - 1];
-        if (!node.prereqKcIds.includes(prev.kcId)) {
+        if (prev && !node.prereqKcIds.includes(prev.kcId)) {
           node.prereqKcIds.push(prev.kcId);
         }
       }
       // Lesson outgoing links become prerequisite links if pointing forward
-      if (node.lessonId && LESSON_MAP[node.lessonId]) {
-        const l = LESSON_MAP[node.lessonId];
+      const l = node.lessonId ? LESSON_MAP[node.lessonId] : undefined;
+      if (l) {
         l.links.forEach((lk) => {
           const targetKc = byLessonId[lk.id];
           if (
@@ -208,11 +207,13 @@ export function buildKcGraphIndex(): KcGraphIndex {
 
   QUESTION_GENES.forEach((g) => {
     const matchedNodes = new Set<KcNode>();
-    if (g.chapId && byChapId[g.chapId]) {
-      matchedNodes.add(byChapId[g.chapId]);
+    const chapNode = g.chapId ? byChapId[g.chapId] : undefined;
+    if (chapNode) {
+      matchedNodes.add(chapNode);
     }
-    if (g.lessonId && byLessonId[g.lessonId]) {
-      matchedNodes.add(byLessonId[g.lessonId]);
+    const lessonNode = g.lessonId ? byLessonId[g.lessonId] : undefined;
+    if (lessonNode) {
+      matchedNodes.add(lessonNode);
     }
     if (matchedNodes.size === 0) {
       const fallback = nodes.find((n) => n.subj === g.subj);
@@ -259,18 +260,14 @@ export function resolveKcId(opts: {
   textHint?: string;
 }): string {
   if (opts.kcId && BASE_KC_GRAPH.byKcId[opts.kcId]) return opts.kcId;
-  if (opts.chapId && BASE_KC_GRAPH.byChapId[opts.chapId]) {
-    return BASE_KC_GRAPH.byChapId[opts.chapId].kcId;
-  }
-  if (opts.lessonId && BASE_KC_GRAPH.byLessonId[opts.lessonId]) {
-    return BASE_KC_GRAPH.byLessonId[opts.lessonId].kcId;
-  }
-  if (opts.realId && BASE_KC_GRAPH.byRealId[opts.realId]) {
-    return BASE_KC_GRAPH.byRealId[opts.realId];
-  }
-  if (opts.drillId && BASE_KC_GRAPH.byDrillId[opts.drillId]) {
-    return BASE_KC_GRAPH.byDrillId[opts.drillId];
-  }
+  const byChap = opts.chapId ? BASE_KC_GRAPH.byChapId[opts.chapId] : undefined;
+  if (byChap) return byChap.kcId;
+  const byLesson = opts.lessonId ? BASE_KC_GRAPH.byLessonId[opts.lessonId] : undefined;
+  if (byLesson) return byLesson.kcId;
+  const byReal = opts.realId ? BASE_KC_GRAPH.byRealId[opts.realId] : undefined;
+  if (byReal) return byReal;
+  const byDrill = opts.drillId ? BASE_KC_GRAPH.byDrillId[opts.drillId] : undefined;
+  if (byDrill) return byDrill;
   if (opts.textHint) {
     const clean = opts.textHint.toLowerCase();
     const candidates = opts.subj

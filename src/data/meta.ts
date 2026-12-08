@@ -4,7 +4,6 @@ import rawLessonIndex from './extracted/lesson_index.json';
 import {
   ChainMeta,
   ChapterItem,
-  EngineConfig,
   MoodLevel,
   PhaseInfo,
   SubjectData,
@@ -278,8 +277,9 @@ export function estTotalScore(state: WorkbenchState): number {
 }
 
 export function actualTotalScore(state: WorkbenchState): number {
-  if (state.exams.length) {
-    const last = state.exams[state.exams.length - 1].scores;
+  const latestExam = state.exams[state.exams.length - 1];
+  if (latestExam) {
+    const last = latestExam.scores;
     return SUBJECT_ORDER.reduce((acc, sk) => acc + (Number(last[sk]) || 0), 0);
   }
   return SUBJECT_ORDER.reduce((acc, sk) => acc + (Number(state.base[sk]) || 0), 0);
@@ -316,9 +316,9 @@ export const EMOTION_WAVE_25: EmotionWavePoint[] = Array.from({ length: SPRINT_T
   const phaseIndex: 0 | 1 | 2 = day <= 9 ? 0 : day <= 19 ? 1 : 2;
   const isRecovery = day % 5 === 0;
 
-  let loadPct = 68;
-  let moodForecast = '稳步投入';
-  let strategy = '按分段专注节律推进主科，不熬夜';
+  let loadPct: number;
+  let moodForecast: string;
+  let strategy: string;
 
   if (phaseIndex === 0) {
     if (isRecovery) {
@@ -555,8 +555,8 @@ export function getTasksForDate(
 
     const chapId = (les?.chapIds && les.chapIds[0]) || allCh[0]?.id;
     const chap = (chapId ? CHAPTER_MAP[chapId] : undefined) || allCh[0];
-    const acts = PHASE_ACTIONS[ph];
-    const act = acts[(dayIdx + si) % acts.length];
+    const acts = PHASE_ACTIONS[ph] ?? PHASE_ACTIONS[0] ?? [{ t: '稳态启动', d: '通读主干并完成基础自测' }];
+    const act = acts[(dayIdx + si) % acts.length] ?? { t: '稳态启动', d: '通读主干并完成基础自测' };
     const isRoi = Boolean(pickInfo?.isRoiFastTrack && !isSecondLangBlock);
 
     const baseDur = slot.dur;

@@ -104,7 +104,7 @@ export function computeNextFsrsState(
   const clampD = (d: number) => Math.max(1, Math.min(10, Number(d.toFixed(2))));
 
   if (!prev || prev.reps === 0) {
-    const s0 = W.s0[rating - 1];
+    const s0 = W.s0[rating - 1] ?? W.s0[2];
     const d0 = clampD(W.d0_4 - (rating - 3) * W.dSlope);
     const interval = rating === 1 ? 0 : nextIntervalFromStability(s0, targetRetention);
     return {
@@ -510,6 +510,7 @@ export function buildScientificCardSchedule(
       if (pickIdx === -1) pickIdx = 0;
 
       const chosen = pool.splice(pickIdx, 1)[0];
+      if (!chosen) break;
       result.push(chosen);
       lastClusterId = chosen.interference?.cluster.id || null;
       lastChap = chosen.card.c;
@@ -548,6 +549,7 @@ export function buildScientificCardSchedule(
     if (pickIdx === -1) pickIdx = 0;
 
     const chosen = pool.splice(pickIdx, 1)[0];
+    if (!chosen) break;
     result.push(chosen);
     lastSubj = chosen.card.s;
     lastChap = chosen.card.c;

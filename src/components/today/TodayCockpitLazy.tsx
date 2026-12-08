@@ -69,6 +69,7 @@ export const TodayCockpitLazy: React.FC<TodayCockpitLazyProps> = ({
   onSubmitRoiCalibration,
 }) => {
   const [showEnergyConsole, setShowEnergyConsole] = useState(false);
+  const [showRoiPanel, setShowRoiPanel] = useState(false);
   const [showTaskStream, setShowTaskStream] = useState(false);
   const [flowShieldActive, setFlowShieldActive] = useState(false);
 
@@ -172,13 +173,40 @@ export const TodayCockpitLazy: React.FC<TodayCockpitLazyProps> = ({
         />
       )}
 
-      {/* Primary ROI Top-5 Leaderboard */}
-      <RoiEnginePanel
-        state={state}
-        onOpenLesson={onOpenLesson}
-        onSubmitRoiCalibration={onSubmitRoiCalibration}
-        onOpenDiag={() => onNavigate('learn:diag')}
-      />
+      {/* Collapsible ROI Top-5 Leaderboard (collapsed by default) */}
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#FDFBF7]">
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-slate-900">
+              提分性价比 Top 5 推荐
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5 truncate">
+              {topRoiPick
+                ? `头号推荐：${topRoiPick.subjName} · ${topRoiPick.questionTypeLabel}（预计 ${topRoiPick.costMins} 分钟 · ${topRoiPick.expectedGainTier || '中'}回报）`
+                : '展开查看按考频与耗时动态排序的 Top 5 模块'}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-expanded={showRoiPanel}
+            onClick={() => setShowRoiPanel((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {showRoiPanel ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            <span>{showRoiPanel ? '收起性价比榜' : '展开 Top 5 榜单'}</span>
+          </button>
+        </div>
+        {showRoiPanel && (
+          <div className="border-t border-slate-200">
+            <RoiEnginePanel
+              state={state}
+              onOpenLesson={onOpenLesson}
+              onSubmitRoiCalibration={onSubmitRoiCalibration}
+              onOpenDiag={() => onNavigate('learn:diag')}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Expandable Full Daily Task Stream */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">

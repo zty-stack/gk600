@@ -4,7 +4,6 @@ import {
   GeneratedSixAxisVariant,
   HardValidationCheckItem,
   HardValidationResult,
-  HardValidationRuleId,
   MotherQuestionStructure,
   QuestionGene,
   ScoringPointStep,
@@ -340,7 +339,9 @@ export function validateMathDomain(
   }
   if (input.orderedRoots && input.orderedRoots.length >= 2) {
     for (let i = 1; i < input.orderedRoots.length; i++) {
-      if (input.orderedRoots[i] <= input.orderedRoots[i - 1]) {
+      const cur = input.orderedRoots[i];
+      const prev = input.orderedRoots[i - 1];
+      if (cur !== undefined && prev !== undefined && cur <= prev) {
         return {
           ruleId: 'math_domain_monotonicity',
           ruleLabel: '数学定义域/单调性',
@@ -485,10 +486,11 @@ function shapeDistractorOptions(
   if (intensity <= 0) return [];
   const correct = allFour.find((o) => o.isCorrect) || allFour[0];
   const wrongs = allFour.filter((o) => !o.isCorrect);
-  const selected =
+  const selected = (
     intensity === 1
-      ? [correct, wrongs[0]].filter(Boolean)
-      : [correct, ...wrongs.slice(0, 3)];
+      ? [correct, wrongs[0]]
+      : [correct, ...wrongs.slice(0, 3)]
+  ).filter((x): x is VariantDistractorOption => Boolean(x));
 
   // Ensure unique strings & deterministic letter assignment (A, B, C, D) rotated by intensity
   const deduped: VariantDistractorOption[] = [];
@@ -503,7 +505,9 @@ function shapeDistractorOptions(
 
   // Deterministic rotation so correct option isn't always A
   const shift = intensity === 1 ? 1 : intensity === 2 ? 1 : 2;
-  const rotated = deduped.map((_, idx) => deduped[(idx + shift) % deduped.length]);
+  const rotated = deduped
+    .map((_, idx) => deduped[(idx + shift) % deduped.length])
+    .filter((x): x is VariantDistractorOption => Boolean(x));
   const letters = ['A', 'B', 'C', 'D'];
   return rotated.map((opt, idx) => ({
     ...opt,
@@ -1312,11 +1316,10 @@ export function synthesizeVerifiedVariant(
 
   const discardedCandidates: DiscardedVariantCandidate[] = [];
 
-  // Run adversarial probes so the user explicitly inspects discarded invalid mutations
   for (const probe of draft.discardProbes) {
     const res = runAllHardValidators(probe.probeInput);
-    if (!res.passed) {
-      const firstFail = res.failedChecks[0];
+    const firstFail = res.failedChecks[0];
+    if (!res.passed && firstFail) {
       discardedCandidates.push({
         id: probe.id,
         title: probe.title,
@@ -1329,8 +1332,8 @@ export function synthesizeVerifiedVariant(
   }
 
   // If active candidate itself ever fails a hard rule, STRICTLY DISCARD & auto-fallback to baseline
-  if (!mainValidation.passed) {
-    const fail = mainValidation.failedChecks[0];
+  const fail = mainValidation.failedChecks[0];
+  if (!mainValidation.passed && fail) {
     discardedCandidates.unshift({
       id: `rejected-${gene.id}-${Date.now()}`,
       title: `当前滑块合成变式（数值×${PERTURB_FACTORS[sliders.numericPerturb]} / 档位${sliders.conditionToggle}）`,

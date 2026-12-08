@@ -18,9 +18,25 @@
     font-variant-numeric: tabular-nums;
   }
 
-  :focus-visible {
-    outline: 2px solid #2563eb;
+  *:focus-visible {
+    outline: 2px solid #1d4ed8;
     outline-offset: 2px;
+  }
+
+  button.bg-slate-900:focus-visible,
+  button.bg-slate-800:focus-visible,
+  button.bg-blue-600:focus-visible,
+  button.bg-blue-700:focus-visible,
+  button.bg-indigo-600:focus-visible,
+  button.bg-emerald-600:focus-visible,
+  button.bg-rose-600:focus-visible,
+  button.bg-red-600:focus-visible,
+  a.bg-slate-900:focus-visible,
+  a.bg-blue-600:focus-visible,
+  a.bg-blue-700:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.75);
   }
 }
 

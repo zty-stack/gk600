@@ -80,7 +80,8 @@ export function getLatestSubjectBaseline(
   paperId: PaperStrategyId,
   state: WorkbenchState
 ): number {
-  const latest = state.exams.length > 0 ? state.exams[state.exams.length - 1].scores : state.base;
+  const latest =
+    state.exams.length > 0 ? (state.exams[state.exams.length - 1]?.scores ?? state.base) : state.base;
   if (paperId === 'lizong150') {
     return (
       (Number(latest.phy) || 0) + (Number(latest.chem) || 0) + (Number(latest.bio) || 0)
@@ -369,7 +370,7 @@ export function computePersonalSpeedProfile(
 
     points.push({
       minute: seg.cumulativeEndMinute,
-      label: seg.label.split('（')[0].slice(0, 10),
+      label: (seg.label.split('（')[0] ?? seg.label).slice(0, 10),
       baselineRate: Number(baseRate.toFixed(2)),
       personalRate,
       cumulativeBaseline: Number(cumBase.toFixed(1)),
@@ -440,7 +441,8 @@ export function computePersonalSpeedProfile(
 }
 
 function buildSubjectStrengthRanking(state: WorkbenchState): BattleSheetSummary['subjectStrengthRanking'] {
-  const latest = state.exams.length > 0 ? state.exams[state.exams.length - 1].scores : state.base;
+  const latest =
+    state.exams.length > 0 ? (state.exams[state.exams.length - 1]?.scores ?? state.base) : state.base;
   const keys: SubjectKey[] = ['chinese', 'math', 'english', 'phy', 'chem', 'bio'];
   return keys
     .map((subj) => {
@@ -590,12 +592,12 @@ export function buildExamStrategyPlan(
   });
 
   // Build segments & paper-specific plan
-  let segments: ExamStrategySegment[] = [];
+  let segments: ExamStrategySegment[];
   let questionOrderPlan: ExamStrategyPlan['questionOrderPlan'];
-  let abandonLines: ExamStrategyPlan['abandonLines'] = [];
-  let checkCadence: ExamStrategyPlan['checkCadence'] = [];
-  let draftAndCardRules: ExamStrategyPlan['draftAndCardRules'] = [];
-  let cardFillMarks: BattleSheetSummary['cardFillMarks'] = [];
+  let abandonLines: ExamStrategyPlan['abandonLines'];
+  let checkCadence: ExamStrategyPlan['checkCadence'];
+  let draftAndCardRules: ExamStrategyPlan['draftAndCardRules'];
+  let cardFillMarks: BattleSheetSummary['cardFillMarks'];
 
   if (paperId === 'chinese') {
     const raw: Omit<ExamStrategySegment, 'orderIdx' | 'cumulativeEndMinute'>[] = [
@@ -791,12 +793,12 @@ export function buildExamStrategyPlan(
       { id: 'en-d3', category: '心态与改选', ruleTitle: '完形遵循“第一语感+复现证据”，不轻易改选', detail: '研究显示完形改选正确率显著偏低，无确凿上下文反证不改。' },
     ];
   } else if (paperId === 'math') {
-    const allocs =
+    const [a0, a1, a2, a3, a4, a5] =
       bracket.code === 'foundation'
-        ? [16, 14, 16, 40, 26, 8]
+        ? ([16, 14, 16, 40, 26, 8] as const)
         : bracket.code === 'control'
-          ? [15, 14, 16, 38, 29, 8]
-          : [12, 13, 15, 36, 36, 8];
+          ? ([15, 14, 16, 38, 29, 8] as const)
+          : ([12, 13, 15, 36, 36, 8] as const);
     const raw: Omit<ExamStrategySegment, 'orderIdx' | 'cumulativeEndMinute'>[] = [
       {
         id: 'math-s1',
@@ -804,7 +806,7 @@ export function buildExamStrategyPlan(
         questionRange: '1 – 7 题（35分）',
         fullPoints: 35,
         expectedTargetPoints: bracket.code === 'foundation' ? 30 : 35,
-        allocatedMinutes: allocs[0],
+        allocatedMinutes: a0,
         stopLossMinutes: 3,
         focusRule: '前 5 题看清集合/复数/向量限定词一遍算准；Q6–Q7 画草图或特殊值双重验算。',
         abandonRule: '单题超过 2.5 分钟无思路立刻标 △ 先过，绝不在前 7 题消耗斗志。',
@@ -817,7 +819,7 @@ export function buildExamStrategyPlan(
         questionRange: '8 – 10 题（17分）',
         fullPoints: 17,
         expectedTargetPoints: bracket.code === 'foundation' ? 10 : bracket.code === 'control' ? 13 : 16,
-        allocatedMinutes: allocs[1],
+        allocatedMinutes: a1,
         stopLossMinutes: 4,
         focusRule: '多选题稳扎稳打！不确定的边界选项宁少选拿 3~4 分，绝不贪多全选倒扣 0 分。',
         abandonRule: 'Q8 计算超 4 分钟直接先代入特例估选，留大题后回头深挖。',
@@ -830,7 +832,7 @@ export function buildExamStrategyPlan(
         questionRange: '11 – 14 题（21分）',
         fullPoints: 21,
         expectedTargetPoints: bracket.code === 'foundation' ? 11 : bracket.code === 'control' ? 15 : 18,
-        allocatedMinutes: allocs[2],
+        allocatedMinutes: a2,
         stopLossMinutes: 4,
         focusRule: '填空 Q12–Q13 必须拿满 10 分（注意写区间还是集合、是否约分）；Q11 保底先拿 2 个确定选项。',
         abandonRule: 'Q14 压轴填空超过 4.5 分钟未列完通式，果断转入 15–17 解答题，保住解答 43 分大仓。',
@@ -843,7 +845,7 @@ export function buildExamStrategyPlan(
         questionRange: '15 – 17 题（43分）',
         fullPoints: 43,
         expectedTargetPoints: bracket.code === 'foundation' ? 32 : bracket.code === 'control' ? 38 : 42,
-        allocatedMinutes: allocs[3],
+        allocatedMinutes: a3,
         stopLossMinutes: 13,
         focusRule: '每题书写工整分步拿采分点（正余弦定理原始式、建系坐标、独立检验公式必写），禁止跳步口算！',
         abandonRule: '若 Q17 第二问算到复杂三次求导卡顿超 5 分钟，先写齐过程框架分，转 Q18 第一问。',
@@ -856,7 +858,7 @@ export function buildExamStrategyPlan(
         questionRange: '18 – 19 题（34分）',
         fullPoints: 34,
         expectedTargetPoints: bracket.code === 'foundation' ? 8 : bracket.code === 'control' ? 14 : bracket.code === 'sprint985' ? 21 : 28,
-        allocatedMinutes: allocs[4],
+        allocatedMinutes: a4,
         stopLossMinutes: 10,
         focusRule:
           bracket.code === 'foundation' || bracket.code === 'control'
@@ -872,7 +874,7 @@ export function buildExamStrategyPlan(
         questionRange: '全卷复核',
         fullPoints: 0,
         expectedTargetPoints: 0,
-        allocatedMinutes: allocs[5],
+        allocatedMinutes: a5,
         stopLossMinutes: 8,
         focusRule: '重点查 3 件事：① 机读卡 1–11 题号与选项一致性 ② 填空正负号/开闭区间 ③ 15–17 题计算细节。',
         abandonRule: '绝不在最后 3 分钟凭恐惧改选多选题！',
@@ -881,8 +883,8 @@ export function buildExamStrategyPlan(
       },
     ];
     segments = buildSegmentsWithTimeline(raw);
-    const cardMinute = allocs[0] + allocs[1] + allocs[2];
-    const midMinute = cardMinute + allocs[3];
+    const cardMinute = a0 + a1 + a2;
+    const midMinute = cardMinute + a3;
     questionOrderPlan = {
       recommendedOrder:
         bracket.code === 'foundation'
@@ -932,7 +934,7 @@ export function buildExamStrategyPlan(
       },
     ];
     cardFillMarks = [
-      { minuteMark: `${allocs[0] + allocs[1]}:00`, scope: 'Q1–Q10 选择先行核对', note: '确保前 10 题节奏稳固' },
+      { minuteMark: `${a0 + a1}:00`, scope: 'Q1–Q10 选择先行核对', note: '确保前 10 题节奏稳固' },
       { minuteMark: `${cardMinute}:00`, scope: 'Q1–Q11 全涂卡定稿', note: '入解答 Q15 前 100% 涂完' },
     ];
     draftAndCardRules = [
@@ -1259,7 +1261,8 @@ export function buildExamStrategyPlan(
     ];
   } else {
     // lizong150 (300 pts / 150 min) — Dynamically customized order based on Bio/Chem vs Phy strength!
-    const latest = state.exams.length > 0 ? state.exams[state.exams.length - 1].scores : state.base;
+    const latest =
+      state.exams.length > 0 ? (state.exams[state.exams.length - 1]?.scores ?? state.base) : state.base;
     const phyPct = Math.round(((Number(latest.phy) || 0) / 100) * 100);
     const chemPct = Math.round(((Number(latest.chem) || 0) / 100) * 100);
     const bioPct = Math.round(((Number(latest.bio) || 0) / 100) * 100);

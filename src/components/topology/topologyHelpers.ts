@@ -119,7 +119,7 @@ export function summarizeConceptLine(raw: string, maxLen = 17): string {
     .trim();
   const afterColon = cleaned.includes('：') ? cleaned.split('：').slice(1).join('：').trim() : cleaned;
   const candidate = afterColon.length >= 6 ? afterColon : cleaned;
-  const firstClause = candidate.split(/[。；;！!]/)[0].trim();
+  const firstClause = (candidate.split(/[。；;！!]/)[0] ?? '').trim();
   if (!firstClause) return '';
   return truncateSciLabel(firstClause, maxLen);
 }
@@ -134,8 +134,8 @@ export function mixHex(hexA: string, hexB: string, t: number): string {
       parseInt(clean.slice(4, 6), 16),
     ];
   };
-  const [r1, g1, b1] = parse(hexA);
-  const [r2, g2, b2] = parse(hexB);
+  const [r1 = 0, g1 = 0, b1 = 0] = parse(hexA);
+  const [r2 = 0, g2 = 0, b2 = 0] = parse(hexB);
   const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
   return `#${toHex(r1 + (r2 - r1) * k)}${toHex(g1 + (g2 - g1) * k)}${toHex(b1 + (b2 - b1) * k)}`;
 }

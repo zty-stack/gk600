@@ -126,7 +126,8 @@ export function formatDimVec(v: DimVec): string {
   v.forEach((exp, i) => {
     if (Math.abs(exp) < 1e-6) return;
     const clean = Number.isInteger(exp) ? String(exp) : exp.toFixed(2);
-    parts.push(clean === '1' ? names[i] : `${names[i]}^${clean}`);
+    const unitName = names[i] ?? '';
+    parts.push(clean === '1' ? unitName : `${unitName}^${clean}`);
   });
   return parts.length ? `[${parts.join('·')}]` : '[无量纲 1]';
 }
@@ -165,12 +166,12 @@ export function verifyUnitFormula(
   let pos = 0;
 
   const parseExpr = (): DimVec => {
-    let left = parseTerm();
+    const left = parseTerm();
     while (pos < clean.length && (clean[pos] === '+' || clean[pos] === '-')) {
       pos++;
       const right = parseTerm();
       for (let i = 0; i < 4; i++) {
-        if (Math.abs(left[i] - right[i]) > 1e-6) {
+        if (Math.abs((left[i] ?? 0) - (right[i] ?? 0)) > 1e-6) {
           throw new Error(
             `加减项量纲不一致：${formatDimVec(left)} 不能与 ${formatDimVec(right)} 相加减`
           );
@@ -200,7 +201,7 @@ export function verifyUnitFormula(
         pos++;
       }
       const start = pos;
-      while (pos < clean.length && /[0-9.]/.test(clean[pos])) pos++;
+      while (pos < clean.length && /[0-9.]/.test(clean[pos] ?? '')) pos++;
       if (start === pos) throw new Error('指数 ^ 后必须接常数数字');
       const exp = sign * Number(clean.slice(start, pos));
       base = scaleDim(base, exp);
@@ -244,7 +245,7 @@ export function verifyUnitFormula(
     if (pos !== clean.length) {
       throw new Error(`多余字符「${clean.slice(pos)}」`);
     }
-    const matched = dim.every((d, i) => Math.abs(d - target.vec[i]) < 1e-6);
+    const matched = dim.every((d, i) => Math.abs(d - (target.vec[i] ?? 0)) < 1e-6);
     const actualStr = formatDimVec(dim);
     const expectedStr = formatDimVec(target.vec);
     return {
@@ -589,7 +590,7 @@ function parseSpecies(rawToken: string): ParsedSpecies {
         const prefix = formula.slice(0, -1);
         // Check if preceding digits indicate charge magnitude (common ions like Fe2+, Fe3+, Cu2+, SO4^2- written SO42-? Prefer trailing digit rule: if ends in element + '2+' or '3+' like Fe2+, Cu2+, Ca2+, Zn2+, Mg2+, Al3+, Cr3+, Mn2+, S2-')
         const knownMultiIon = prefix.match(/^(Fe|Cu|Zn|Mg|Ca|Ba|Mn|Cr|Al|S|N|P)(\d)$/);
-        if (knownMultiIon) {
+        if (knownMultiIon && knownMultiIon[1] && knownMultiIon[2]) {
           charge = bareSign[1] === '+' ? Number(knownMultiIon[2]) : -Number(knownMultiIon[2]);
           formula = knownMultiIon[1];
         } else {
@@ -601,14 +602,14 @@ function parseSpecies(rawToken: string): ParsedSpecies {
   }
 
   // Normalize brackets [ ... ] -> ( ... ) for recursive parsing
-  const norm = formula.replace(/\[/g, '(').replace(/\]/g, ')').replace(/\·/g, '');
+  const norm = formula.replace(/\[/g, '(').replace(/\]/g, ')').replace(/·/g, '');
   let idx = 0;
 
   const parseGroup = (): Record<string, number> => {
     const map: Record<string, number> = {};
     while (idx < norm.length) {
       const ch = norm[idx];
-      if (ch === ')') break;
+      if (!ch || ch === ')') break;
       if (ch === '(') {
         idx++;
         const inner = parseGroup();
@@ -621,8 +622,9 @@ function parseSpecies(rawToken: string): ParsedSpecies {
       } else if (/[A-Z]/.test(ch)) {
         let el = ch;
         idx++;
-        if (idx < norm.length && /[a-z]/.test(norm[idx])) {
-          el += norm[idx];
+        const nextCh = norm[idx];
+        if (idx < norm.length && nextCh && /[a-z]/.test(nextCh)) {
+          el += nextCh;
           idx++;
         }
         const mult = readNumber();
@@ -636,7 +638,7 @@ function parseSpecies(rawToken: string): ParsedSpecies {
 
   const readNumber = (): number => {
     const start = idx;
-    while (idx < norm.length && /\d/.test(norm[idx])) idx++;
+    while (idx < norm.length && /\d/.test(norm[idx] ?? '')) idx++;
     return idx > start ? Number(norm.slice(start, idx)) : 1;
   };
 
@@ -712,14 +714,14 @@ export function solveChemistryEquation(equationInput: string): VerifiableSolveRe
       s
         .replace(/\s+\+\s+/g, ' |SEP| ')
         .replace(/(?<=[+-])\+/g, ' |SEP| ')
-        .replace(/(?<=[A-Za-z)\]])\+(?=[A-Z\[]|\d+[A-Z\[])/g, ' |SEP| ')
+        .replace(/(?<=[A-Za-z)\]])\+(?=[A-Z[]|\d+[A-Z[])/g, ' |SEP| ')
         .split('|SEP|')
         .map((t) => t.trim().replace(/^\d+\s*/, '')) // strip any user-typed leading coefficients
         .filter(Boolean)
         .map(parseSpecies);
 
-    const lhs = parseSide(sides[0]);
-    const rhs = parseSide(sides[1]);
+    const lhs = parseSide(sides[0] ?? '');
+    const rhs = parseSide(sides[1] ?? '');
     if (lhs.length === 0 || rhs.length === 0) {
       throw new Error('反应物或生成物为空');
     }
@@ -755,22 +757,34 @@ export function solveChemistryEquation(equationInput: string): VerifiableSolveRe
     for (let col = 0; col < numCols && pivotRow < numRows; col++) {
       let sel = -1;
       for (let r = pivotRow; r < numRows; r++) {
-        if (mat[r][col].n !== 0) {
+        if ((mat[r]?.[col]?.n ?? 0) !== 0) {
           sel = r;
           break;
         }
       }
       if (sel === -1) continue;
-      [mat[pivotRow], mat[sel]] = [mat[sel], mat[pivotRow]];
-      const piv = mat[pivotRow][col];
+      const curPivRow = mat[pivotRow];
+      const selRow = mat[sel];
+      if (!curPivRow || !selRow) continue;
+      mat[pivotRow] = selRow;
+      mat[sel] = curPivRow;
+      const activeRow = mat[pivotRow];
+      const piv = activeRow?.[col];
+      if (!activeRow || !piv) continue;
       for (let c = col; c < numCols; c++) {
-        mat[pivotRow][c] = ratDiv(mat[pivotRow][c], piv);
+        const cell = activeRow[c];
+        if (cell) activeRow[c] = ratDiv(cell, piv);
       }
       for (let r = 0; r < numRows; r++) {
-        if (r !== pivotRow && mat[r][col].n !== 0) {
-          const factor = mat[r][col];
+        const targetRow = mat[r];
+        const factor = targetRow?.[col];
+        if (r !== pivotRow && targetRow && factor && factor.n !== 0) {
           for (let c = col; c < numCols; c++) {
-            mat[r][c] = ratSub(mat[r][c], ratMul(factor, mat[pivotRow][c]));
+            const targetCell = targetRow[c];
+            const pivCell = activeRow[c];
+            if (targetCell && pivCell) {
+              targetRow[c] = ratSub(targetCell, ratMul(factor, pivCell));
+            }
           }
         }
       }
@@ -800,9 +814,14 @@ export function solveChemistryEquation(equationInput: string): VerifiableSolveRe
     for (const fc of freeCols) vec[fc] = rat(1);
     for (let r = pivotCols.length - 1; r >= 0; r--) {
       const pc = pivotCols[r];
+      if (pc === undefined) continue;
       let sum = rat(0);
       for (const fc of freeCols) {
-        sum = ratSub(sum, ratMul(mat[r][fc], vec[fc]));
+        const mCell = mat[r]?.[fc];
+        const vCell = vec[fc];
+        if (mCell && vCell) {
+          sum = ratSub(sum, ratMul(mCell, vCell));
+        }
       }
       vec[pc] = sum;
     }
@@ -811,13 +830,13 @@ export function solveChemistryEquation(equationInput: string): VerifiableSolveRe
     let commonDen = 1;
     for (const x of vec) commonDen = lcmNum(commonDen, x.d);
     let ints = vec.map((x) => Math.round((x.n * commonDen) / x.d));
-    if (ints[0] < 0) ints = ints.map((v) => -v);
+    if ((ints[0] ?? 0) < 0) ints = ints.map((v) => -v);
 
     if (ints.some((v) => v <= 0)) {
       throw new Error('系数出现零或负数，请检查反应物与生成物方向或介质离子（H+/OH-/H2O）是否写全！');
     }
-    const gAll = ints.reduce((acc, v) => gcdNum(acc, v), ints[0]);
-    ints = ints.map((v) => v / gAll);
+    const gAll = ints.reduce((acc, v) => gcdNum(acc, v), ints[0] ?? 1);
+    ints = ints.map((v) => v / (gAll || 1));
 
     const lhsCoeffs = ints.slice(0, lhs.length);
     const rhsCoeffs = ints.slice(lhs.length);
@@ -826,13 +845,13 @@ export function solveChemistryEquation(equationInput: string): VerifiableSolveRe
     const atomAuditRows: string[][] = [];
     let allAtomsPass = true;
     for (const el of elements) {
-      const lSum = lhs.reduce((s, sp, i) => s + lhsCoeffs[i] * (sp.atoms[el] || 0), 0);
-      const rSum = rhs.reduce((s, sp, i) => s + rhsCoeffs[i] * (sp.atoms[el] || 0), 0);
+      const lSum = lhs.reduce((s, sp, i) => s + (lhsCoeffs[i] ?? 1) * (sp.atoms[el] || 0), 0);
+      const rSum = rhs.reduce((s, sp, i) => s + (rhsCoeffs[i] ?? 1) * (sp.atoms[el] || 0), 0);
       if (lSum !== rSum) allAtomsPass = false;
       atomAuditRows.push([el, String(lSum), String(rSum), lSum === rSum ? '守恒' : '失衡']);
     }
-    const lCharge = lhs.reduce((s, sp, i) => s + lhsCoeffs[i] * sp.charge, 0);
-    const rCharge = rhs.reduce((s, sp, i) => s + rhsCoeffs[i] * sp.charge, 0);
+    const lCharge = lhs.reduce((s, sp, i) => s + (lhsCoeffs[i] ?? 1) * sp.charge, 0);
+    const rCharge = rhs.reduce((s, sp, i) => s + (rhsCoeffs[i] ?? 1) * sp.charge, 0);
     const chargePass = lCharge === rCharge;
     if (hasCharge) {
       atomAuditRows.push([
@@ -960,7 +979,7 @@ function parseParentGenotype(raw: string): {
   let sexAlleles: string[] | null = null;
 
   const sexMatch = clean.match(/(X(?:\^[A-Za-z]|[A-Za-z]))(X(?:\^[A-Za-z]|[A-Za-z])|Y)$/);
-  if (sexMatch) {
+  if (sexMatch && sexMatch[1] && sexMatch[2]) {
     autoStr = clean.slice(0, sexMatch.index);
     const normSex = (s: string) => (s.startsWith('X') && !s.includes('^') ? `X^${s.slice(1)}` : s);
     sexAlleles = [normSex(sexMatch[1]), normSex(sexMatch[2])];
@@ -971,7 +990,9 @@ function parseParentGenotype(raw: string): {
   }
   const autoLoci: [string, string][] = [];
   for (let i = 0; i < autoStr.length; i += 2) {
-    autoLoci.push([autoStr[i], autoStr[i + 1]]);
+    const a1 = autoStr[i];
+    const a2 = autoStr[i + 1];
+    if (a1 && a2) autoLoci.push([a1, a2]);
   }
 
   let gametes: GameteTerm[] = [{ autosomal: [], sex: undefined, prob: rat(1) }];
@@ -1114,16 +1135,18 @@ export function solveBioGenetics(input: BioCrossInput): VerifiableSolveResult {
 
     for (const g1 of p1.gametes) {
       for (const g2 of p2.gametes) {
-        const autoPairs = g1.autosomal.map((a, idx) => orderPair(a, g2.autosomal[idx]));
+        const autoPairs = g1.autosomal.map((a, idx) => orderPair(a, g2.autosomal[idx] ?? a));
         const sexPair = g1.sex && g2.sex ? orderSexPair(g1.sex, g2.sex) : undefined;
         const gKey = `${autoPairs.join('')}${sexPair || ''}`;
         const pProd = ratMul(g1.prob, g2.prob);
 
         let dead = false;
-        if (input.rule === 'AA_lethal' && autoPairs[0] && autoPairs[0][0] === autoPairs[0][1] && autoPairs[0][0] === autoPairs[0][0].toUpperCase()) {
+        const p0 = autoPairs[0];
+        const p0First = p0?.[0];
+        if (input.rule === 'AA_lethal' && p0 && p0First && p0First === p0[1] && p0First === p0First.toUpperCase()) {
           dead = true;
         }
-        if (input.rule === 'aa_lethal' && autoPairs[0] && autoPairs[0][0] === autoPairs[0][1] && autoPairs[0][0] === autoPairs[0][0].toLowerCase()) {
+        if (input.rule === 'aa_lethal' && p0 && p0First && p0First === p0[1] && p0First === p0First.toLowerCase()) {
           dead = true;
         }
 
@@ -1157,7 +1180,10 @@ export function solveBioGenetics(input: BioCrossInput): VerifiableSolveResult {
     const tableRows: string[][] = [];
 
     for (const [genoKey, info] of genotypeMap.entries()) {
-      const domFlags = info.autoPairs.map((pair) => pair[0] === pair[0].toUpperCase());
+      const domFlags = info.autoPairs.map((pair) => {
+        const ch0 = pair[0] ?? 'A';
+        return ch0 === ch0.toUpperCase();
+      });
       let phenoLabel = '';
 
       if (input.rule === 'complementary_9_7' && domFlags.length >= 2) {
@@ -1171,8 +1197,9 @@ export function solveBioGenetics(input: BioCrossInput): VerifiableSolveResult {
       } else {
         const autoLabel = info.autoPairs
           .map((pair) => {
-            const letter = pair[0].toUpperCase();
-            return pair[0] === letter ? `${letter}_(显)` : `${letter.toLowerCase().repeat(2)}(隐)`;
+            const ch0 = pair[0] ?? 'A';
+            const letter = ch0.toUpperCase();
+            return ch0 === letter ? `${letter}_(显)` : `${letter.toLowerCase().repeat(2)}(隐)`;
           })
           .join(' ');
         const sexLabel = info.sexPair
@@ -1214,8 +1241,8 @@ export function solveBioGenetics(input: BioCrossInput): VerifiableSolveResult {
       lcmD = lcmNum(lcmD, r.d);
     });
     let ratioNums = phenoEntries.map(([, r]) => Math.round((r.n * lcmD) / r.d));
-    const gRatio = ratioNums.reduce((a, b) => gcdNum(a, b), ratioNums[0]);
-    ratioNums = ratioNums.map((x) => x / gRatio);
+    const gRatio = ratioNums.reduce((a, b) => gcdNum(a, b), ratioNums[0] ?? 1);
+    ratioNums = ratioNums.map((x) => x / (gRatio || 1));
 
     const phenoSummaryStr = phenoEntries
       .map(([name, r], i) => `${name}: ${ratioNums[i]}（${r.n}/${r.d}）`)

@@ -380,7 +380,7 @@ export function getGeneMotherStructure(gene: QuestionGene): MotherQuestionStruct
   if (preset) return preset;
 
   return {
-    context: gene.motherStem.split('\n')[0].slice(0, 80),
+    context: (gene.motherStem.split('\n')[0] ?? '').slice(0, 80),
     knowns: ['母题题干初始给定物理/化学/数学条件'],
     unknowns: ['按标答路径分步推导目标量或采分论证要点'],
     coreModel: gene.title,
